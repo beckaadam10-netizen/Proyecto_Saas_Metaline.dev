@@ -14,8 +14,6 @@ Route::middleware(['auth', 'can:panel.ver', 'two-factor.required'])->group(funct
 });
 
 Route::middleware(['auth', 'verified', 'can:panel.ver', 'two-factor.required'])->group(function () {
-    Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
     Route::get('settings/security', [SecurityController::class, 'edit'])
         ->middleware(RequirePassword::class)
         ->name('security.edit');

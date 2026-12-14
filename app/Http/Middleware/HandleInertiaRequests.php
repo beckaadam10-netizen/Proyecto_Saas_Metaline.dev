@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Permission;
+use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Dashboard\DashboardService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -50,6 +53,13 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
                 'permissions' => $user?->permissionNames() ?? [],
             ],
+            // Alertas de los últimos 7 días para la campana de la barra superior.
+            // Solo para cuentas con acceso pleno al panel (rol + 2FA).
+            'notifications' => fn () => $user
+                && $user->hasPermission(Permission::PanelView)
+                && $user->hasEnabledTwoFactorAuthentication()
+                    ? app(DashboardService::class)->alerts($user, DashboardPeriod::preset('7d'))
+                    : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
-import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -40,8 +39,11 @@ export function AppSidebar() {
                 <NavMain groups={moduleGroups} />
             </SidebarContent>
 
-            <SidebarFooter>
-                <NavUser />
+            {/* El perfil y las notificaciones están en la barra superior (Topbar). */}
+            <SidebarFooter className="px-4 pb-4 group-data-[collapsible=icon]:hidden">
+                <p className="font-mono text-[10px] tracking-wider text-sidebar-foreground/40">
+                    © {new Date().getFullYear()} Metaline.dev
+                </p>
             </SidebarFooter>
         </Sidebar>
     );

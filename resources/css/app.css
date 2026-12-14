@@ -41,6 +41,16 @@
     --color-carbon: #333333;
     --color-steel: #aeb0b3;
 
+    /*
+     * Paleta de ESTADO para gráficos (fija, validada con el validador de
+     * dataviz: separación CVD ΔE 8.9 y visión normal ΔE 26.4 en ambos modos).
+     * Siempre acompañada de etiqueta y valor visibles, nunca solo color.
+     */
+    --color-status-good: #0aac23;
+    --color-status-warning: #fbb315;
+    --color-status-critical: #dc3c3d;
+    --color-status-neutral: #aeb0b3;
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -153,7 +163,8 @@
     --border: #2d282b;
     --input: #3a3438;
     --ring: #b2475f;
-    --chart-1: #b2475f;
+    /* Serie principal en oscuro: validada ≥ 3:1 sobre la tarjeta #1b1719. */
+    --chart-1: #c25a72;
     --chart-2: #e8d9dd;
     --chart-3: #aeb0b3;
     --chart-4: #8c1a36;
