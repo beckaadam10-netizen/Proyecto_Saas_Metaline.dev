@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Permisos del panel de superadministración.
+ *
+ * Cada permiso se registra como Gate (ver AppServiceProvider), por lo que
+ * puede usarse con `can:` en rutas, `$user->can()` y en Policies.
+ * Los valores son estables: no renombrarlos sin migrar su uso.
+ */
+enum Permission: string
+{
+    case PanelView = 'panel.ver';
+
+    case ClientsView = 'clientes.ver';
+    case ClientsManage = 'clientes.gestionar';
+
+    case ProductsView = 'productos.ver';
+    case ProductsManage = 'productos.gestionar';
+
+    case SubscriptionsView = 'suscripciones.ver';
+    case SubscriptionsManage = 'suscripciones.gestionar';
+
+    case BillingView = 'facturacion.ver';
+    case BillingManage = 'facturacion.gestionar';
+
+    case InfrastructureView = 'infraestructura.ver';
+    case InfrastructureManage = 'infraestructura.gestionar';
+
+    case ReportsView = 'reportes.ver';
+    case AuditView = 'auditoria.ver';
+
+    case SecurityView = 'seguridad.ver';
+    case UsersManage = 'usuarios.gestionar';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::PanelView => 'Acceder al panel',
+            self::ClientsView => 'Ver clientes y empresas',
+            self::ClientsManage => 'Gestionar clientes y empresas',
+            self::ProductsView => 'Ver productos y sistemas',
+            self::ProductsManage => 'Gestionar productos y sistemas',
+            self::SubscriptionsView => 'Ver suscripciones',
+            self::SubscriptionsManage => 'Gestionar suscripciones',
+            self::BillingView => 'Ver pagos y facturación',
+            self::BillingManage => 'Gestionar pagos y facturación',
+            self::InfrastructureView => 'Ver infraestructura',
+            self::InfrastructureManage => 'Gestionar infraestructura',
+            self::ReportsView => 'Ver reportes',
+            self::AuditView => 'Ver auditoría',
+            self::SecurityView => 'Ver eventos de seguridad',
+            self::UsersManage => 'Gestionar usuarios y roles',
+        };
+    }
+}

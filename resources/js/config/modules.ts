@@ -23,7 +23,9 @@ import type { ModuleNavGroup } from '@/types';
  * Mapa de módulos del panel de superadministración de Metaline.dev.
  *
  * Fuente única para la barra lateral y el panel principal.
- * Para habilitar un módulo: crear su ruta en Laravel y asignar `href`.
+ * Para habilitar un módulo: crear su ruta en Laravel (protegida con el mismo
+ * permiso mediante `can:`) y asignar `href`. Aquí el permiso solo decide
+ * si el módulo se muestra en el menú; la protección real está en Laravel.
  */
 export const moduleGroups: ModuleNavGroup[] = [
     {
@@ -33,6 +35,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 title: 'Panel principal',
                 description: 'Resumen general de la plataforma.',
                 icon: LayoutDashboard,
+                permission: 'panel.ver',
                 href: dashboard(),
             },
         ],
@@ -44,31 +47,37 @@ export const moduleGroups: ModuleNavGroup[] = [
                 title: 'Clientes y empresas',
                 description: 'Cuentas, contactos y datos fiscales.',
                 icon: Building2,
+                permission: 'clientes.ver',
             },
             {
                 title: 'Productos SaaS',
                 description: 'Productos multi-tenant y sus instancias.',
                 icon: Boxes,
+                permission: 'productos.ver',
             },
             {
                 title: 'Sistemas a la medida',
                 description: 'Sistemas independientes personalizados.',
                 icon: Blocks,
+                permission: 'productos.ver',
             },
             {
                 title: 'Planes y funcionalidades',
                 description: 'Catálogo de planes y límites.',
                 icon: Layers,
+                permission: 'productos.ver',
             },
             {
                 title: 'Suscripciones',
                 description: 'Vigencias, renovaciones y usuarios.',
                 icon: Repeat,
+                permission: 'suscripciones.ver',
             },
             {
                 title: 'Pagos y facturación',
                 description: 'Cobros, facturas y conciliación.',
                 icon: Receipt,
+                permission: 'facturacion.ver',
             },
         ],
     },
@@ -79,31 +88,37 @@ export const moduleGroups: ModuleNavGroup[] = [
                 title: 'Infraestructura cloud',
                 description: 'Proveedores, regiones y recursos.',
                 icon: Cloud,
+                permission: 'infraestructura.ver',
             },
             {
                 title: 'Servidores',
                 description: 'Inventario y estado de servidores.',
                 icon: Server,
+                permission: 'infraestructura.ver',
             },
             {
                 title: 'Dominios',
                 description: 'Dominios, DNS y certificados.',
                 icon: Globe,
+                permission: 'infraestructura.ver',
             },
             {
                 title: 'Bases de datos',
                 description: 'Motores, instancias y accesos.',
                 icon: Database,
+                permission: 'infraestructura.ver',
             },
             {
                 title: 'Respaldos',
                 description: 'Políticas y registros de respaldo.',
                 icon: HardDriveDownload,
+                permission: 'infraestructura.ver',
             },
             {
                 title: 'Monitoreo',
                 description: 'Disponibilidad y alertas.',
                 icon: Activity,
+                permission: 'infraestructura.ver',
             },
         ],
     },
@@ -114,16 +129,19 @@ export const moduleGroups: ModuleNavGroup[] = [
                 title: 'Seguridad',
                 description: 'Accesos, roles y políticas.',
                 icon: ShieldCheck,
+                permission: 'seguridad.ver',
             },
             {
                 title: 'Reportes',
                 description: 'Indicadores comerciales y operativos.',
                 icon: ChartColumn,
+                permission: 'reportes.ver',
             },
             {
                 title: 'Auditoría',
                 description: 'Bitácora de acciones del sistema.',
                 icon: ScrollText,
+                permission: 'auditoria.ver',
             },
         ],
     },

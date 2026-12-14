@@ -35,4 +35,24 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cloudflare Turnstile
+    |--------------------------------------------------------------------------
+    |
+    | Protege el inicio de sesión y la recuperación de contraseña contra bots.
+    | - site_key: pública, se envía al navegador.
+    | - secret_key: privada, SOLO se usa en el servidor para validar tokens.
+    | En producción la verificación siempre está activa (no se puede apagar).
+    |
+    */
+
+    'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', true),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'verify_url' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+        'timeout' => 5,
+    ],
+
 ];

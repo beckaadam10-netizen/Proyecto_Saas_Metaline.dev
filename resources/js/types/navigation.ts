@@ -1,5 +1,6 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
+import type { Permission } from './auth';
 
 export type BreadcrumbItem = {
     title: string;
@@ -22,6 +23,8 @@ export type ModuleNavItem = {
     title: string;
     description: string;
     icon: LucideIcon;
+    /** Permiso necesario para ver el módulo en el menú (solo visual). */
+    permission: Permission;
     href?: NonNullable<InertiaLinkProps['href']>;
 };
 

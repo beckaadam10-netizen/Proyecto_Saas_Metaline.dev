@@ -10,16 +10,42 @@ export type User = {
     [key: string]: unknown;
 };
 
-export type Auth = {
-    user: User;
+export type Role = {
+    value: 'superadmin' | 'admin' | 'soporte' | 'facturacion';
+    label: string;
 };
 
-export type Passkey = {
-    id: number;
-    name: string;
-    authenticator: string | null;
-    created_at_diff: string;
-    last_used_at_diff: string | null;
+/**
+ * Permisos del usuario (App\Enums\Permission).
+ * Solo para la interfaz: la autorización real ocurre en Laravel.
+ */
+export type Permission =
+    | 'panel.ver'
+    | 'clientes.ver'
+    | 'clientes.gestionar'
+    | 'productos.ver'
+    | 'productos.gestionar'
+    | 'suscripciones.ver'
+    | 'suscripciones.gestionar'
+    | 'facturacion.ver'
+    | 'facturacion.gestionar'
+    | 'infraestructura.ver'
+    | 'infraestructura.gestionar'
+    | 'reportes.ver'
+    | 'auditoria.ver'
+    | 'seguridad.ver'
+    | 'usuarios.gestionar';
+
+/** Configuración pública de Cloudflare Turnstile (nunca incluye la clave secreta). */
+export type TurnstileConfig = {
+    enabled: boolean;
+    siteKey: string | null;
+};
+
+export type Auth = {
+    user: User;
+    role: Role | null;
+    permissions: Permission[];
 };
 
 export type TwoFactorSetupData = {

@@ -2,9 +2,14 @@
 
 namespace App\Providers;
 
+use App\Enums\Permission;
+use App\Listeners\SecurityEventSubscriber;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +29,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureAuthorization();
+
+        // Bitácora de seguridad: escucha los eventos de Laravel y Fortify.
+        Event::subscribe(SecurityEventSubscriber::class);
+    }
+
+    /**
+     * Registra cada permiso del panel como Gate.
+     *
+     * Permite proteger rutas con `can:clientes.ver`, usar `$user->can()`
+     * y `@can` sin depender de lo que muestre el frontend.
+     */
+    protected function configureAuthorization(): void
+    {
+        foreach (Permission::cases() as $permission) {
+            Gate::define($permission->value, fn (User $user) => $user->hasPermission($permission));
+        }
     }
 
     /**
@@ -37,14 +59,17 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
+        // Política de contraseñas del panel: se aplica en todos los entornos.
+        // La consulta de filtraciones (uncompromised) usa un servicio externo,
+        // por eso solo se activa en producción.
+        Password::defaults(function (): Password {
+            $rule = Password::min(12)
                 ->mixedCase()
                 ->letters()
                 ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+                ->symbols();
+
+            return app()->isProduction() ? $rule->uncompromised() : $rule;
+        });
     }
 }

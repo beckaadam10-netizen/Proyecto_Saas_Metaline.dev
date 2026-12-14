@@ -9,6 +9,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { moduleGroups } from '@/config/modules';
+import { usePermissions } from '@/hooks/use-permissions';
 import { dashboard } from '@/routes';
 
 type EnvironmentInfo = {
@@ -30,13 +31,14 @@ export default function Dashboard({
     environment: EnvironmentInfo;
 }) {
     const { auth } = usePage().props;
+    const { visibleGroups } = usePermissions();
     const firstName = auth.user.name.split(' ')[0];
     const today = new Intl.DateTimeFormat('es-MX', {
         dateStyle: 'full',
     }).format(new Date());
 
     // Los módulos de "General" ya están en uso; aquí se muestran los pendientes.
-    const plannedGroups = moduleGroups.filter(
+    const plannedGroups = visibleGroups(moduleGroups).filter(
         (group) => group.label !== 'General',
     );
 
@@ -53,7 +55,8 @@ export default function Dashboard({
                     />
                     <div className="relative max-w-2xl">
                         <p className="font-mono text-[11px] font-medium tracking-[0.18em] text-steel uppercase">
-                            Panel de superadministración
+                            Panel de administración
+                            {auth.role ? ` · ${auth.role.label}` : ''}
                         </p>
                         <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
                             Hola, {firstName}

@@ -59,12 +59,14 @@ class ProfileUpdateTest extends TestCase
 
         $this->post(route('logout'));
 
+        // Las credenciales coinciden: como el 2FA es obligatorio, el login
+        // lleva al desafío de dos pasos para esta cuenta.
         $this->post(route('login.store'), [
             'email' => 'Test@Example.com',
             'password' => 'password',
-        ]);
-
-        $this->assertAuthenticatedAs($user);
+        ])
+            ->assertRedirect(route('two-factor.login'))
+            ->assertSessionHas('login.id', $user->id);
     }
 
     public function test_email_must_be_unique_regardless_of_case()

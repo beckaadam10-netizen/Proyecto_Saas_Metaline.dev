@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\DisableRememberMe;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\GenericPasswordResetLinkResponse;
+use App\Services\TurnstileVerifier;
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -11,8 +15,14 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Actions\AttemptToAuthenticate;
+use Laravel\Fortify\Actions\CanonicalizeUsername;
+use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\RedirectsIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Symfony\Component\HttpFoundation\Response;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -21,7 +31,11 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // "Recuperar contraseña" no debe revelar si un correo está registrado.
+        $this->app->bind(
+            FailedPasswordResetLinkRequestResponse::class,
+            GenericPasswordResetLinkResponse::class,
+        );
     }
 
     /**
@@ -30,6 +44,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
+        $this->configureAuthenticationPipeline();
         $this->configureViews();
         $this->configureRateLimiting();
     }
@@ -44,6 +59,25 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
+     * Pasos del inicio de sesión.
+     *
+     * Replica el flujo predeterminado de Fortify y antepone los controles
+     * propios de Metaline.dev. El límite de intentos lo aplica el
+     * limitador "login" sobre la ruta, por eso no se incluye
+     * EnsureLoginIsNotThrottled.
+     */
+    private function configureAuthenticationPipeline(): void
+    {
+        Fortify::authenticateThrough(fn (Request $request) => array_filter([
+            DisableRememberMe::class,
+            config('fortify.lowercase_usernames') ? CanonicalizeUsername::class : null,
+            RedirectsIfTwoFactorAuthenticatable::class,
+            AttemptToAuthenticate::class,
+            PrepareAuthenticatedSession::class,
+        ]));
+    }
+
+    /**
      * Configure Fortify views.
      */
     private function configureViews(): void
@@ -51,6 +85,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
+            'turnstile' => $this->turnstileProps(),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
@@ -61,6 +96,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
             'status' => $request->session()->get('status'),
+            'turnstile' => $this->turnstileProps(),
         ]));
 
         Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/verify-email', [
@@ -73,24 +109,70 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure rate limiting.
+     * Datos de Turnstile para el navegador: solo la clave PÚBLICA.
+     *
+     * @return array{enabled: bool, siteKey: string|null}
+     */
+    private function turnstileProps(): array
+    {
+        $turnstile = app(TurnstileVerifier::class);
+
+        return [
+            'enabled' => $turnstile->enabled(),
+            'siteKey' => $turnstile->siteKey(),
+        ];
+    }
+
+    /**
+     * Límites contra fuerza bruta.
+     *
+     * Al superarse, se registra el evento Lockout y se responde con un
+     * mensaje en el formulario (en lugar de una página de error 429).
      */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
-        });
-
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $throttleKey = Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                // Por cuenta: frena ataques dirigidos a un correo concreto.
+                Limit::perMinute(5)->by($throttleKey)
+                    ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, Fortify::username(), 'auth.throttle')),
+                // Por IP: frena el relleno de credenciales con muchos correos distintos.
+                Limit::perMinute(20)->by('login-ip|'.$request->ip())
+                    ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, Fortify::username(), 'auth.throttle')),
+            ];
         });
 
-        RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by(
-                ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
-            );
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id'))
+                ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, 'code', 'auth.throttle'));
         });
+
+        RateLimiter::for('password-reset', function (Request $request) {
+            return [
+                Limit::perMinute(3)->by('password-reset-minute|'.$request->ip())
+                    ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, 'email', 'passwords.throttled')),
+                Limit::perHour(20)->by('password-reset-hour|'.$request->ip())
+                    ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, 'email', 'passwords.throttled')),
+            ];
+        });
+    }
+
+    /**
+     * Respuesta cuando se excede un límite de intentos.
+     *
+     * @param  array<string, mixed>  $headers
+     */
+    private function lockoutResponse(Request $request, array $headers, string $field, string $messageKey): Response
+    {
+        event(new Lockout($request));
+
+        $seconds = (int) ($headers['Retry-After'] ?? 60);
+
+        return back()
+            ->withInput($request->only(Fortify::username()))
+            ->withErrors([$field => trans($messageKey, ['seconds' => $seconds])])
+            ->withHeaders($headers);
     }
 }

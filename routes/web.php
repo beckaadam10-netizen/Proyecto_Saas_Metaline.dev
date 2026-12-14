@@ -1,11 +1,19 @@
 <?php
 
+use App\Http\Controllers\Auth\TwoFactorSetupController;
 use App\Http\Controllers\DashboardController;
+use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+// Configuración obligatoria del 2FA (única pantalla del panel accesible sin 2FA).
+Route::get('seguridad/configurar-2fa', TwoFactorSetupController::class)
+    ->middleware(['auth', 'verified', 'can:panel.ver', RequirePassword::class])
+    ->name('two-factor.setup');
+
+// Panel: sesión, correo verificado, rol con acceso y 2FA confirmado.
+Route::middleware(['auth', 'verified', 'can:panel.ver', 'two-factor.required'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
 

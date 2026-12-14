@@ -1,29 +1,43 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
+import { Turnstile } from '@/components/turnstile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
+import type { TurnstileConfig } from '@/types';
 
-export default function ForgotPassword({ status }: { status?: string }) {
+type Props = {
+    status?: string;
+    turnstile: TurnstileConfig;
+};
+
+export default function ForgotPassword({ status, turnstile }: Props) {
+    const turnstileActive = turnstile.enabled && Boolean(turnstile.siteKey);
+    const [verified, setVerified] = useState(false);
+    const [widgetKey, setWidgetKey] = useState(0);
+
     return (
         <>
             <Head title="Recuperar contraseña" />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-success">
+                <div className="mb-2 rounded-md bg-accent px-3 py-2 text-center text-sm font-medium text-accent-foreground">
                     {status}
                 </div>
             )}
 
             <div className="space-y-6">
-                <Form {...email.form()}>
+                <Form
+                    {...email.form()}
+                    onFinish={() => setWidgetKey((key) => key + 1)}
+                >
                     {({ processing, errors }) => (
-                        <>
+                        <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="email">
                                     Correo electrónico
@@ -32,27 +46,34 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     id="email"
                                     type="email"
                                     name="email"
-                                    autoComplete="off"
+                                    required
+                                    autoComplete="email"
                                     autoFocus
                                     placeholder="correo@empresa.com"
                                 />
-
                                 <InputError message={errors.email} />
                             </div>
 
-                            <div className="my-6 flex items-center justify-start">
-                                <Button
-                                    className="w-full"
-                                    disabled={processing}
-                                    data-test="email-password-reset-link-button"
-                                >
-                                    {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                    )}
-                                    Enviar enlace de recuperación
-                                </Button>
-                            </div>
-                        </>
+                            {turnstileActive && turnstile.siteKey && (
+                                <Turnstile
+                                    key={widgetKey}
+                                    siteKey={turnstile.siteKey}
+                                    onVerifiedChange={setVerified}
+                                    error={errors.captcha}
+                                />
+                            )}
+
+                            <Button
+                                className="h-11 w-full"
+                                disabled={
+                                    processing || (turnstileActive && !verified)
+                                }
+                                data-test="email-password-reset-link-button"
+                            >
+                                {processing && <Spinner />}
+                                Enviar enlace de recuperación
+                            </Button>
+                        </div>
                     )}
                 </Form>
 

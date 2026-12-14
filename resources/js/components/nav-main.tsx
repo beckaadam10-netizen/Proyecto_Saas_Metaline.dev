@@ -7,19 +7,22 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { usePermissions } from '@/hooks/use-permissions';
 import type { ModuleNavGroup } from '@/types';
 
 /**
  * Menú lateral agrupado por módulos.
+ * Solo muestra los módulos que el rol del usuario puede ver.
  * Los módulos sin `href` se muestran atenuados, con un indicador y el
  * tooltip "Próximamente".
  */
 export function NavMain({ groups }: { groups: ModuleNavGroup[] }) {
     const { isCurrentUrl } = useCurrentUrl();
+    const { visibleGroups } = usePermissions();
 
     return (
         <>
-            {groups.map((group) => (
+            {visibleGroups(groups).map((group) => (
                 <SidebarGroup key={group.label} className="px-2 py-1">
                     <SidebarGroupLabel className="text-[10.5px] font-semibold tracking-[0.14em] text-sidebar-foreground/55 uppercase">
                         {group.label}

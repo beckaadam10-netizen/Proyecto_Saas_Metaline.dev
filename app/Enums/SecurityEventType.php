@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Tipos de eventos de seguridad registrados en la bitácora.
+ */
+enum SecurityEventType: string
+{
+    case Login = 'login';
+    case LoginFailed = 'login_failed';
+    case Lockout = 'lockout';
+    case Logout = 'logout';
+    case TurnstileFailed = 'turnstile_failed';
+
+    case TwoFactorChallenged = 'two_factor_challenged';
+    case TwoFactorFailed = 'two_factor_failed';
+    case TwoFactorEnabled = 'two_factor_enabled';
+    case TwoFactorConfirmed = 'two_factor_confirmed';
+    case TwoFactorDisabled = 'two_factor_disabled';
+    case RecoveryCodeUsed = 'recovery_code_used';
+    case RecoveryCodesRegenerated = 'recovery_codes_regenerated';
+
+    case PasswordResetRequested = 'password_reset_requested';
+    case PasswordReset = 'password_reset';
+    case PasswordChanged = 'password_changed';
+    case EmailVerified = 'email_verified';
+
+    case SessionTerminated = 'session_terminated';
+    case OtherSessionsTerminated = 'other_sessions_terminated';
+
+    case RoleChanged = 'role_changed';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Login => 'Inicio de sesión',
+            self::LoginFailed => 'Intento de acceso fallido',
+            self::Lockout => 'Acceso bloqueado por demasiados intentos',
+            self::Logout => 'Cierre de sesión',
+            self::TurnstileFailed => 'Verificación anti-bots no superada',
+            self::TwoFactorChallenged => 'Contraseña correcta, se solicitó el código 2FA',
+            self::TwoFactorFailed => 'Código 2FA incorrecto',
+            self::TwoFactorEnabled => 'Configuración de 2FA iniciada',
+            self::TwoFactorConfirmed => 'Autenticación en dos pasos activada',
+            self::TwoFactorDisabled => 'Autenticación en dos pasos desactivada',
+            self::RecoveryCodeUsed => 'Acceso con código de recuperación',
+            self::RecoveryCodesRegenerated => 'Códigos de recuperación regenerados',
+            self::PasswordResetRequested => 'Solicitud de recuperación de contraseña',
+            self::PasswordReset => 'Contraseña restablecida',
+            self::PasswordChanged => 'Contraseña cambiada',
+            self::EmailVerified => 'Correo electrónico verificado',
+            self::SessionTerminated => 'Sesión cerrada en otro dispositivo',
+            self::OtherSessionsTerminated => 'Se cerraron las demás sesiones',
+            self::RoleChanged => 'Rol administrativo modificado',
+        };
+    }
+
+    /**
+     * Gravedad para resaltar en la interfaz: info | warning | danger.
+     */
+    public function severity(): string
+    {
+        return match ($this) {
+            self::LoginFailed,
+            self::TwoFactorFailed,
+            self::TurnstileFailed => 'warning',
+
+            self::Lockout,
+            self::TwoFactorDisabled,
+            self::RecoveryCodeUsed,
+            self::RoleChanged => 'danger',
+
+            default => 'info',
+        };
+    }
+}

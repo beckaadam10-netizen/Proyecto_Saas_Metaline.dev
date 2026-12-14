@@ -5,10 +5,14 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
+use App\Models\SecurityEvent;
+use App\Models\User;
+use App\Support\UserAgentSummary;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Fortify\Events\PasswordUpdatedViaController;
 use Laravel\Fortify\Features;
 
 class SecurityController extends Controller
@@ -20,24 +24,8 @@ class SecurityController extends Controller
     {
         $props = [
             'canManageTwoFactor' => Features::canManageTwoFactorAuthentication(),
-            'canManagePasskeys' => Features::canManagePasskeys(),
-            'passkeys' => Features::canManagePasskeys()
-                ? $request->user()
-                    ->passkeys()
-                    ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
-                    ->latest()
-                    ->get()
-                    ->map(fn ($passkey) => [
-                        'id' => $passkey->id,
-                        'name' => $passkey->name,
-                        'authenticator' => $passkey->authenticator,
-                        'created_at_diff' => $passkey->created_at->diffForHumans(),
-                        'last_used_at_diff' => $passkey->last_used_at?->diffForHumans(),
-                    ])
-                    ->values()
-                    ->all()
-                : [],
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'recentActivity' => $this->recentActivity($request->user()),
         ];
 
         if (Features::canManageTwoFactorAuthentication()) {
@@ -51,6 +39,32 @@ class SecurityController extends Controller
     }
 
     /**
+     * Últimos eventos de seguridad de la cuenta del propio usuario.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function recentActivity(User $user): array
+    {
+        return SecurityEvent::query()
+            ->where('user_id', $user->id)
+            ->latest('created_at')
+            ->latest('id')
+            ->limit(12)
+            ->get()
+            ->map(fn (SecurityEvent $event) => [
+                'id' => $event->id,
+                'label' => $event->event->label(),
+                'severity' => $event->event->severity(),
+                'ip' => $event->ip_address,
+                'device' => $event->user_agent ? UserAgentSummary::from($event->user_agent)['label'] : null,
+                'at' => $event->created_at->toIso8601String(),
+                'ago' => $event->created_at->diffForHumans(),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Update the user's password.
      */
     public function update(PasswordUpdateRequest $request): RedirectResponse
@@ -58,6 +72,8 @@ class SecurityController extends Controller
         $request->user()->update([
             'password' => $request->password,
         ]);
+
+        event(new PasswordUpdatedViaController($request->user()));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Password updated.')]);
 

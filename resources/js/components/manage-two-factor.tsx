@@ -6,7 +6,7 @@ import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
-import { disable, enable } from '@/routes/two-factor';
+import { enable } from '@/routes/two-factor';
 
 export type Props = {
     canManageTwoFactor?: boolean;
@@ -59,19 +59,10 @@ export default function ManageTwoFactor(props: Props) {
                         autenticación (TOTP) de tu teléfono.
                     </p>
 
-                    <div className="relative inline">
-                        <Form {...disable.form()}>
-                            {({ processing }) => (
-                                <Button
-                                    variant="destructive"
-                                    type="submit"
-                                    disabled={processing}
-                                >
-                                    Desactivar 2FA
-                                </Button>
-                            )}
-                        </Form>
-                    </div>
+                    <p className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground">
+                        <ShieldCheck className="size-3.5" />
+                        Activa y obligatoria para todas las cuentas del panel
+                    </p>
 
                     <TwoFactorRecoveryCodes
                         recoveryCodesList={recoveryCodesList}
