@@ -17,9 +17,12 @@ export default function AuthSimpleLayout({
                             href={home()}
                             className="flex flex-col items-center gap-2 font-medium"
                         >
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
+                            <div className="mb-1 flex size-11 items-center justify-center rounded-lg bg-wine-900 text-white dark:bg-wine-700">
+                                <AppLogoIcon className="size-6" />
                             </div>
+                            <span className="text-sm font-semibold tracking-tight">
+                                Metaline<span className="text-steel">.dev</span>
+                            </span>
                             <span className="sr-only">{title}</span>
                         </Link>
 

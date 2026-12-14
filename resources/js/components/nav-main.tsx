@@ -7,30 +7,60 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import type { NavItem } from '@/types';
+import type { ModuleNavGroup } from '@/types';
 
-export function NavMain({ items }: { items: NavItem[] }) {
+/**
+ * Menú lateral agrupado por módulos.
+ * Los módulos sin `href` se muestran atenuados, con un indicador y el
+ * tooltip "Próximamente".
+ */
+export function NavMain({ groups }: { groups: ModuleNavGroup[] }) {
     const { isCurrentUrl } = useCurrentUrl();
 
     return (
-        <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
-            <SidebarMenu>
-                {items.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={isCurrentUrl(item.href)}
-                            tooltip={{ children: item.title }}
-                        >
-                            <Link href={item.href} prefetch>
-                                {item.icon && <item.icon />}
-                                <span>{item.title}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
-            </SidebarMenu>
-        </SidebarGroup>
+        <>
+            {groups.map((group) => (
+                <SidebarGroup key={group.label} className="px-2 py-1">
+                    <SidebarGroupLabel className="text-[10.5px] font-semibold tracking-[0.14em] text-sidebar-foreground/55 uppercase">
+                        {group.label}
+                    </SidebarGroupLabel>
+                    <SidebarMenu>
+                        {group.items.map((item) => (
+                            <SidebarMenuItem key={item.title}>
+                                {item.href ? (
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={isCurrentUrl(item.href)}
+                                        tooltip={{ children: item.title }}
+                                    >
+                                        <Link href={item.href} prefetch>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                ) : (
+                                    <SidebarMenuButton
+                                        aria-disabled="true"
+                                        tooltip={{
+                                            children: `${item.title} · Próximamente`,
+                                        }}
+                                        className="cursor-default text-sidebar-foreground/60 hover:bg-transparent hover:text-sidebar-foreground/60 active:bg-transparent active:text-sidebar-foreground/60"
+                                    >
+                                        <item.icon />
+                                        <span className="truncate">
+                                            {item.title}
+                                        </span>
+                                        <span
+                                            aria-label="Próximamente"
+                                            className="ml-auto size-1.5 shrink-0 rounded-full bg-sidebar-foreground/25"
+                                        />
+                                    </SidebarMenuButton>
+                                )}
+                            </SidebarMenuItem>
+                        ))}
+                    </SidebarMenu>
+                </SidebarGroup>
+            ))}
+        </>
     );
 }
