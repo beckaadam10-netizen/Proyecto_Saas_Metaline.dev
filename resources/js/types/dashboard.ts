@@ -56,6 +56,8 @@ export type RecentClientRow = {
     contact: string | null;
     createdAt: string;
     createdAgo: string;
+    /** Enlace a la ficha del cliente. */
+    href?: string;
 };
 
 export type UpcomingRenewalRow = {

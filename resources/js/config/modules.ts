@@ -17,6 +17,7 @@ import {
     ShieldCheck,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as clientsIndex } from '@/routes/clients';
 import type { ModuleNavGroup } from '@/types';
 
 /**
@@ -48,6 +49,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Cuentas, contactos y datos fiscales.',
                 icon: Building2,
                 permission: 'clientes.ver',
+                href: clientsIndex(),
             },
             {
                 title: 'Productos SaaS',

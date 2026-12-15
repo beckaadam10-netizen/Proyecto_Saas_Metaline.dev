@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import type { RecentClientRow, TableSlot } from '@/types';
 import type { Column } from './dashboard-table';
 import { DashboardTable } from './dashboard-table';
@@ -5,7 +6,14 @@ import { DashboardTable } from './dashboard-table';
 const columns: Column<RecentClientRow>[] = [
     {
         header: 'Cliente',
-        cell: (row) => <span className="font-medium">{row.name}</span>,
+        cell: (row) =>
+            row.href ? (
+                <Link href={row.href} className="font-medium hover:underline">
+                    {row.name}
+                </Link>
+            ) : (
+                <span className="font-medium">{row.name}</span>
+            ),
     },
     {
         header: 'Contacto',

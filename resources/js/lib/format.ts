@@ -1,7 +1,7 @@
 /**
- * Formatos en español (México) para cifras del panel.
+ * Formatos en español (Bolivia) para cifras y fechas del panel.
  */
-const LOCALE = 'es-MX';
+export const LOCALE = 'es-BO';
 
 export function formatNumber(value: number): string {
     return new Intl.NumberFormat(LOCALE).format(value);

@@ -15,6 +15,8 @@ Route::get('seguridad/configurar-2fa', TwoFactorSetupController::class)
 // Panel: sesión, correo verificado, rol con acceso y 2FA confirmado.
 Route::middleware(['auth', 'verified', 'can:panel.ver', 'two-factor.required'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    require __DIR__.'/clients.php';
 });
 
 require __DIR__.'/settings.php';

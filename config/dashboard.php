@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Dashboard\Providers\ClientMetricsProvider;
 use App\Services\Dashboard\Providers\SecurityMetricsProvider;
 
 return [
@@ -17,6 +18,7 @@ return [
 
     'providers' => [
         SecurityMetricsProvider::class,
+        ClientMetricsProvider::class,
     ],
 
     /*
@@ -25,6 +27,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'currency' => env('DASHBOARD_CURRENCY', 'MXN'),
+    // Bolivianos (Bs). Metaline.dev opera en Bolivia.
+    'currency' => env('DASHBOARD_CURRENCY', 'BOB'),
 
 ];

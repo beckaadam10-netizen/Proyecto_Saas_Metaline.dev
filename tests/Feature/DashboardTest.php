@@ -33,7 +33,7 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('dashboard')
                 ->where('dashboard.period.preset', '30d')
-                ->where('dashboard.currency', 'MXN')
+                ->where('dashboard.currency', 'BOB')
             );
     }
 
@@ -43,13 +43,16 @@ class DashboardTest extends TestCase
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->has('dashboard.stats', 6)
-                ->where('dashboard.stats.clients.value', 0)
-                ->where('dashboard.stats.clients.available', false)
-                ->where('dashboard.stats.clients.module', 'Clientes y empresas')
+                // Módulo sin implementar (Pagos): cero y "available" false.
                 ->where('dashboard.stats.monthly_revenue.value', 0)
+                ->where('dashboard.stats.monthly_revenue.available', false)
+                ->where('dashboard.stats.monthly_revenue.module', 'Pagos y facturación')
                 ->has('dashboard.charts.revenue.points', 30)
                 ->where('dashboard.charts.revenue.points.0.value', 0)
                 ->where('dashboard.charts.subscriptions_by_status.segments', [])
+                // Módulo implementado (Clientes) sin registros: cero pero disponible.
+                ->where('dashboard.stats.clients.value', 0)
+                ->where('dashboard.stats.clients.available', true)
                 ->where('dashboard.tables.recent_clients.rows', [])
                 ->where('dashboard.tables.recent_activity.available', true)
                 ->where('dashboard.alerts', [])

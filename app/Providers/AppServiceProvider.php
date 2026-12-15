@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -33,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Bitácora de seguridad: escucha los eventos de Laravel y Fortify.
         Event::subscribe(SecurityEventSubscriber::class);
+
+        // Los identificadores de las rutas de clientes siempre son numéricos.
+        Route::pattern('client', '[0-9]+');
+        Route::pattern('contact', '[0-9]+');
+        Route::pattern('address', '[0-9]+');
+        Route::pattern('note', '[0-9]+');
     }
 
     /**

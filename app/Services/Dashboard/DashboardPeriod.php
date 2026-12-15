@@ -80,11 +80,17 @@ final class DashboardPeriod
     }
 
     /**
-     * Formato SQL para agrupar por intervalo (compatible con MySQL/MariaDB).
+     * Expresión SQL que agrupa una columna de fecha por intervalo, con las
+     * mismas claves que buckets() ("Y-m-d" o "Y-m").
+     * Compatible con MySQL/MariaDB (producción) y SQLite (pruebas).
      */
-    public function sqlBucketFormat(): string
+    public function sqlBucketExpression(string $column, string $driver): string
     {
-        return $this->granularity() === 'day' ? '%Y-%m-%d' : '%Y-%m';
+        $format = $this->granularity() === 'day' ? '%Y-%m-%d' : '%Y-%m';
+
+        return $driver === 'sqlite'
+            ? "strftime('{$format}', {$column})"
+            : "DATE_FORMAT({$column}, '{$format}')";
     }
 
     public function label(): string

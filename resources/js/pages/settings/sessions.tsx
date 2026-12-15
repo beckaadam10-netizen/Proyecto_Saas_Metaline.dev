@@ -16,6 +16,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { LOCALE } from '@/lib/format';
 import {
     destroy,
     destroyOthers,
@@ -113,7 +114,7 @@ function ConfirmWithPassword({
 }
 
 export default function Sessions({ sessions, lifetimeMinutes }: Props) {
-    const dateFormat = new Intl.DateTimeFormat('es-MX', {
+    const dateFormat = new Intl.DateTimeFormat(LOCALE, {
         dateStyle: 'medium',
         timeStyle: 'short',
     });

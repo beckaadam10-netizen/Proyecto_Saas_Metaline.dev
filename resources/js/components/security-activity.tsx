@@ -1,5 +1,6 @@
 import { CircleAlert, Info, ShieldAlert } from 'lucide-react';
 import Heading from '@/components/heading';
+import { LOCALE } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 export type SecurityActivityItem = {
@@ -34,7 +35,7 @@ export default function SecurityActivity({
 }: {
     items: SecurityActivityItem[];
 }) {
-    const dateFormat = new Intl.DateTimeFormat('es-MX', {
+    const dateFormat = new Intl.DateTimeFormat(LOCALE, {
         dateStyle: 'medium',
         timeStyle: 'short',
     });

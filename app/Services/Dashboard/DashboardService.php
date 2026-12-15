@@ -31,7 +31,7 @@ class DashboardService
     {
         return [
             'period' => $period->toArray(),
-            'currency' => config('dashboard.currency', 'MXN'),
+            'currency' => config('dashboard.currency', 'BOB'),
             'stats' => $this->section('stat', $user, $period),
             'charts' => [
                 ...$this->section('series', $user, $period),
