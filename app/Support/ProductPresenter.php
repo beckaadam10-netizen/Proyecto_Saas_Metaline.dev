@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\DomainEnvironment;
+use App\Enums\LimitValueType;
 use App\Enums\ProductArchitecture;
 use App\Enums\ProductAvailability;
 use App\Enums\ProductStatus;
@@ -176,7 +177,8 @@ final class ProductPresenter
             'architecture' => ProductArchitecture::tryFrom($value)?->label() ?? $value,
             'environment' => DomainEnvironment::tryFrom($value)?->label() ?? $value,
             'category_id' => $categories[$value] ?? 'Categoría eliminada',
-            'is_current', 'is_primary' => $value ? 'Sí' : 'No',
+            'value_type' => LimitValueType::tryFrom($value)?->label() ?? $value,
+            'is_current', 'is_primary', 'allows_unlimited' => $value ? 'Sí' : 'No',
             default => is_string($value) ? Str::limit($value, 200) : $value,
         };
 
@@ -205,6 +207,9 @@ final class ProductPresenter
         'domain' => 'Dominio',
         'environment' => 'Uso',
         'is_primary' => 'Principal',
+        'value_type' => 'Tipo de valor',
+        'unit' => 'Unidad',
+        'allows_unlimited' => 'Admite ilimitado',
     ];
 
     /**
@@ -227,6 +232,7 @@ final class ProductPresenter
             'availabilities' => ProductAvailability::options(),
             'architectures' => ProductArchitecture::options(),
             'environments' => DomainEnvironment::options(),
+            'limitValueTypes' => LimitValueType::options(),
         ];
     }
 

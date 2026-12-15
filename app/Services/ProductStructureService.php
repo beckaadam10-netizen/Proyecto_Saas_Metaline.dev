@@ -3,14 +3,14 @@
 namespace App\Services;
 
 use App\Enums\ProductStatus;
+use App\Models\PlanFeature;
 use App\Models\ProductFeature;
 use App\Models\ProductModule;
 use App\Models\SaasProduct;
+use App\Services\Concerns\OrdersItems;
 use Closure;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -22,6 +22,8 @@ use Illuminate\Validation\ValidationException;
  */
 class ProductStructureService
 {
+    use OrdersItems;
+
     public function __construct(private AuditLogger $audit) {}
 
     // ── Módulos ──────────────────────────────────────────────────────
@@ -87,7 +89,9 @@ class ProductStructureService
         $this->locked($product, function () use ($product, $module) {
             $this->ensureDraft($product);
 
-            $features = $module->features()->count();
+            $featureIds = $module->features()->pluck('id')->all();
+            $features = count($featureIds);
+            $this->detachFromPlans($featureIds);
             $module->delete();
 
             $this->audit->record(
@@ -155,6 +159,7 @@ class ProductStructureService
         $this->locked($product, function () use ($product, $module, $feature) {
             $this->ensureDraft($product);
 
+            $this->detachFromPlans([$feature->id]);
             $feature->delete();
 
             $this->audit->record($product, 'feature_removed', "{$module->name}: {$feature->name}", $feature->only(['name', 'description']));
@@ -189,6 +194,26 @@ class ProductStructureService
     }
 
     /**
+     * Una funcionalidad que usa un plan no se puede eliminar. Los planes ya
+     * eliminados (que siempre fueron borradores) no la retienen.
+     *
+     * @param  list<int>  $featureIds
+     */
+    private function detachFromPlans(array $featureIds): void
+    {
+        $used = PlanFeature::query()->whereIn('feature_id', $featureIds);
+
+        // whereHas ignora los planes eliminados.
+        if ((clone $used)->whereHas('plan')->exists()) {
+            throw ValidationException::withMessages([
+                'record' => 'Forma parte de uno o más planes. Quita la funcionalidad de esos planes antes de eliminarla.',
+            ]);
+        }
+
+        $used->get()->each->delete();
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     private function updateItem(SaasProduct $product, ProductModule|ProductFeature $item, array $data, string $event, string $description): void
@@ -204,57 +229,5 @@ class ProductStructureService
         $item->save();
 
         $this->audit->record($product, $event, $description, $old, Arr::only($item->getAttributes(), $changes));
-    }
-
-    /**
-     * Intercambia el elemento con su vecino y renumera las posiciones.
-     *
-     * @param  HasMany<covariant ProductModule|ProductFeature, covariant SaasProduct|ProductModule>  $siblings
-     */
-    private function move(HasMany $siblings, ProductModule|ProductFeature $item, string $direction): bool
-    {
-        $items = $siblings->get()->all();
-        $index = array_search($item->id, array_column($items, 'id'), true);
-        $target = $direction === 'subir' ? $index - 1 : $index + 1;
-
-        if ($index === false || ! isset($items[$target])) {
-            return false;
-        }
-
-        [$items[$index], $items[$target]] = [$items[$target], $items[$index]];
-
-        foreach ($items as $position => $sibling) {
-            if ($sibling->position !== $position + 1) {
-                $sibling->forceFill(['position' => $position + 1])->save();
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param  HasMany<covariant ProductModule|ProductFeature, covariant SaasProduct|ProductModule>  $siblings
-     */
-    private function nextPosition(HasMany $siblings): int
-    {
-        return (int) $siblings->max('position') + 1;
-    }
-
-    /**
-     * Clave estable derivada del nombre, sin repetir entre sus hermanos.
-     *
-     * @param  HasMany<covariant ProductModule|ProductFeature, covariant SaasProduct|ProductModule>  $siblings
-     */
-    private function uniqueKey(HasMany $siblings, string $name, string $fallback, int $length): string
-    {
-        $base = rtrim(Str::limit(Str::slug($name), $length, ''), '-') ?: $fallback;
-        $taken = $siblings->pluck('key')->all();
-        $key = $base;
-
-        for ($suffix = 2; in_array($key, $taken, true); $suffix++) {
-            $key = "{$base}-{$suffix}";
-        }
-
-        return $key;
     }
 }

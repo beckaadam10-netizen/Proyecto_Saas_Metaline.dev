@@ -4,6 +4,7 @@ use App\Http\Controllers\Products\ProductCategoryController;
 use App\Http\Controllers\Products\ProductController;
 use App\Http\Controllers\Products\ProductDomainController;
 use App\Http\Controllers\Products\ProductFeatureController;
+use App\Http\Controllers\Products\ProductLimitController;
 use App\Http\Controllers\Products\ProductLogoController;
 use App\Http\Controllers\Products\ProductModuleController;
 use App\Http\Controllers\Products\ProductVersionController;
@@ -66,5 +67,10 @@ Route::middleware('can:viewAny,'.SaasProduct::class)
             Route::put('{product}/dominios/{domain}', [ProductDomainController::class, 'update'])->name('domains.update');
             Route::patch('{product}/dominios/{domain}/principal', [ProductDomainController::class, 'makePrimary'])->name('domains.primary');
             Route::delete('{product}/dominios/{domain}', [ProductDomainController::class, 'destroy'])->name('domains.destroy');
+
+            Route::post('{product}/limites', [ProductLimitController::class, 'store'])->name('limits.store');
+            Route::put('{product}/limites/{limit}', [ProductLimitController::class, 'update'])->name('limits.update');
+            Route::patch('{product}/limites/{limit}/mover', [ProductLimitController::class, 'move'])->name('limits.move');
+            Route::delete('{product}/limites/{limit}', [ProductLimitController::class, 'destroy'])->name('limits.destroy');
         });
     });

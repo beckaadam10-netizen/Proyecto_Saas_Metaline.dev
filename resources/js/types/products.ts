@@ -20,6 +20,7 @@ export type ProductOptions = {
     availabilities: Option<ProductAvailability>[];
     architectures: Option[];
     environments: Option[];
+    limitValueTypes: Option[];
 };
 
 export type ProductListItem = {

@@ -15,7 +15,9 @@ export function formatCurrency(value: number, currency: string): string {
         style: 'currency',
         currency,
         maximumFractionDigits: value % 1 === 0 ? 0 : 2,
-    }).format(value);
+    })
+        .format(value)
+        .replace(/[  ]/g, ' ');
 }
 
 /** Moneda compacta para ejes: $1.2 k, $3.4 M. */

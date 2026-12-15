@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
+import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
 import type { ModuleNavGroup } from '@/types';
 
@@ -70,6 +71,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Catálogo de planes y límites.',
                 icon: Layers,
                 permission: 'productos.ver',
+                href: plansIndex(),
             },
             {
                 title: 'Suscripciones',

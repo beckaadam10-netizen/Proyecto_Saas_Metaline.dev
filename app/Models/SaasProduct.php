@@ -128,6 +128,22 @@ class SaasProduct extends Model
     }
 
     /**
+     * @return HasMany<ProductLimit, $this>
+     */
+    public function limits(): HasMany
+    {
+        return $this->hasMany(ProductLimit::class, 'product_id')->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Plan, $this>
+     */
+    public function plans(): HasMany
+    {
+        return $this->hasMany(Plan::class, 'product_id')->orderBy('position')->orderBy('id');
+    }
+
+    /**
      * @return MorphMany<AuditLog, $this>
      */
     public function auditLogs(): MorphMany

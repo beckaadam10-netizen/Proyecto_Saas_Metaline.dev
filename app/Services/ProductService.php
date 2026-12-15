@@ -174,6 +174,12 @@ class ProductService
                 ]);
             }
 
+            if ($product->plans()->exists()) {
+                throw ValidationException::withMessages([
+                    'record' => 'Este producto tiene planes. Elimínalos antes de eliminar el producto.',
+                ]);
+            }
+
             $product->updated_by = $actor->id;
             $product->save();
 

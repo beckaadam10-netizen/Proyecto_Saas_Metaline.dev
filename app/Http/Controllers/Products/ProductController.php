@@ -11,6 +11,7 @@ use App\Http\Requests\Products\ProductRequest;
 use App\Models\ProductCategory;
 use App\Models\SaasProduct;
 use App\Services\ProductService;
+use App\Support\PlanPresenter;
 use App\Support\ProductPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,7 +90,7 @@ class ProductController extends Controller
         $user = $request->user();
 
         $product->load([
-            'category:id,name', 'creator:id,name', 'currentVersion', 'modules.features',
+            'category:id,name', 'creator:id,name', 'currentVersion', 'modules.features', 'limits',
             'versions' => fn ($query) => $query
                 ->orderByDesc('is_current')
                 // Primero las que están en preparación, luego por fecha.
@@ -111,6 +112,8 @@ class ProductController extends Controller
             'modules' => $product->modules->map(fn ($module) => ProductPresenter::module($module))->values(),
             'versions' => $product->versions->map(fn ($version) => ProductPresenter::version($version))->values(),
             'domains' => $product->domains->map(fn ($domain) => ProductPresenter::domain($domain))->values(),
+            'limits' => $product->limits->map(fn ($limit) => PlanPresenter::limit($limit))->values(),
+            'plansCount' => $product->plans()->count(),
             'history' => ProductPresenter::history($history),
             'options' => ProductPresenter::options($product),
             'can' => [

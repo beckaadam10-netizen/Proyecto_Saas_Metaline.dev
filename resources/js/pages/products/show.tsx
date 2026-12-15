@@ -1,12 +1,12 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     Blocks,
-    CircleCheck,
-    CircleDashed,
     ExternalLink,
+    Gauge,
     GitBranch,
     Globe,
     History,
+    Layers,
     LayoutList,
     Pencil,
     RefreshCw,
@@ -17,6 +17,7 @@ import { ConfirmAction } from '@/components/confirm-action';
 import PasswordInput from '@/components/password-input';
 import { DomainsTab } from '@/components/products/domains-tab';
 import { PRODUCT_EVENTS } from '@/components/products/history-events';
+import { LimitsTab } from '@/components/products/limits-tab';
 import { ModulesTab } from '@/components/products/modules-tab';
 import {
     AvailabilityBadge,
@@ -24,6 +25,7 @@ import {
 } from '@/components/products/product-badges';
 import { ProductLogo } from '@/components/products/product-logo';
 import { VersionsTab } from '@/components/products/versions-tab';
+import { ActivationChecklist } from '@/components/records/activation-checklist';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { DefinitionList, KeyFact } from '@/components/records/facts';
 import { FormField } from '@/components/records/form-field';
@@ -38,11 +40,13 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { formatDate, formatDateTime } from '@/lib/format';
+import { index as plansIndex } from '@/routes/plans';
 import { destroy, edit, index, show, status } from '@/routes/products';
 import type {
     HistoryEntry,
     ProductDetail,
     ProductDomain,
+    ProductLimit,
     ProductModule,
     ProductOptions,
     ProductStatus,
@@ -54,6 +58,8 @@ type Props = {
     modules: ProductModule[];
     versions: ProductVersion[];
     domains: ProductDomain[];
+    limits: ProductLimit[];
+    plansCount: number;
     history: HistoryEntry[];
     options: ProductOptions;
     can: {
@@ -70,6 +76,8 @@ export default function ProductsShow({
     modules,
     versions,
     domains,
+    limits,
+    plansCount,
     history,
     options,
     can,
@@ -125,6 +133,16 @@ export default function ProductsShow({
                     </div>
 
                     <div className="flex shrink-0 flex-wrap gap-2">
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={plansIndex({
+                                    query: { producto: product.id },
+                                })}
+                            >
+                                <Layers />
+                                Planes ({plansCount})
+                            </Link>
+                        </Button>
                         {can.update && (
                             <Button variant="outline" asChild>
                                 <Link href={edit(product.id)}>
@@ -178,7 +196,7 @@ export default function ProductsShow({
                 </header>
 
                 {product.status === 'borrador' && can.changeStatus && (
-                    <ActivationChecklist product={product} />
+                    <ActivationChecklist requirements={product.requirements} />
                 )}
 
                 <section
@@ -241,6 +259,20 @@ export default function ProductsShow({
                             ),
                         },
                         {
+                            key: 'limites',
+                            label: 'Límites',
+                            icon: Gauge,
+                            count: limits.length,
+                            content: (
+                                <LimitsTab
+                                    productId={product.id}
+                                    items={limits}
+                                    valueTypes={options.limitValueTypes}
+                                    canManage={can.manageDetails}
+                                />
+                            ),
+                        },
+                        {
                             key: 'versiones',
                             label: 'Versiones',
                             icon: GitBranch,
@@ -284,46 +316,6 @@ export default function ProductsShow({
                 />
             </div>
         </>
-    );
-}
-
-/** Lo que falta para poder activar un borrador (lo comprueba Laravel). */
-function ActivationChecklist({ product }: { product: ProductDetail }) {
-    const ready = product.requirements.every((requirement) => requirement.met);
-
-    return (
-        <section
-            aria-labelledby="activation-title"
-            className="rounded-xl border border-border bg-card p-5"
-        >
-            <h2 id="activation-title" className="text-sm font-semibold">
-                {ready ? 'Listo para activar' : 'Requisitos para activar'}
-            </h2>
-            <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 xl:grid-cols-4">
-                {product.requirements.map((requirement) => (
-                    <li
-                        key={requirement.key}
-                        className="flex items-center gap-2"
-                    >
-                        {requirement.met ? (
-                            <CircleCheck className="size-4 shrink-0 text-success" />
-                        ) : (
-                            <CircleDashed className="size-4 shrink-0 text-muted-foreground" />
-                        )}
-                        <span
-                            className={
-                                requirement.met ? '' : 'text-muted-foreground'
-                            }
-                        >
-                            {requirement.label}
-                            <span className="sr-only">
-                                {requirement.met ? ': cumplido' : ': pendiente'}
-                            </span>
-                        </span>
-                    </li>
-                ))}
-            </ul>
-        </section>
     );
 }
 

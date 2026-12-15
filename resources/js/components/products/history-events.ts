@@ -1,5 +1,6 @@
 import {
     Blocks,
+    Gauge,
     GitBranch,
     Globe,
     Image,
@@ -34,6 +35,10 @@ export const PRODUCT_EVENTS: HistoryEvents = {
     version_updated: { label: 'Versión modificada', icon: GitBranch },
     version_current: { label: 'Versión actual cambiada', icon: GitBranch },
     version_removed: { label: 'Versión eliminada', icon: GitBranch },
+    limit_added: { label: 'Límite agregado', icon: Gauge },
+    limit_updated: { label: 'Límite modificado', icon: Gauge },
+    limit_moved: { label: 'Límites reordenados', icon: Gauge },
+    limit_removed: { label: 'Límite eliminado', icon: Gauge },
     domain_added: { label: 'Dominio agregado', icon: Globe },
     domain_updated: { label: 'Dominio modificado', icon: Globe },
     domain_primary: { label: 'Dominio principal cambiado', icon: Globe },
