@@ -1,20 +1,20 @@
-import { Blocks, Boxes, Receipt, Repeat } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { Blocks, Plus, Receipt, Repeat } from 'lucide-react';
+import { TabEmptyState } from '@/components/records/tab-empty-state';
+import {
+    ExpiryCell,
+    SubscriptionBadge,
+} from '@/components/subscriptions/subscription-badge';
+import { Button } from '@/components/ui/button';
+import { formatCurrency } from '@/lib/format';
+import { create, show } from '@/routes/subscriptions';
+import type { SubscriptionListItem } from '@/types';
 
 const UPCOMING = [
-    {
-        icon: Boxes,
-        title: 'Productos SaaS',
-        text: 'Instancias multi-tenant contratadas por el cliente.',
-    },
     {
         icon: Blocks,
         title: 'Sistemas a la medida',
         text: 'Sistemas independientes desarrollados para el cliente.',
-    },
-    {
-        icon: Repeat,
-        title: 'Suscripciones',
-        text: 'Planes vigentes, renovaciones y límites de usuarios.',
     },
     {
         icon: Receipt,
@@ -24,17 +24,77 @@ const UPCOMING = [
 ];
 
 /**
- * Servicios contratados: preparada para los módulos futuros. Cuando existan,
- * se conectarán aquí mediante el client_id (y Client::hasContractedServices()
- * empezará a proteger la eliminación).
+ * Servicios contratados: suscripciones SaaS del cliente y, cuando existan,
+ * los módulos que faltan (se conectan mediante client_id).
  */
-export function ServicesTab() {
+export function ServicesTab({
+    clientId,
+    subscriptions,
+    canSubscribe,
+}: {
+    clientId: number;
+    subscriptions: SubscriptionListItem[];
+    canSubscribe: boolean;
+}) {
+    const addButton = canSubscribe && (
+        <Button size="sm" asChild>
+            <Link href={create({ query: { cliente: clientId } })}>
+                <Plus />
+                Nueva suscripción
+            </Link>
+        </Button>
+    );
+
     return (
-        <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-                Esta sección mostrará los servicios del cliente cuando se
-                activen los módulos correspondientes.
-            </p>
+        <div className="space-y-6">
+            {subscriptions.length === 0 ? (
+                <TabEmptyState
+                    icon={Repeat}
+                    title="Sin suscripciones"
+                    text="Este cliente todavía no contrató ningún producto SaaS."
+                    action={addButton}
+                />
+            ) : (
+                <section className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="text-sm font-semibold">Suscripciones</h2>
+                        {addButton}
+                    </div>
+                    <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+                        {subscriptions.map((item) => (
+                            <li
+                                key={item.id}
+                                className="grid gap-2 p-5 text-sm sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6"
+                            >
+                                <div className="min-w-0">
+                                    <Link
+                                        href={show(item.id)}
+                                        className="font-medium hover:underline"
+                                    >
+                                        {item.product.name} · {item.plan.name}
+                                    </Link>
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        <span className="font-mono">
+                                            {item.code}
+                                        </span>
+                                        {` · ${item.tenantName} · ${formatCurrency(item.price, item.currency)} ${item.billingPeriodLabel.toLowerCase()}`}
+                                    </p>
+                                </div>
+                                <div>
+                                    <ExpiryCell item={item} />
+                                </div>
+                                <div>
+                                    <SubscriptionBadge
+                                        status={item.status}
+                                        label={item.statusLabel}
+                                    />
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
             <ul className="grid gap-4 sm:grid-cols-2">
                 {UPCOMING.map((item) => (
                     <li

@@ -1,7 +1,14 @@
 import type { LucideIcon } from 'lucide-react';
-import { CircleCheck, CircleSlash, Clock, OctagonAlert } from 'lucide-react';
+import {
+    CircleCheck,
+    CircleDashed,
+    CircleSlash,
+    Clock,
+    OctagonAlert,
+    PauseCircle,
+} from 'lucide-react';
 import { formatNumber } from '@/lib/format';
-import type { DistributionSlot, SubscriptionStatusKey } from '@/types';
+import type { DistributionSlot, SubscriptionStatus } from '@/types';
 import { DashboardCard } from './dashboard-card';
 import { EmptyState } from './empty-state';
 
@@ -10,15 +17,15 @@ import { EmptyState } from './empty-state';
  * Cada estado lleva icono + etiqueta + valor visibles: el color nunca
  * comunica el estado por sí solo.
  */
-const STATUS: Record<
-    SubscriptionStatusKey,
-    { color: string; icon: LucideIcon }
-> = {
-    activa: { color: 'bg-status-good', icon: CircleCheck },
-    por_vencer: { color: 'bg-status-warning', icon: Clock },
-    vencida: { color: 'bg-status-critical', icon: OctagonAlert },
-    cancelada: { color: 'bg-status-neutral', icon: CircleSlash },
-};
+const STATUS: Record<SubscriptionStatus, { color: string; icon: LucideIcon }> =
+    {
+        pendiente: { color: 'bg-status-neutral', icon: CircleDashed },
+        activa: { color: 'bg-status-good', icon: CircleCheck },
+        gracia: { color: 'bg-status-warning', icon: Clock },
+        vencida: { color: 'bg-status-critical', icon: OctagonAlert },
+        suspendida: { color: 'bg-status-neutral', icon: PauseCircle },
+        cancelada: { color: 'bg-status-neutral', icon: CircleSlash },
+    };
 
 /**
  * Distribución de suscripciones por estado: barras horizontales

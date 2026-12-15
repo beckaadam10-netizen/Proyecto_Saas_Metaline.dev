@@ -17,3 +17,10 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('model:prune', ['--model' => [SecurityEvent::class]])
     ->daily()
     ->onOneServer();
+
+// Vencimientos de suscripciones. Cada hora: si el servidor estuvo apagado a
+// medianoche, se pone al día solo.
+Schedule::command('metaline:vencer-suscripciones')
+    ->hourly()
+    ->withoutOverlapping()
+    ->onOneServer();

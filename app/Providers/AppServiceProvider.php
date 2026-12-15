@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
         foreach ([
             'client', 'contact', 'address', 'note',
             'product', 'category', 'module', 'feature', 'version', 'domain',
-            'limit', 'plan', 'price',
+            'limit', 'plan', 'price', 'subscription',
         ] as $parameter) {
             Route::pattern($parameter, '[0-9]+');
         }

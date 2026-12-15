@@ -20,6 +20,7 @@ import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
+import { index as subscriptionsIndex } from '@/routes/subscriptions';
 import type { ModuleNavGroup } from '@/types';
 
 /**
@@ -78,6 +79,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Vigencias, renovaciones y usuarios.',
                 icon: Repeat,
                 permission: 'suscripciones.ver',
+                href: subscriptionsIndex(),
             },
             {
                 title: 'Pagos y facturación',

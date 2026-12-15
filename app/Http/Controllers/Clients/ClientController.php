@@ -10,8 +10,10 @@ use App\Http\Requests\Clients\DestroyClientRequest;
 use App\Http\Requests\Clients\StoreClientRequest;
 use App\Http\Requests\Clients\UpdateClientRequest;
 use App\Models\Client;
+use App\Models\Subscription;
 use App\Services\ClientService;
 use App\Support\ClientPresenter;
+use App\Support\SubscriptionPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -107,6 +109,13 @@ class ClientController extends Controller
             'contacts' => $client->contacts->map(fn ($contact) => ClientPresenter::contact($contact))->values(),
             'addresses' => $client->addresses->map(fn ($address) => ClientPresenter::address($address))->values(),
             'notes' => $client->notes->map(fn ($note) => ClientPresenter::note($note->setRelation('client', $client), $user))->values(),
+            'subscriptions' => $user->can('viewAny', Subscription::class)
+                ? $client->subscriptions()
+                    ->with(['client:id,trade_name', 'product:id,name', 'currentTerms'])
+                    ->latest('id')
+                    ->get()
+                    ->map(fn (Subscription $subscription) => SubscriptionPresenter::listItem($subscription))
+                : [],
             'history' => $history->map(fn ($log) => ClientPresenter::history($log))->values(),
             'options' => ClientPresenter::options(),
             'can' => [
@@ -114,6 +123,7 @@ class ClientController extends Controller
                 'changeStatus' => $user->can('changeStatus', $client),
                 'manageDetails' => $user->can('manageDetails', $client),
                 'delete' => $user->can('delete', $client),
+                'subscribe' => $client->status === ClientStatus::Active && $user->can('create', Subscription::class),
             ],
         ]);
     }

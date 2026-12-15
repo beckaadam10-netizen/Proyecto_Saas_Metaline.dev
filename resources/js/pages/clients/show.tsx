@@ -42,6 +42,7 @@ import type {
     ClientContact,
     ClientDetail,
     HistoryEntry,
+    SubscriptionListItem,
     ClientNote,
     ClientOptions,
     ClientStatus,
@@ -52,6 +53,7 @@ type Props = {
     contacts: ClientContact[];
     addresses: ClientAddress[];
     notes: ClientNote[];
+    subscriptions: SubscriptionListItem[];
     history: HistoryEntry[];
     options: ClientOptions;
     can: {
@@ -59,6 +61,7 @@ type Props = {
         changeStatus: boolean;
         manageDetails: boolean;
         delete: boolean;
+        subscribe: boolean;
     };
 };
 
@@ -67,6 +70,7 @@ export default function ClientsShow({
     contacts,
     addresses,
     notes,
+    subscriptions,
     history,
     options,
     can,
@@ -264,7 +268,14 @@ export default function ClientsShow({
                             key: 'servicios',
                             label: 'Servicios contratados',
                             icon: Package,
-                            content: <ServicesTab />,
+                            count: subscriptions.length,
+                            content: (
+                                <ServicesTab
+                                    clientId={client.id}
+                                    subscriptions={subscriptions}
+                                    canSubscribe={can.subscribe}
+                                />
+                            ),
                         },
                         {
                             key: 'historial',

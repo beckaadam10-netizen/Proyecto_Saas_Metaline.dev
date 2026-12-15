@@ -1,3 +1,5 @@
+import type { SubscriptionStatus } from './subscriptions';
+
 /**
  * Datos del dashboard principal (App\Services\Dashboard\DashboardService).
  *
@@ -33,14 +35,8 @@ export type SeriesPoint = { key: string; label: string; value: number };
 
 export type SeriesSlot = Slot & { points: SeriesPoint[] };
 
-export type SubscriptionStatusKey =
-    | 'activa'
-    | 'por_vencer'
-    | 'vencida'
-    | 'cancelada';
-
 export type DistributionSegment = {
-    key: SubscriptionStatusKey;
+    key: SubscriptionStatus;
     label: string;
     value: number;
 };
@@ -66,6 +62,8 @@ export type UpcomingRenewalRow = {
     product: string;
     endsAt: string;
     daysLeft: number;
+    /** Enlace a la suscripción. */
+    href?: string;
 };
 
 export type RecentPaymentRow = {

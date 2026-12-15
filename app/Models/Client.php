@@ -132,15 +132,22 @@ class Client extends Model
     }
 
     /**
-     * Servicios contratados (suscripciones SaaS, sistemas independientes).
-     *
-     * Hoy esos módulos no existen, por lo que siempre es false. Cuando se
-     * implementen, este método debe consultarlos: la política de
-     * eliminación depende de él.
+     * @return HasMany<Subscription, $this>
+     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    /**
+     * Servicios contratados. Cuentan también los cancelados, porque su
+     * historial se conserva. Cuando exista el módulo de sistemas
+     * independientes, debe consultarse aquí: de este método depende la
+     * política de eliminación.
      */
     public function hasContractedServices(): bool
     {
-        return false;
+        return $this->subscriptions()->exists();
     }
 
     /**

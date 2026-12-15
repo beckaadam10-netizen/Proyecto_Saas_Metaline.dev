@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/format';
 import type { TableSlot, UpcomingRenewalRow } from '@/types';
@@ -7,7 +8,14 @@ import { DashboardTable } from './dashboard-table';
 const columns: Column<UpcomingRenewalRow>[] = [
     {
         header: 'Cliente',
-        cell: (row) => <span className="font-medium">{row.client}</span>,
+        cell: (row) =>
+            row.href ? (
+                <Link href={row.href} className="font-medium hover:underline">
+                    {row.client}
+                </Link>
+            ) : (
+                <span className="font-medium">{row.client}</span>
+            ),
     },
     {
         header: 'Producto',
