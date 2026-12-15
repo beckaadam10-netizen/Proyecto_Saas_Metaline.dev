@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Listeners\SecurityEventSubscriber;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -31,15 +32,18 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAuthorization();
+        $this->allowUploadsInLocalServer();
 
         // Bitácora de seguridad: escucha los eventos de Laravel y Fortify.
         Event::subscribe(SecurityEventSubscriber::class);
 
-        // Los identificadores de las rutas de clientes siempre son numéricos.
-        Route::pattern('client', '[0-9]+');
-        Route::pattern('contact', '[0-9]+');
-        Route::pattern('address', '[0-9]+');
-        Route::pattern('note', '[0-9]+');
+        // Los identificadores de las rutas de los módulos siempre son numéricos.
+        foreach ([
+            'client', 'contact', 'address', 'note',
+            'product', 'category', 'module', 'feature', 'version', 'domain',
+        ] as $parameter) {
+            Route::pattern($parameter, '[0-9]+');
+        }
     }
 
     /**
@@ -52,6 +56,17 @@ class AppServiceProvider extends ServiceProvider
     {
         foreach (Permission::cases() as $permission) {
             Gate::define($permission->value, fn (User $user) => $user->hasPermission($permission));
+        }
+    }
+
+    /**
+     * En Windows, `php artisan serve` no pasa TEMP al servidor: PHP intentaría
+     * guardar las subidas en C:\Windows y fallarían. No afecta a producción.
+     */
+    protected function allowUploadsInLocalServer(): void
+    {
+        if ($this->app->runningInConsole()) {
+            array_push(ServeCommand::$passthroughVariables, 'TEMP', 'TMP');
         }
     }
 

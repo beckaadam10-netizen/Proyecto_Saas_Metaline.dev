@@ -59,9 +59,9 @@ export function ConfirmAction({
                     {({ processing, errors, clearErrors }) => (
                         <>
                             {children?.(errors)}
-                            {errors.client && (
+                            {(errors.client ?? errors.record) && (
                                 <p className="text-sm text-destructive-foreground">
-                                    {errors.client}
+                                    {errors.client ?? errors.record}
                                 </p>
                             )}
                             <DialogFooter className="gap-2">

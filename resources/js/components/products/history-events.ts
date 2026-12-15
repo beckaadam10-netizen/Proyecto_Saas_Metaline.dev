@@ -1,0 +1,41 @@
+import {
+    Blocks,
+    GitBranch,
+    Globe,
+    Image,
+    ListChecks,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Trash2,
+} from 'lucide-react';
+import type { HistoryEvents } from '@/components/records/history-tab';
+
+/** Operaciones del historial de un producto (servicios App\Services\Product*). */
+export const PRODUCT_EVENTS: HistoryEvents = {
+    created: { label: 'Producto registrado', icon: Plus },
+    updated: { label: 'Datos generales modificados', icon: Pencil },
+    logo_changed: { label: 'Cambio de logo', icon: Image },
+    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
+    deleted: { label: 'Producto eliminado', icon: Trash2 },
+    module_added: { label: 'Módulo agregado', icon: Blocks },
+    module_updated: { label: 'Módulo modificado', icon: Blocks },
+    module_enabled: { label: 'Módulo activado', icon: Blocks },
+    module_disabled: { label: 'Módulo desactivado', icon: Blocks },
+    module_moved: { label: 'Módulos reordenados', icon: Blocks },
+    module_removed: { label: 'Módulo eliminado', icon: Blocks },
+    feature_added: { label: 'Funcionalidad agregada', icon: ListChecks },
+    feature_updated: { label: 'Funcionalidad modificada', icon: ListChecks },
+    feature_enabled: { label: 'Funcionalidad activada', icon: ListChecks },
+    feature_disabled: { label: 'Funcionalidad desactivada', icon: ListChecks },
+    feature_moved: { label: 'Funcionalidades reordenadas', icon: ListChecks },
+    feature_removed: { label: 'Funcionalidad eliminada', icon: ListChecks },
+    version_added: { label: 'Versión registrada', icon: GitBranch },
+    version_updated: { label: 'Versión modificada', icon: GitBranch },
+    version_current: { label: 'Versión actual cambiada', icon: GitBranch },
+    version_removed: { label: 'Versión eliminada', icon: GitBranch },
+    domain_added: { label: 'Dominio agregado', icon: Globe },
+    domain_updated: { label: 'Dominio modificado', icon: Globe },
+    domain_primary: { label: 'Dominio principal cambiado', icon: Globe },
+    domain_removed: { label: 'Dominio eliminado', icon: Globe },
+};

@@ -16,7 +16,14 @@ export type TabDefinition = {
  * La pestaña activa se refleja en la URL (#contactos) para poder enlazarla
  * y conservarla al recargar.
  */
-export function DetailTabs({ tabs }: { tabs: TabDefinition[] }) {
+export function DetailTabs({
+    label,
+    tabs,
+}: {
+    /** Nombre accesible del grupo de pestañas. */
+    label: string;
+    tabs: TabDefinition[];
+}) {
     const [active, setActive] = useState(tabs[0].key);
     const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -52,7 +59,7 @@ export function DetailTabs({ tabs }: { tabs: TabDefinition[] }) {
         <div className="flex flex-col gap-5">
             <div
                 role="tablist"
-                aria-label="Secciones del cliente"
+                aria-label={label}
                 className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border"
             >
                 {tabs.map((tab, index) => {

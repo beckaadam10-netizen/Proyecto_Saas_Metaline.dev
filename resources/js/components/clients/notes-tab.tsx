@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/lib/format';
 import notes from '@/routes/clients/notes';
 import type { ClientNote } from '@/types';
-import { TabEmptyState } from './tab-empty-state';
+import { TabEmptyState } from '@/components/records/tab-empty-state';
 
 /**
  * Observaciones comerciales: se agregan (no se reescriben). Solo su autor

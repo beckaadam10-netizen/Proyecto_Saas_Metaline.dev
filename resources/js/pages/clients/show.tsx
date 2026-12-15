@@ -17,9 +17,11 @@ import { useState } from 'react';
 import { AddressesTab } from '@/components/clients/addresses-tab';
 import { ClientStatusBadge } from '@/components/clients/client-status-badge';
 import { ContactsTab } from '@/components/clients/contacts-tab';
-import { DetailTabs } from '@/components/clients/detail-tabs';
-import { FormField } from '@/components/clients/form-field';
-import { HistoryTab } from '@/components/clients/history-tab';
+import { DetailTabs } from '@/components/records/detail-tabs';
+import { FormField } from '@/components/records/form-field';
+import { HistoryTab } from '@/components/records/history-tab';
+import { CLIENT_EVENTS } from '@/components/clients/history-events';
+import { DefinitionList, KeyFact } from '@/components/records/facts';
 import { NotesTab } from '@/components/clients/notes-tab';
 import { ServicesTab } from '@/components/clients/services-tab';
 import { ConfirmAction } from '@/components/confirm-action';
@@ -39,7 +41,7 @@ import type {
     ClientAddress,
     ClientContact,
     ClientDetail,
-    ClientHistoryEntry,
+    HistoryEntry,
     ClientNote,
     ClientOptions,
     ClientStatus,
@@ -50,7 +52,7 @@ type Props = {
     contacts: ClientContact[];
     addresses: ClientAddress[];
     notes: ClientNote[];
-    history: ClientHistoryEntry[];
+    history: HistoryEntry[];
     options: ClientOptions;
     can: {
         update: boolean;
@@ -210,6 +212,7 @@ export default function ClientsShow({
                 </section>
 
                 <DetailTabs
+                    label="Secciones del cliente"
                     tabs={[
                         {
                             key: 'resumen',
@@ -268,44 +271,18 @@ export default function ClientsShow({
                             label: 'Historial',
                             icon: History,
                             count: history.length,
-                            content: <HistoryTab items={history} />,
+                            content: (
+                                <HistoryTab
+                                    items={history}
+                                    events={CLIENT_EVENTS}
+                                    emptyText="Aquí aparecerá cada cambio realizado sobre el cliente."
+                                />
+                            ),
                         },
                     ]}
                 />
             </div>
         </>
-    );
-}
-
-function KeyFact({
-    label,
-    value,
-    hint,
-    mono = false,
-}: {
-    label: string;
-    value?: string | null;
-    hint?: string;
-    mono?: boolean;
-}) {
-    return (
-        <div className="min-w-0 rounded-xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground">{label}</p>
-            <p
-                className={`mt-1.5 truncate text-sm font-medium ${mono ? 'font-mono' : ''}`}
-            >
-                {value || (
-                    <span className="font-normal text-muted-foreground">
-                        Sin registrar
-                    </span>
-                )}
-            </p>
-            {hint && (
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {hint}
-                </p>
-            )}
-        </div>
     );
 }
 
@@ -345,23 +322,7 @@ function SummaryTab({ client }: { client: ClientDetail }) {
         ],
     ];
 
-    return (
-        <dl className="grid overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-2">
-            {rows.map(([label, value]) => (
-                <div
-                    key={label}
-                    className="flex flex-col gap-1 border-b border-border px-5 py-3.5 sm:[&:nth-last-child(-n+2)]:border-b-0"
-                >
-                    <dt className="text-xs text-muted-foreground">{label}</dt>
-                    <dd className="text-sm">
-                        {value || (
-                            <span className="text-muted-foreground">—</span>
-                        )}
-                    </dd>
-                </div>
-            ))}
-        </dl>
-    );
+    return <DefinitionList rows={rows} />;
 }
 
 /**

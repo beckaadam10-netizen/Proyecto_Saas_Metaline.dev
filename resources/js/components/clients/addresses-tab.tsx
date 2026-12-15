@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import addresses from '@/routes/clients/addresses';
 import type { ClientAddress, ClientOptions } from '@/types';
 import { AddressFields } from './address-fields';
-import { EntityDialog } from './entity-dialog';
-import { TabEmptyState } from './tab-empty-state';
+import { EntityDialog } from '@/components/records/entity-dialog';
+import { TabEmptyState } from '@/components/records/tab-empty-state';
 
 /**
  * Pestaña de direcciones: alta, edición, dirección principal y eliminación.

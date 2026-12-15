@@ -14,8 +14,8 @@ import { Button } from '@/components/ui/button';
 import contacts from '@/routes/clients/contacts';
 import type { ClientContact } from '@/types';
 import { ContactFields } from './contact-fields';
-import { EntityDialog } from './entity-dialog';
-import { TabEmptyState } from './tab-empty-state';
+import { EntityDialog } from '@/components/records/entity-dialog';
+import { TabEmptyState } from '@/components/records/tab-empty-state';
 
 /**
  * Pestaña de contactos: alta, edición, contacto principal y eliminación.

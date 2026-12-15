@@ -1,11 +1,11 @@
+import type { Option } from './common';
+
 /**
  * Tipos del módulo de clientes (App\Support\ClientPresenter).
  */
 
 export type ClientType = 'empresa' | 'persona';
 export type ClientStatus = 'prospecto' | 'activo' | 'suspendido' | 'inactivo';
-
-export type Option<T extends string = string> = { value: T; label: string };
 
 export type ClientOptions = {
     types: Option<ClientType>[];
@@ -93,30 +93,9 @@ export type ClientNote = {
     canDelete: boolean;
 };
 
-export type ClientHistoryEntry = {
-    id: number;
-    event: string;
-    description: string | null;
-    user: string;
-    changes: { field: string; old: string | null; new: string | null }[];
-    createdAt: string;
-    createdAgo: string;
-};
-
 export type ClientFilters = {
     q: string | null;
     tipo: ClientType | null;
     estado: ClientStatus | null;
     orden: 'recientes' | 'nombre' | 'codigo';
-};
-
-export type Paginated<T> = {
-    data: T[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-    links: { url: string | null; label: string; active: boolean }[];
 };

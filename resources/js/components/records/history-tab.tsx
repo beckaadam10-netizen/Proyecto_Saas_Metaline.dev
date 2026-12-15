@@ -1,46 +1,30 @@
 import type { LucideIcon } from 'lucide-react';
-import {
-    History,
-    MapPin,
-    MessageSquareText,
-    Pencil,
-    Plus,
-    RefreshCw,
-    Trash2,
-    UserRound,
-} from 'lucide-react';
+import { History } from 'lucide-react';
 import { formatDateTime } from '@/lib/format';
-import type { ClientHistoryEntry } from '@/types';
+import type { HistoryEntry } from '@/types';
 import { TabEmptyState } from './tab-empty-state';
 
-const EVENTS: Record<string, { label: string; icon: LucideIcon }> = {
-    created: { label: 'Cliente registrado', icon: Plus },
-    updated: { label: 'Datos generales modificados', icon: Pencil },
-    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
-    deleted: { label: 'Cliente eliminado', icon: Trash2 },
-    contact_added: { label: 'Contacto agregado', icon: UserRound },
-    contact_updated: { label: 'Contacto modificado', icon: UserRound },
-    contact_primary: { label: 'Contacto principal cambiado', icon: UserRound },
-    contact_removed: { label: 'Contacto eliminado', icon: UserRound },
-    address_added: { label: 'Dirección agregada', icon: MapPin },
-    address_updated: { label: 'Dirección modificada', icon: MapPin },
-    address_primary: { label: 'Dirección principal cambiada', icon: MapPin },
-    address_removed: { label: 'Dirección eliminada', icon: MapPin },
-    note_added: { label: 'Observación agregada', icon: MessageSquareText },
-    note_removed: { label: 'Observación eliminada', icon: MessageSquareText },
-};
+export type HistoryEvents = Record<string, { label: string; icon: LucideIcon }>;
 
 /**
  * Historial de modificaciones (audit_logs): quién, qué y cuándo, con el
  * valor anterior y el nuevo de cada campo.
  */
-export function HistoryTab({ items }: { items: ClientHistoryEntry[] }) {
+export function HistoryTab({
+    items,
+    events,
+    emptyText,
+}: {
+    items: HistoryEntry[];
+    events: HistoryEvents;
+    emptyText: string;
+}) {
     if (items.length === 0) {
         return (
             <TabEmptyState
                 icon={History}
                 title="Sin movimientos"
-                text="Aquí aparecerá cada cambio realizado sobre el cliente."
+                text={emptyText}
             />
         );
     }
@@ -48,7 +32,7 @@ export function HistoryTab({ items }: { items: ClientHistoryEntry[] }) {
     return (
         <ol className="relative space-y-6 border-l border-border pl-6">
             {items.map((entry) => {
-                const event = EVENTS[entry.event] ?? {
+                const event = events[entry.event] ?? {
                     label: entry.event,
                     icon: History,
                 };
@@ -86,19 +70,15 @@ export function HistoryTab({ items }: { items: ClientHistoryEntry[] }) {
                                                 {change.field}
                                             </dt>
                                             <dd className="min-w-0 break-words">
-                                                {change.old !== null &&
-                                                    entry.event !==
-                                                        'contact_added' &&
-                                                    entry.event !==
-                                                        'address_added' && (
-                                                        <>
-                                                            <del className="text-muted-foreground">
-                                                                {change.old}
-                                                            </del>
-                                                            {change.new !==
-                                                                null && ' → '}
-                                                        </>
-                                                    )}
+                                                {change.old !== null && (
+                                                    <>
+                                                        <del className="text-muted-foreground">
+                                                            {change.old}
+                                                        </del>
+                                                        {change.new !== null &&
+                                                            ' → '}
+                                                    </>
+                                                )}
                                                 {change.new !== null && (
                                                     <span className="font-medium">
                                                         {change.new}

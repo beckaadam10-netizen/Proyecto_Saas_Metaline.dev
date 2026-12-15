@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Dashboard\Providers\ClientMetricsProvider;
+use App\Services\Dashboard\Providers\ProductMetricsProvider;
 use App\Services\Dashboard\Providers\SecurityMetricsProvider;
 
 return [
@@ -19,6 +20,7 @@ return [
     'providers' => [
         SecurityMetricsProvider::class,
         ClientMetricsProvider::class,
+        ProductMetricsProvider::class,
     ],
 
     /*

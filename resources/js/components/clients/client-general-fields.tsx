@@ -9,7 +9,7 @@ import {
 import { TAX_ID_HINT, TAX_ID_PATTERN } from '@/lib/client-validation';
 import { todayIsoDate } from '@/lib/format';
 import type { ClientFormValues, ClientOptions } from '@/types';
-import { FormField } from './form-field';
+import { FormField } from '@/components/records/form-field';
 
 /**
  * Datos generales del cliente (compartido por alta y edición).

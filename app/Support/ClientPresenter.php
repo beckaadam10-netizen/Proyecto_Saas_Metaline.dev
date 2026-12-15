@@ -140,48 +140,18 @@ final class ClientPresenter
      */
     public static function history(AuditLog $log): array
     {
-        return [
-            'id' => $log->id,
-            'event' => $log->event,
-            'description' => $log->description,
-            'user' => $log->user?->name ?? 'Sistema',
-            'changes' => self::changes($log->old_values ?? [], $log->new_values ?? []),
-            'createdAt' => $log->created_at->toIso8601String(),
-            'createdAgo' => $log->created_at->diffForHumans(),
-        ];
+        return AuditLogPresenter::entry($log, self::FIELD_LABELS, self::displayValue(...));
     }
 
-    /**
-     * Cambios campo a campo con etiquetas legibles.
-     *
-     * @param  array<string, mixed>  $old
-     * @param  array<string, mixed>  $new
-     * @return list<array{field: string, old: string|null, new: string|null}>
-     */
-    private static function changes(array $old, array $new): array
+    private static function displayValue(string $field, mixed $value): mixed
     {
-        $fields = array_unique([...array_keys($old), ...array_keys($new)]);
-
-        return array_values(array_map(fn (string $field) => [
-            'field' => self::FIELD_LABELS[$field] ?? $field,
-            'old' => self::displayValue($field, $old[$field] ?? null),
-            'new' => self::displayValue($field, $new[$field] ?? null),
-        ], $fields));
-    }
-
-    private static function displayValue(string $field, mixed $value): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
         return match ($field) {
             'status' => ClientStatus::tryFrom($value)?->label() ?? $value,
             'type' => ClientType::tryFrom($value)?->label() ?? AddressType::tryFrom($value)?->label() ?? $value,
             'source' => ClientSource::tryFrom($value)?->label() ?? $value,
             'tax_country', 'country_code' => Geography::countryName($value),
             'is_primary' => $value ? 'Sí' : 'No',
-            default => is_scalar($value) ? (string) $value : json_encode($value),
+            default => $value,
         };
     }
 

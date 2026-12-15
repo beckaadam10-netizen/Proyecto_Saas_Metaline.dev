@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as clientsIndex } from '@/routes/clients';
+import { index as productsIndex } from '@/routes/products';
 import type { ModuleNavGroup } from '@/types';
 
 /**
@@ -53,9 +54,10 @@ export const moduleGroups: ModuleNavGroup[] = [
             },
             {
                 title: 'Productos SaaS',
-                description: 'Productos multi-tenant y sus instancias.',
+                description: 'Catálogo de productos multi-tenant.',
                 icon: Boxes,
                 permission: 'productos.ver',
+                href: productsIndex(),
             },
             {
                 title: 'Sistemas a la medida',

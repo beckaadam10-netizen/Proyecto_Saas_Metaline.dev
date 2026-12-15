@@ -1,8 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Building2, Plus, Search, User, Users, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
 import { ClientStatusBadge } from '@/components/clients/client-status-badge';
 import { Pagination } from '@/components/pagination';
+import { StatusFilter } from '@/components/records/status-filter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -12,8 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { formatNumber } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { create, index, show } from '@/routes/clients';
 import type {
     ClientFilters,
@@ -40,12 +39,6 @@ export default function ClientsIndex({
     options,
     can,
 }: Props) {
-    const [search, setSearch] = useState(filters.q ?? '');
-    const firstRender = useRef(true);
-    const total = Object.values(statusCounts).reduce(
-        (sum, count) => sum + count,
-        0,
-    );
     const hasFilters = Boolean(filters.q || filters.tipo || filters.estado);
 
     const apply = (changes: Partial<ClientFilters>) => {
@@ -71,23 +64,9 @@ export default function ClientsIndex({
         );
     };
 
-    // Búsqueda con espera de 350 ms para no consultar en cada tecla.
-    useEffect(() => {
-        if (firstRender.current) {
-            firstRender.current = false;
-
-            return;
-        }
-
-        const timer = window.setTimeout(() => {
-            if ((filters.q ?? '') !== search.trim()) {
-                apply({ q: search.trim() || null });
-            }
-        }, 350);
-
-        return () => window.clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search]);
+    const [search, setSearch] = useDebouncedSearch(filters.q, (q) =>
+        apply({ q }),
+    );
 
     return (
         <>
@@ -117,50 +96,12 @@ export default function ClientsIndex({
                     )}
                 </header>
 
-                {/* Filtros rápidos por estado */}
-                <div
-                    className="flex flex-wrap gap-2"
-                    role="group"
-                    aria-label="Filtrar por estado"
-                >
-                    {[
-                        { value: null, label: 'Todos', count: total },
-                        ...options.statuses.map((status) => ({
-                            value: status.value,
-                            label: status.label,
-                            count: statusCounts[status.value],
-                        })),
-                    ].map((chip) => {
-                        const active = filters.estado === chip.value;
-
-                        return (
-                            <button
-                                key={chip.label}
-                                type="button"
-                                onClick={() => apply({ estado: chip.value })}
-                                aria-pressed={active}
-                                className={cn(
-                                    'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm transition-colors',
-                                    active
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'border-border bg-card hover:bg-muted',
-                                )}
-                            >
-                                {chip.label}
-                                <span
-                                    className={cn(
-                                        'text-xs tabular-nums',
-                                        active
-                                            ? 'text-primary-foreground/80'
-                                            : 'text-muted-foreground',
-                                    )}
-                                >
-                                    {formatNumber(chip.count)}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
+                <StatusFilter
+                    options={options.statuses}
+                    counts={statusCounts}
+                    value={filters.estado}
+                    onChange={(estado) => apply({ estado })}
+                />
 
                 <section className="overflow-hidden rounded-xl border border-border bg-card">
                     {/* Barra de búsqueda y filtros */}

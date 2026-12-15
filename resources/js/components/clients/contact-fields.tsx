@@ -1,7 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { PHONE_HINT, PHONE_PATTERN } from '@/lib/client-validation';
 import type { ClientContact } from '@/types';
-import { FormField } from './form-field';
+import { FormField } from '@/components/records/form-field';
 
 /**
  * Campos de un contacto. `prefix` permite anidarlos (p. ej. "contact")

@@ -8,7 +8,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import type { ClientAddress, ClientOptions } from '@/types';
-import { FormField } from './form-field';
+import { FormField } from '@/components/records/form-field';
 
 /**
  * Campos de una dirección. En Bolivia, el departamento se elige de la
