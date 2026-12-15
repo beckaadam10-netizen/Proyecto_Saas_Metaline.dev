@@ -1,6 +1,6 @@
 import { CircleAlert, Info, ShieldAlert } from 'lucide-react';
 import Heading from '@/components/heading';
-import { LOCALE } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 export type SecurityActivityItem = {
@@ -35,11 +35,6 @@ export default function SecurityActivity({
 }: {
     items: SecurityActivityItem[];
 }) {
-    const dateFormat = new Intl.DateTimeFormat(LOCALE, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    });
-
     return (
         <div className="space-y-6">
             <Heading
@@ -83,7 +78,7 @@ export default function SecurityActivity({
                                 </div>
                                 <time
                                     dateTime={item.at}
-                                    title={dateFormat.format(new Date(item.at))}
+                                    title={formatDateTime(item.at)}
                                     className="shrink-0 text-xs text-muted-foreground"
                                 >
                                     {item.ago}

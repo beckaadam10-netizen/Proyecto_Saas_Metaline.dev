@@ -1,5 +1,6 @@
 import { Form, Head, Link, setLayoutProps } from '@inertiajs/react';
 import { ClientGeneralFields } from '@/components/clients/client-general-fields';
+import { FocusFirstError } from '@/components/clients/focus-first-error';
 import { FormSection } from '@/components/clients/form-section';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -69,6 +70,8 @@ export default function ClientsEdit({ client, options }: Props) {
                                     Guardar cambios
                                 </Button>
                             </div>
+
+                            <FocusFirstError errors={errors} />
                         </>
                     )}
                 </Form>

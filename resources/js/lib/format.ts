@@ -3,6 +3,9 @@
  */
 export const LOCALE = 'es-BO';
 
+/** La misma zona horaria que usa Laravel (APP_TIMEZONE). */
+export const TIME_ZONE = 'America/La_Paz';
+
 export function formatNumber(value: number): string {
     return new Intl.NumberFormat(LOCALE).format(value);
 }
@@ -25,15 +28,47 @@ export function formatCurrencyCompact(value: number, currency: string): string {
     }).format(value);
 }
 
-export function formatDateTime(iso: string): string {
-    return new Intl.DateTimeFormat(LOCALE, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    }).format(new Date(iso));
+/**
+ * Node y el navegador usan espacios distintos (U+202F, U+00A0) al escribir la
+ * hora; se unifican para que el HTML del servidor coincida con el de React.
+ */
+function formatWith(
+    options: Intl.DateTimeFormatOptions,
+    date: Date,
+    timeZone: string = TIME_ZONE,
+): string {
+    return new Intl.DateTimeFormat(LOCALE, { ...options, timeZone })
+        .format(date)
+        .replace(/[\u202f\u00a0]/g, ' ');
 }
 
-export function formatDate(iso: string): string {
-    return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium' }).format(
+export function formatDateTime(iso: string): string {
+    return formatWith(
+        { dateStyle: 'medium', timeStyle: 'short' },
         new Date(iso),
     );
+}
+
+/**
+ * Una fecha sin hora ("2026-12-15") es un día del calendario: `new Date()` la
+ * lee en UTC, así que se escribe en UTC para no mostrar el día anterior.
+ */
+export function formatDate(iso: string): string {
+    const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+
+    return formatWith(
+        { dateStyle: 'medium' },
+        new Date(iso),
+        isDateOnly ? 'UTC' : TIME_ZONE,
+    );
+}
+
+/** Fecha de hoy en Bolivia como YYYY-MM-DD, para campos de tipo fecha. */
+export function todayIsoDate(): string {
+    return new Intl.DateTimeFormat('en-CA', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        timeZone: TIME_ZONE,
+    }).format(new Date());
 }

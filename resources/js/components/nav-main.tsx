@@ -17,7 +17,7 @@ import type { ModuleNavGroup } from '@/types';
  * tooltip "Próximamente".
  */
 export function NavMain({ groups }: { groups: ModuleNavGroup[] }) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
     const { visibleGroups } = usePermissions();
 
     return (
@@ -33,7 +33,9 @@ export function NavMain({ groups }: { groups: ModuleNavGroup[] }) {
                                 {item.href ? (
                                     <SidebarMenuButton
                                         asChild
-                                        isActive={isCurrentUrl(item.href)}
+                                        isActive={isCurrentOrParentUrl(
+                                            item.href,
+                                        )}
                                         tooltip={{ children: item.title }}
                                     >
                                         <Link href={item.href} prefetch>

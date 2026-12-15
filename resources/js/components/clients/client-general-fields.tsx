@@ -7,10 +7,9 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { TAX_ID_HINT, TAX_ID_PATTERN } from '@/lib/client-validation';
+import { todayIsoDate } from '@/lib/format';
 import type { ClientFormValues, ClientOptions } from '@/types';
 import { FormField } from './form-field';
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Datos generales del cliente (compartido por alta y edición).
@@ -155,8 +154,8 @@ export function ClientGeneralFields({
                     id="registered_at"
                     name="registered_at"
                     type="date"
-                    defaultValue={values.registered_at ?? today()}
-                    max={today()}
+                    defaultValue={values.registered_at ?? todayIsoDate()}
+                    max={todayIsoDate()}
                 />
             </FormField>
         </div>

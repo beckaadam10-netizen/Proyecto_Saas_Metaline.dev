@@ -25,7 +25,10 @@ export function FormField({
     children: ReactNode;
 }) {
     return (
-        <div className={cn('grid content-start gap-1.5', className)}>
+        <div
+            className={cn('grid content-start gap-1.5', className)}
+            data-field-error={error ? '' : undefined}
+        >
             <Label htmlFor={id}>
                 {label}
                 {required && (

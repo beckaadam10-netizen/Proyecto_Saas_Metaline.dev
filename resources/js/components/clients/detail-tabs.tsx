@@ -53,7 +53,7 @@ export function DetailTabs({ tabs }: { tabs: TabDefinition[] }) {
             <div
                 role="tablist"
                 aria-label="Secciones del cliente"
-                className="flex gap-1 overflow-x-auto border-b border-border"
+                className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border"
             >
                 {tabs.map((tab, index) => {
                     const selected = tab.key === active;

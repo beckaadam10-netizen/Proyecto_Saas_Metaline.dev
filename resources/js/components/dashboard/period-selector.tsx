@@ -12,6 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { todayIsoDate } from '@/lib/format';
 import { dashboard } from '@/routes';
 import type { DashboardPeriod, DashboardPeriodPreset } from '@/types';
 
@@ -32,7 +33,7 @@ export function PeriodSelector({ period }: { period: DashboardPeriod }) {
     const [preset, setPreset] = useState<DashboardPeriodPreset>(period.preset);
     const [from, setFrom] = useState(period.from);
     const [to, setTo] = useState(period.to);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIsoDate();
 
     const visit = (query: Record<string, string>) =>
         router.get(

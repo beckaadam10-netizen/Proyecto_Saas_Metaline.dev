@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { AddressFields } from '@/components/clients/address-fields';
 import { ClientGeneralFields } from '@/components/clients/client-general-fields';
 import { ContactFields } from '@/components/clients/contact-fields';
+import { FocusFirstError } from '@/components/clients/focus-first-error';
 import { FormField } from '@/components/clients/form-field';
 import { FormSection } from '@/components/clients/form-section';
 import { Button } from '@/components/ui/button';
@@ -135,6 +136,8 @@ export default function ClientsCreate({ options }: { options: ClientOptions }) {
                                     Registrar cliente
                                 </Button>
                             </div>
+
+                            <FocusFirstError errors={errors} />
                         </>
                     )}
                 </Form>
