@@ -62,6 +62,7 @@ enum Role: string
                 Permission::ProductsView,
                 Permission::ProjectsView,
                 Permission::ProjectsBudget,
+                Permission::QuotationsManage,
                 Permission::SubscriptionsView,
                 Permission::SubscriptionsManage,
                 Permission::BillingView,

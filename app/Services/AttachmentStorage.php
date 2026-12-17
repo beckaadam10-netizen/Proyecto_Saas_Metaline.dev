@@ -36,14 +36,43 @@ class AttachmentStorage
             throw new RuntimeException('No se pudo guardar el archivo.');
         }
 
+        return $this->saving($path, $save, [
+            'original_name' => self::displayName($file),
+            'mime_type' => (string) $file->getMimeType(),
+            'size' => $file->getSize(),
+            'uploaded_by' => $actor->id,
+        ]);
+    }
+
+    /**
+     * Igual que put(), para un PDF que generó el sistema.
+     *
+     * @param  Closure(array<string, mixed>): Attachment  $save
+     */
+    public function putContents(string $contents, string $name, string $directory, User $actor, Closure $save): Attachment
+    {
+        $path = "{$directory}/".now()->format('Y').'/'.Str::random(40).'.pdf';
+
+        if (! Storage::disk(self::DISK)->put($path, $contents)) {
+            throw new RuntimeException('No se pudo guardar el archivo.');
+        }
+
+        return $this->saving($path, $save, [
+            'original_name' => $name,
+            'mime_type' => 'application/pdf',
+            'size' => strlen($contents),
+            'uploaded_by' => $actor->id,
+        ]);
+    }
+
+    /**
+     * @param  Closure(array<string, mixed>): Attachment  $save
+     * @param  array<string, mixed>  $data
+     */
+    private function saving(string $path, Closure $save, array $data): Attachment
+    {
         try {
-            return $save([
-                'original_name' => self::displayName($file),
-                'path' => $path,
-                'mime_type' => (string) $file->getMimeType(),
-                'size' => $file->getSize(),
-                'uploaded_by' => $actor->id,
-            ]);
+            return $save([...$data, 'path' => $path]);
         } catch (Throwable $exception) {
             $this->delete($path);
 

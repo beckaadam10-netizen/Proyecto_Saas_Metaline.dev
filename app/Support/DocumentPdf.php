@@ -16,12 +16,20 @@ final class DocumentPdf
 {
     public static function render(BillingDocument $document): string
     {
-        return Pdf::loadView('documents.pdf', [
+        return self::output('documents.pdf', [
             'document' => $document,
             'money' => fn (string|float|null $amount) => self::money($amount, $document->currency),
             'words' => self::words($document->total, $document->currency),
             'voided' => $document->isVoid(),
-        ])
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public static function output(string $view, array $data): string
+    {
+        return Pdf::loadView($view, $data)
             ->setPaper('letter')
             ->setOption(['defaultFont' => 'Helvetica', 'isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isJavascriptEnabled' => false])
             ->output();

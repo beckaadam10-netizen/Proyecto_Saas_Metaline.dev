@@ -6,6 +6,7 @@ import {
     PriorityLabel,
     ProjectBadge,
 } from '@/components/projects/project-badges';
+import { ProjectNav } from '@/components/projects/project-nav';
 import { KeyFact } from '@/components/records/facts';
 import { FilterSelect } from '@/components/records/filter-fields';
 import { PageHeader } from '@/components/records/page-header';
@@ -27,7 +28,14 @@ type Props = {
     projects: Paginated<ProjectItem>;
     filters: ProjectFilters;
     statusCounts: Record<ProjectStatus, number>;
-    summary: { total: number; open: number; late: number; finished: number };
+    summary: {
+        total: number;
+        open: number;
+        late: number;
+        finished: number;
+        /** null si el usuario no puede ver cotizaciones. */
+        pendingQuotations: number | null;
+    };
     options: {
         statuses: Option<ProjectStatus>[];
         priorities: Option[];
@@ -105,6 +113,7 @@ export default function ProjectsIndex({
                     description="Proyectos de software desarrollados para un cliente en particular."
                     actions={createButton}
                 />
+                <ProjectNav />
 
                 <section
                     aria-label="Resumen"
@@ -124,10 +133,18 @@ export default function ProjectsIndex({
                         value={formatNumber(summary.late)}
                         hint="Pasó su entrega estimada"
                     />
-                    <KeyFact
-                        label="Finalizados"
-                        value={formatNumber(summary.finished)}
-                    />
+                    {summary.pendingQuotations === null ? (
+                        <KeyFact
+                            label="Finalizados"
+                            value={formatNumber(summary.finished)}
+                        />
+                    ) : (
+                        <KeyFact
+                            label="Cotizaciones pendientes"
+                            value={formatNumber(summary.pendingQuotations)}
+                            hint="Esperan la respuesta del cliente"
+                        />
+                    )}
                 </section>
 
                 <StatusFilter

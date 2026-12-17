@@ -30,6 +30,8 @@ export type Permission =
     | 'proyectos.editar'
     | 'proyectos.archivar'
     | 'proyectos.importes'
+    | 'cotizaciones.gestionar'
+    | 'cotizaciones.aprobar'
     | 'suscripciones.ver'
     | 'suscripciones.gestionar'
     | 'suscripciones.autorizar'

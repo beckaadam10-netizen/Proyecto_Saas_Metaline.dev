@@ -150,6 +150,16 @@ class Client extends Model
     }
 
     /**
+     * Cotizaciones de sistemas a la medida.
+     *
+     * @return HasMany<ProjectQuotation, $this>
+     */
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(ProjectQuotation::class);
+    }
+
+    /**
      * @return HasMany<FinancialObligation, $this>
      */
     public function obligations(): HasMany
@@ -174,6 +184,7 @@ class Client extends Model
     {
         return $this->subscriptions()->exists()
             || $this->projects()->exists()
+            || $this->quotations()->exists()
             || $this->obligations()->exists()
             || $this->payments()->exists();
     }

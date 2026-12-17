@@ -8,7 +8,6 @@ use App\Enums\PaymentStatus;
 use App\Models\Attachment;
 use App\Models\BillingDocument;
 use App\Models\BillingIssuer;
-use App\Models\Client;
 use App\Models\FinancialObligation;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
@@ -16,7 +15,7 @@ use App\Models\User;
 use App\Services\AttachmentStorage;
 use App\Services\AuditLogger;
 use App\Services\Billing\Concerns\LocksClientAccount;
-use App\Support\Geography;
+use App\Support\ClientSnapshot;
 use App\Support\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -253,7 +252,7 @@ class DocumentService
             'code' => $type->prefix().str_pad((string) $number, 6, '0', STR_PAD_LEFT),
             'client_id' => $clientId,
             'issuer' => $issuer->only(BillingIssuer::FIELDS),
-            'recipient' => $this->recipient($clientId),
+            'recipient' => ClientSnapshot::take($clientId),
             'created_by' => $actor->id,
         ]);
         $document->save();
@@ -265,25 +264,6 @@ class DocumentService
         ]);
 
         return $document;
-    }
-
-    /**
-     * @return array<string, string|null>
-     */
-    private function recipient(int $clientId): array
-    {
-        $client = Client::query()->withTrashed()->with('primaryAddress')->findOrFail($clientId);
-        $address = $client->primaryAddress;
-
-        return [
-            'code' => $client->code,
-            'name' => $client->trade_name,
-            'legal_name' => $client->legal_name,
-            'tax_id' => $client->tax_id,
-            'address' => $address === null ? null : collect([
-                $address->line, $address->city, $address->department, Geography::countryName($address->country_code),
-            ])->filter()->unique()->implode(', '),
-        ];
     }
 
     /**

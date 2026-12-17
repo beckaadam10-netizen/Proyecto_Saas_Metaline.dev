@@ -3,9 +3,11 @@
 namespace App\Services\Projects;
 
 use App\Enums\ClientStatus;
+use App\Enums\Currency;
 use App\Enums\ProjectStatus;
 use App\Models\Client;
 use App\Models\CustomProject;
+use App\Models\ProjectQuotation;
 use App\Models\User;
 use App\Services\AuditLogger;
 use Closure;
@@ -27,11 +29,7 @@ class ProjectService
      */
     public function create(Client $client, array $data, User $actor): CustomProject
     {
-        if (! in_array($client->status, [ClientStatus::Prospect, ClientStatus::Active], true)) {
-            throw ValidationException::withMessages([
-                'client_id' => "El cliente está {$client->status->label()}. Actívalo antes de registrar un proyecto.",
-            ]);
-        }
+        self::ensureClientAccepts($client);
 
         return DB::transaction(function () use ($client, $data, $actor) {
             $project = new CustomProject($data);
@@ -46,6 +44,54 @@ class ProjectService
 
             return $project;
         });
+    }
+
+    /**
+     * Nace Aprobado, con los datos de su cotización. La llama
+     * QuotationService dentro de su transacción.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function createFromQuotation(ProjectQuotation $quotation, array $data, User $actor): CustomProject
+    {
+        $project = new CustomProject($data);
+        $project->forceFill([
+            'client_id' => $quotation->client_id,
+            'source_quotation_id' => $quotation->id,
+            'status' => ProjectStatus::Approved,
+            'created_by' => $actor->id,
+        ])->save();
+        $project->forceFill(['code' => CustomProject::codeFor($project->id)])->save();
+
+        $this->audit->record($project, 'created', "Creado desde la cotización {$quotation->reference()}");
+
+        return $project;
+    }
+
+    /**
+     * Avance que provoca una cotización. Nunca retrocede. La llama
+     * QuotationService dentro de su transacción.
+     */
+    public function advance(CustomProject $project, ProjectStatus $status, string $reason): void
+    {
+        $previous = $project->status;
+
+        if ($previous === $status || $previous->isClosed() || $previous->needsReason($status)) {
+            return;
+        }
+
+        $project->forceFill(['status' => $status])->save();
+        $this->audit->record($project, 'status_changed', $reason, ['status' => $previous], ['status' => $status]);
+    }
+
+    /**
+     * Presupuesto de una cotización aprobada.
+     */
+    public function setBudget(CustomProject $project, string $budget, Currency $currency, string $reference): void
+    {
+        $old = $project->only(['budget', 'currency']);
+        $project->forceFill(['budget' => $budget, 'currency' => $currency])->save();
+        $this->audit->record($project, 'updated', "Presupuesto de la cotización {$reference}", $old, $project->only(['budget', 'currency']));
     }
 
     /**
@@ -143,12 +189,21 @@ class ProjectService
     {
         $this->locked($project, function () use ($project) {
             if (! $project->canBeDeleted()) {
-                throw ValidationException::withMessages(['record' => 'Solo se elimina un proyecto recién solicitado y sin cobros. Cancélalo para conservar su historial.']);
+                throw ValidationException::withMessages(['record' => 'Solo se elimina un proyecto recién solicitado, sin cotizaciones ni cobros. Cancélalo para conservar su historial.']);
             }
 
             $this->audit->record($project, 'deleted', "Proyecto {$project->code} eliminado (recuperable)");
             $project->delete();
         });
+    }
+
+    public static function ensureClientAccepts(Client $client): void
+    {
+        if (! in_array($client->status, [ClientStatus::Prospect, ClientStatus::Active], true)) {
+            $message = "El cliente está {$client->status->label()}: actívalo primero.";
+
+            throw ValidationException::withMessages(['client_id' => $message, 'record' => $message]);
+        }
     }
 
     private function ensureNotArchived(CustomProject $project): void

@@ -9,6 +9,7 @@ use App\Enums\SystemType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string|null $code
  * @property int $client_id
+ * @property int|null $source_quotation_id
  * @property string $name
  * @property SystemType $system_type
  * @property string|null $description
@@ -78,6 +80,16 @@ class CustomProject extends Model
     }
 
     /**
+     * Cotizaciones del proyecto, incluida la que lo originó.
+     *
+     * @return HasMany<ProjectQuotation, $this>
+     */
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(ProjectQuotation::class, 'project_id');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function responsible(): BelongsTo
@@ -124,7 +136,9 @@ class CustomProject extends Model
      */
     public function canBeDeleted(): bool
     {
-        return $this->status === ProjectStatus::Requested && ! $this->charges()->exists();
+        return $this->status === ProjectStatus::Requested
+            && ! $this->charges()->exists()
+            && ! $this->quotations()->exists();
     }
 
     /**

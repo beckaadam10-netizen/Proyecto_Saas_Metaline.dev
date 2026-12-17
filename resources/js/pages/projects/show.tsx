@@ -1,9 +1,11 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     Archive,
+    FileText,
     History,
     LayoutList,
     Pencil,
+    Plus,
     RefreshCw,
     Trash2,
 } from 'lucide-react';
@@ -16,6 +18,7 @@ import {
     PriorityLabel,
     ProjectBadge,
 } from '@/components/projects/project-badges';
+import { QuotationList } from '@/components/projects/quotation-list';
 import { ActionButton } from '@/components/records/action-button';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { DefinitionList, KeyFact } from '@/components/records/facts';
@@ -36,11 +39,13 @@ import {
     show,
     status,
 } from '@/routes/projects';
+import { create as createQuotation } from '@/routes/projects/quotations';
 import type {
     HistoryEntry,
     Option,
     ProjectDetail,
     ProjectStatus,
+    QuotationItem,
 } from '@/types';
 
 type StatusOption = Option<ProjectStatus> & { needsReason: boolean };
@@ -48,8 +53,11 @@ type StatusOption = Option<ProjectStatus> & { needsReason: boolean };
 type Props = {
     project: ProjectDetail;
     history: HistoryEntry[];
+    /** Solo para quien puede ver importes. */
+    quotations: QuotationItem[] | null;
     statuses: StatusOption[];
     can: {
+        quote: boolean;
         update: boolean;
         viewBudget: boolean;
         archive: boolean;
@@ -61,6 +69,7 @@ type Props = {
 export default function ProjectsShow({
     project,
     history,
+    quotations,
     statuses,
     can,
 }: Props) {
@@ -230,6 +239,40 @@ export default function ProjectsShow({
                                 />
                             ),
                         },
+                        ...(quotations
+                            ? [
+                                  {
+                                      key: 'cotizaciones',
+                                      label: 'Cotizaciones',
+                                      icon: FileText,
+                                      count: quotations.length,
+                                      content: (
+                                          <QuotationList
+                                              items={quotations}
+                                              action={
+                                                  can.quote && (
+                                                      <Button size="sm" asChild>
+                                                          <Link
+                                                              href={createQuotation(
+                                                                  {
+                                                                      query: {
+                                                                          proyecto:
+                                                                              project.id,
+                                                                      },
+                                                                  },
+                                                              )}
+                                                          >
+                                                              <Plus />
+                                                              Nueva cotización
+                                                          </Link>
+                                                      </Button>
+                                                  )
+                                              }
+                                          />
+                                      ),
+                                  },
+                              ]
+                            : []),
                         {
                             key: 'historial',
                             label: 'Historial',
