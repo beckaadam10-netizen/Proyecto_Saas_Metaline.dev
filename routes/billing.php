@@ -1,0 +1,54 @@
+<?php
+
+use App\Http\Controllers\Billing\ObligationController;
+use App\Http\Controllers\Billing\PaymentController;
+use App\Http\Controllers\Billing\PaymentMethodController;
+use App\Http\Controllers\Billing\PaymentStateController;
+use App\Models\Payment;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Pagos y facturación
+|--------------------------------------------------------------------------
+|
+| Se carga dentro del grupo del panel (auth, verified, can:panel.ver,
+| two-factor.required). Exige facturacion.ver; cada acción se autoriza
+| además con su policy. No hay rutas para eliminar.
+|
+*/
+
+Route::middleware('can:viewAny,'.Payment::class)
+    ->prefix('facturacion')
+    ->name('billing.')
+    ->group(function () {
+        Route::redirect('/', '/facturacion/cuentas')->name('index');
+
+        Route::get('cuentas', [ObligationController::class, 'index'])->name('obligations.index');
+        Route::get('cuentas/nueva', [ObligationController::class, 'create'])->name('obligations.create');
+        Route::post('cuentas', [ObligationController::class, 'store'])->name('obligations.store');
+        Route::get('cuentas/{obligation}', [ObligationController::class, 'show'])->name('obligations.show');
+        Route::put('cuentas/{obligation}', [ObligationController::class, 'update'])->name('obligations.update');
+        Route::post('cuentas/{obligation}/cancelar', [ObligationController::class, 'cancel'])->name('obligations.cancel');
+
+        Route::get('pagos', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('pagos/nuevo', [PaymentController::class, 'create'])->name('payments.create');
+        Route::post('pagos', [PaymentController::class, 'store'])->name('payments.store');
+        Route::get('pagos/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::get('pagos/{payment}/editar', [PaymentController::class, 'edit'])->name('payments.edit');
+        Route::put('pagos/{payment}', [PaymentController::class, 'update'])->name('payments.update');
+
+        Route::post('pagos/{payment}/confirmar', [PaymentStateController::class, 'confirm'])->name('payments.confirm');
+        Route::post('pagos/{payment}/rechazar', [PaymentStateController::class, 'reject'])->name('payments.reject');
+        Route::post('pagos/{payment}/saldo', [PaymentStateController::class, 'applyCredit'])->name('payments.credit');
+        Route::middleware('throttle:6,1')->group(function () {
+            Route::post('pagos/{payment}/anular', [PaymentStateController::class, 'void'])->name('payments.void');
+            Route::post('pagos/{payment}/reembolsar', [PaymentStateController::class, 'refund'])->name('payments.refund');
+        });
+
+        Route::get('metodos', [PaymentMethodController::class, 'index'])->name('methods.index');
+        Route::post('metodos', [PaymentMethodController::class, 'store'])->name('methods.store');
+        Route::post('metodos/habituales', [PaymentMethodController::class, 'storeDefaults'])->name('methods.defaults');
+        Route::put('metodos/{method}', [PaymentMethodController::class, 'update'])->name('methods.update');
+        Route::patch('metodos/{method}/activo', [PaymentMethodController::class, 'toggle'])->name('methods.toggle');
+    });

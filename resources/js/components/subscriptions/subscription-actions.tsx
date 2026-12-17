@@ -13,6 +13,8 @@ import PasswordInput from '@/components/password-input';
 import { ActionButton } from '@/components/records/action-button';
 import { EntityDialog } from '@/components/records/entity-dialog';
 import { FormField } from '@/components/records/form-field';
+import { ReasonField } from '@/components/records/reason-field';
+import { RecordError } from '@/components/records/record-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -288,27 +290,4 @@ export function SubscriptionActions({
             )}
         </div>
     );
-}
-
-function ReasonField({ errors }: { errors: Record<string, string> }) {
-    return (
-        <FormField id="reason" label="Motivo" required error={errors.reason}>
-            <Textarea
-                id="reason"
-                name="reason"
-                rows={3}
-                maxLength={230}
-                required
-            />
-        </FormField>
-    );
-}
-
-/** Error de la operación completa, no de un campo. */
-export function RecordError({ errors }: { errors: Record<string, string> }) {
-    return errors.record ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
-            {errors.record}
-        </p>
-    ) : null;
 }

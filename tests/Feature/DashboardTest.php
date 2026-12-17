@@ -37,20 +37,32 @@ class DashboardTest extends TestCase
             );
     }
 
-    public function test_superadmin_receives_every_section_with_zeros_when_modules_do_not_exist()
+    public function test_a_module_without_provider_is_shown_as_unavailable()
+    {
+        config(['dashboard.providers' => []]);
+
+        $this->actingAs(User::factory()->superAdmin()->create())
+            ->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('dashboard.stats.monthly_revenue.value', 0)
+                ->where('dashboard.stats.monthly_revenue.available', false)
+                ->where('dashboard.stats.monthly_revenue.module', 'Pagos y facturación')
+            );
+    }
+
+    public function test_superadmin_receives_every_section_with_zeros_when_there_are_no_records()
     {
         $this->actingAs(User::factory()->superAdmin()->create())
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->has('dashboard.stats', 6)
-                // Módulo sin implementar (Pagos): cero y "available" false.
+                // Sin registros: cero pero disponible.
                 ->where('dashboard.stats.monthly_revenue.value', 0)
-                ->where('dashboard.stats.monthly_revenue.available', false)
-                ->where('dashboard.stats.monthly_revenue.module', 'Pagos y facturación')
+                ->where('dashboard.stats.monthly_revenue.available', true)
                 ->has('dashboard.charts.revenue.points', 30)
                 ->where('dashboard.charts.revenue.points.0.value', 0)
+                ->where('dashboard.tables.recent_payments.rows', [])
                 ->where('dashboard.charts.subscriptions_by_status.segments', [])
-                // Módulo implementado (Clientes) sin registros: cero pero disponible.
                 ->where('dashboard.stats.clients.value', 0)
                 ->where('dashboard.stats.clients.available', true)
                 ->where('dashboard.tables.recent_clients.rows', [])

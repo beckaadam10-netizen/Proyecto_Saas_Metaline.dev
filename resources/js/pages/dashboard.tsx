@@ -57,11 +57,7 @@ export default function Dashboard({
             />
         ),
         tables.recent_payments && (
-            <RecentPaymentsTable
-                key="payments"
-                slot={tables.recent_payments}
-                currency={currency}
-            />
+            <RecentPaymentsTable key="payments" slot={tables.recent_payments} />
         ),
         tables.recent_activity && (
             <RecentActivity

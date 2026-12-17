@@ -1,4 +1,5 @@
 export type * from './auth';
+export type * from './billing';
 export type * from './clients';
 export type * from './common';
 export type * from './dashboard';

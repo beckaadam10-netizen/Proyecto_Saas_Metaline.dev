@@ -20,6 +20,7 @@ Route::middleware(['auth', 'verified', 'can:panel.ver', 'two-factor.required'])-
     require __DIR__.'/products.php';
     require __DIR__.'/plans.php';
     require __DIR__.'/subscriptions.php';
+    require __DIR__.'/billing.php';
 });
 
 require __DIR__.'/settings.php';

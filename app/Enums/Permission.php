@@ -24,6 +24,9 @@ enum Permission: string
 
     case BillingView = 'facturacion.ver';
     case BillingManage = 'facturacion.gestionar';
+    case PaymentsConfirm = 'pagos.confirmar';
+    case PaymentsReverse = 'pagos.anular';
+    case PaymentMethodsManage = 'pagos.metodos';
 
     case InfrastructureView = 'infraestructura.ver';
     case InfrastructureManage = 'infraestructura.gestionar';
@@ -45,7 +48,10 @@ enum Permission: string
             self::SubscriptionsView => 'Ver suscripciones',
             self::SubscriptionsManage => 'Gestionar suscripciones',
             self::BillingView => 'Ver pagos y facturación',
-            self::BillingManage => 'Gestionar pagos y facturación',
+            self::BillingManage => 'Registrar pagos y cuentas por cobrar',
+            self::PaymentsConfirm => 'Confirmar y rechazar pagos',
+            self::PaymentsReverse => 'Anular y reembolsar pagos, y cancelar cuentas',
+            self::PaymentMethodsManage => 'Administrar métodos de pago',
             self::InfrastructureView => 'Ver infraestructura',
             self::InfrastructureManage => 'Gestionar infraestructura',
             self::ReportsView => 'Ver reportes',

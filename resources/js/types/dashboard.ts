@@ -1,3 +1,5 @@
+import type { PaymentStatus } from './billing';
+
 import type { SubscriptionStatus } from './subscriptions';
 
 /**
@@ -70,8 +72,11 @@ export type RecentPaymentRow = {
     id: number;
     client: string;
     amount: number;
-    status: 'pagado' | 'pendiente' | 'fallido';
+    currency: string;
+    status: PaymentStatus;
+    statusLabel: string;
     paidAt: string;
+    href: string;
 };
 
 export type ActivityRow = {

@@ -10,7 +10,7 @@ import { formatDate, formatNumber } from '@/lib/format';
 import { limits as adjustLimits } from '@/routes/subscriptions';
 import { confirm } from '@/routes/subscriptions/limits';
 import type { SubscriptionLimit } from '@/types';
-import { RecordError } from './subscription-actions';
+import { RecordError } from '@/components/records/record-error';
 
 export function limitText(limit: SubscriptionLimit): string {
     return limit.isUnlimited || limit.value === null

@@ -17,6 +17,7 @@ import {
     ShieldCheck,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as billingIndex } from '@/routes/billing';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
@@ -86,6 +87,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Cobros, facturas y conciliación.',
                 icon: Receipt,
                 permission: 'facturacion.ver',
+                href: billingIndex(),
             },
         ],
     },

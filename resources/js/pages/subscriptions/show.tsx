@@ -5,15 +5,14 @@ import {
     FileText,
     Gauge,
     History,
-    Info,
     LayoutList,
     RefreshCw,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { DefinitionList, KeyFact } from '@/components/records/facts';
 import { HistoryTab } from '@/components/records/history-tab';
+import { Notice } from '@/components/records/notice';
 import { SUBSCRIPTION_EVENTS } from '@/components/subscriptions/history-events';
 import { LimitsTab } from '@/components/subscriptions/limits-tab';
 import { PeriodsTab } from '@/components/subscriptions/periods-tab';
@@ -302,24 +301,6 @@ function StatusNotice({ subscription }: { subscription: SubscriptionDetail }) {
             : null);
 
     return message ? <Notice>{message}</Notice> : null;
-}
-
-function Notice({
-    icon: Icon = Info,
-    children,
-}: {
-    icon?: typeof Info;
-    children: ReactNode;
-}) {
-    return (
-        <div
-            role="status"
-            className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-5 py-3.5 text-sm"
-        >
-            <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div className="min-w-0 flex-1">{children}</div>
-        </div>
-    );
 }
 
 function SummaryTab({ subscription }: { subscription: SubscriptionDetail }) {

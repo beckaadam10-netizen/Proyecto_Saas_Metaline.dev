@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Dashboard\Providers\BillingMetricsProvider;
 use App\Services\Dashboard\Providers\ClientMetricsProvider;
 use App\Services\Dashboard\Providers\ProductMetricsProvider;
 use App\Services\Dashboard\Providers\SecurityMetricsProvider;
@@ -23,6 +24,7 @@ return [
         ClientMetricsProvider::class,
         ProductMetricsProvider::class,
         SubscriptionMetricsProvider::class,
+        BillingMetricsProvider::class,
     ],
 
     /*

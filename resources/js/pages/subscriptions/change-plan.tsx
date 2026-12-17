@@ -10,7 +10,7 @@ import {
     PlanSelectionFields,
     usePlanSelection,
 } from '@/components/subscriptions/plan-selection';
-import { RecordError } from '@/components/subscriptions/subscription-actions';
+import { RecordError } from '@/components/records/record-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';

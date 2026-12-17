@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { price as changePrice } from '@/routes/subscriptions';
 import type { SubscriptionDetail, SubscriptionVersion } from '@/types';
-import { RecordError } from './subscription-actions';
+import { RecordError } from '@/components/records/record-error';
 
 /**
  * Lo contratado hoy y todas sus versiones. Es una copia: no cambia aunque
