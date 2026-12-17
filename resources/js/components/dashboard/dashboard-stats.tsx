@@ -53,7 +53,7 @@ const STATS: {
         label: 'Sistemas independientes',
         icon: Blocks,
         format: 'number',
-        caption: 'Sistemas a la medida',
+        caption: 'Sin contar los cancelados',
     },
     {
         key: 'monthly_revenue',

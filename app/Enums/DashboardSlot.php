@@ -62,8 +62,9 @@ enum DashboardSlot: string
             self::NewClientsChart,
             self::RecentClients => Permission::ClientsView,
 
-            self::Products,
-            self::StandaloneSystems => Permission::ProductsView,
+            self::Products => Permission::ProductsView,
+
+            self::StandaloneSystems => Permission::ProjectsView,
 
             self::ActiveSubscriptions,
             self::ExpiredSubscriptions,
@@ -92,7 +93,8 @@ enum DashboardSlot: string
     {
         return match ($this->permission()) {
             Permission::ClientsView => 'Clientes y empresas',
-            Permission::ProductsView => $this === self::StandaloneSystems ? 'Sistemas a la medida' : 'Productos SaaS',
+            Permission::ProductsView => 'Productos SaaS',
+            Permission::ProjectsView => 'Sistemas a la medida',
             Permission::SubscriptionsView => 'Suscripciones',
             Permission::BillingView => 'Pagos y facturación',
             Permission::InfrastructureView => 'Infraestructura',

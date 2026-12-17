@@ -49,6 +49,7 @@ import type {
     ClientNote,
     ClientOptions,
     ClientStatus,
+    ProjectItem,
 } from '@/types';
 
 type Props = {
@@ -57,6 +58,7 @@ type Props = {
     addresses: ClientAddress[];
     notes: ClientNote[];
     subscriptions: SubscriptionListItem[];
+    projects: ProjectItem[];
     /** Solo para quienes pueden ver los pagos. */
     account: ClientAccount | null;
     history: HistoryEntry[];
@@ -67,6 +69,7 @@ type Props = {
         manageDetails: boolean;
         delete: boolean;
         subscribe: boolean;
+        createProject: boolean;
         registerPayment: boolean;
         createObligation: boolean;
     };
@@ -78,6 +81,7 @@ export default function ClientsShow({
     addresses,
     notes,
     subscriptions,
+    projects,
     account,
     history,
     options,
@@ -276,12 +280,14 @@ export default function ClientsShow({
                             key: 'servicios',
                             label: 'Servicios contratados',
                             icon: Package,
-                            count: subscriptions.length,
+                            count: subscriptions.length + projects.length,
                             content: (
                                 <ServicesTab
                                     clientId={client.id}
                                     subscriptions={subscriptions}
+                                    projects={projects}
                                     canSubscribe={can.subscribe}
+                                    canCreateProject={can.createProject}
                                 />
                             ),
                         },

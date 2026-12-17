@@ -19,6 +19,12 @@ enum Permission: string
     case ProductsView = 'productos.ver';
     case ProductsManage = 'productos.gestionar';
 
+    case ProjectsView = 'proyectos.ver';
+    case ProjectsCreate = 'proyectos.crear';
+    case ProjectsEdit = 'proyectos.editar';
+    case ProjectsArchive = 'proyectos.archivar';
+    case ProjectsBudget = 'proyectos.importes';
+
     case SubscriptionsView = 'suscripciones.ver';
     case SubscriptionsManage = 'suscripciones.gestionar';
     case SubscriptionsAuthorize = 'suscripciones.autorizar';
@@ -49,6 +55,11 @@ enum Permission: string
             self::ClientsManage => 'Gestionar clientes y empresas',
             self::ProductsView => 'Ver productos y sistemas',
             self::ProductsManage => 'Gestionar productos y sistemas',
+            self::ProjectsView => 'Ver sistemas a la medida',
+            self::ProjectsCreate => 'Registrar sistemas a la medida',
+            self::ProjectsEdit => 'Editar proyectos y cambiar su estado',
+            self::ProjectsArchive => 'Archivar y eliminar proyectos',
+            self::ProjectsBudget => 'Ver precios y presupuestos de proyectos',
             self::SubscriptionsView => 'Ver suscripciones',
             self::SubscriptionsManage => 'Gestionar suscripciones',
             self::SubscriptionsAuthorize => 'Activar o renovar suscripciones sin pago',

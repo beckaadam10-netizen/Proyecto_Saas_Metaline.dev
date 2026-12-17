@@ -8,20 +8,22 @@ import {
 } from '@/components/ui/select';
 import type { Option } from '@/types';
 
-/** Lista desplegable de un formulario; el id del campo es su nombre. */
+/** Lista desplegable de un formulario; su id es el nombre del campo. */
 export function OptionSelect({
+    id,
     name,
     items,
     placeholder,
     ...props
 }: {
-    name: string;
+    /** Solo si el campo se envía aparte y no tiene nombre. */
+    id?: string;
     items: Option[];
     placeholder?: string;
-} & Omit<ComponentProps<typeof Select>, 'children' | 'name'>) {
+} & Omit<ComponentProps<typeof Select>, 'children'>) {
     return (
         <Select name={name} {...props}>
-            <SelectTrigger id={name} className="w-full">
+            <SelectTrigger id={id ?? name} className="w-full">
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>

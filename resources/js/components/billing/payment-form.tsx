@@ -18,7 +18,7 @@ import type {
 } from '@/types';
 import type { Allocations } from './allocation-fields';
 import { AllocationFields } from './allocation-fields';
-import { OptionSelect } from './option-select';
+import { OptionSelect } from '@/components/records/option-select';
 import { ReceiptField } from './file-field';
 
 export type PaymentFormData = {

@@ -10,12 +10,14 @@ use App\Http\Requests\Clients\DestroyClientRequest;
 use App\Http\Requests\Clients\StoreClientRequest;
 use App\Http\Requests\Clients\UpdateClientRequest;
 use App\Models\Client;
+use App\Models\CustomProject;
 use App\Models\FinancialObligation;
 use App\Models\Payment;
 use App\Models\Subscription;
 use App\Services\ClientService;
 use App\Support\BillingPresenter;
 use App\Support\ClientPresenter;
+use App\Support\ProjectPresenter;
 use App\Support\SubscriptionPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -119,6 +121,13 @@ class ClientController extends Controller
                     ->get()
                     ->map(fn (Subscription $subscription) => SubscriptionPresenter::listItem($subscription))
                 : [],
+            'projects' => $user->can('viewAny', CustomProject::class)
+                ? $client->projects()
+                    ->with(['client:id,trade_name', 'responsible:id,name'])
+                    ->latest('id')
+                    ->get()
+                    ->map(fn (CustomProject $project) => ProjectPresenter::listItem($project, $user->can('viewBudget', CustomProject::class)))
+                : [],
             'account' => $user->can('viewAny', Payment::class) ? BillingPresenter::clientAccount($client->id) : null,
             'history' => $history->map(fn ($log) => ClientPresenter::history($log))->values(),
             'options' => ClientPresenter::options(),
@@ -128,6 +137,7 @@ class ClientController extends Controller
                 'manageDetails' => $user->can('manageDetails', $client),
                 'delete' => $user->can('delete', $client),
                 'subscribe' => $client->status === ClientStatus::Active && $user->can('create', Subscription::class),
+                'createProject' => in_array($client->status, [ClientStatus::Prospect, ClientStatus::Active], true) && $user->can('create', CustomProject::class),
                 'registerPayment' => $user->can('create', Payment::class),
                 'createObligation' => $user->can('create', FinancialObligation::class),
             ],

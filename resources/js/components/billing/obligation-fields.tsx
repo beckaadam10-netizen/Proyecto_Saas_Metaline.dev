@@ -2,7 +2,7 @@ import { FormField } from '@/components/records/form-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { ObligationDetail, Option } from '@/types';
-import { OptionSelect } from './option-select';
+import { OptionSelect } from '@/components/records/option-select';
 
 /** Datos de una cuenta por cobrar que se pueden corregir. */
 export function ObligationFields({

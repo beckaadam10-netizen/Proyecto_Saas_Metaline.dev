@@ -1,7 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { InvoiceFileField } from '@/components/billing/file-field';
-import { OptionSelect } from '@/components/billing/option-select';
+import { OptionSelect } from '@/components/records/option-select';
 import { FocusFirstError } from '@/components/records/focus-first-error';
 import { FormField } from '@/components/records/form-field';
 import { FormSection } from '@/components/records/form-section';

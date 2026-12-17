@@ -140,6 +140,16 @@ class Client extends Model
     }
 
     /**
+     * Sistemas a la medida.
+     *
+     * @return HasMany<CustomProject, $this>
+     */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(CustomProject::class);
+    }
+
+    /**
      * @return HasMany<FinancialObligation, $this>
      */
     public function obligations(): HasMany
@@ -156,14 +166,14 @@ class Client extends Model
     }
 
     /**
-     * Servicios contratados o movimientos de dinero. Cuentan también los cancelados, porque su
-     * historial se conserva. Cuando exista el módulo de sistemas
-     * independientes, debe consultarse aquí: de este método depende la
+     * Servicios contratados o movimientos de dinero. Cuentan también los
+     * cancelados, porque su historial se conserva. De este método depende la
      * política de eliminación.
      */
     public function hasContractedServices(): bool
     {
         return $this->subscriptions()->exists()
+            || $this->projects()->exists()
             || $this->obligations()->exists()
             || $this->payments()->exists();
     }

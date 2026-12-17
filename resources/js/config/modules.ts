@@ -21,6 +21,7 @@ import { index as billingIndex } from '@/routes/billing';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
+import { index as projectsIndex } from '@/routes/projects';
 import { index as subscriptionsIndex } from '@/routes/subscriptions';
 import type { ModuleNavGroup } from '@/types';
 
@@ -66,7 +67,8 @@ export const moduleGroups: ModuleNavGroup[] = [
                 title: 'Sistemas a la medida',
                 description: 'Sistemas independientes personalizados.',
                 icon: Blocks,
-                permission: 'productos.ver',
+                permission: 'proyectos.ver',
+                href: projectsIndex(),
             },
             {
                 title: 'Planes y funcionalidades',

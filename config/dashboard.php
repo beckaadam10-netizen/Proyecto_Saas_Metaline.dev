@@ -3,6 +3,7 @@
 use App\Services\Dashboard\Providers\BillingMetricsProvider;
 use App\Services\Dashboard\Providers\ClientMetricsProvider;
 use App\Services\Dashboard\Providers\ProductMetricsProvider;
+use App\Services\Dashboard\Providers\ProjectMetricsProvider;
 use App\Services\Dashboard\Providers\SecurityMetricsProvider;
 use App\Services\Dashboard\Providers\SubscriptionMetricsProvider;
 
@@ -23,6 +24,7 @@ return [
         SecurityMetricsProvider::class,
         ClientMetricsProvider::class,
         ProductMetricsProvider::class,
+        ProjectMetricsProvider::class,
         SubscriptionMetricsProvider::class,
         BillingMetricsProvider::class,
     ],

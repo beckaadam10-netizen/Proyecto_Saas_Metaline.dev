@@ -1,5 +1,9 @@
 import { Link } from '@inertiajs/react';
 import { Blocks, Plus, Repeat } from 'lucide-react';
+import {
+    DeliveryCell,
+    ProjectBadge,
+} from '@/components/projects/project-badges';
 import { TabEmptyState } from '@/components/records/tab-empty-state';
 import {
     ExpiryCell,
@@ -7,30 +11,35 @@ import {
 } from '@/components/subscriptions/subscription-badge';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/format';
+import {
+    create as createProject,
+    show as showProject,
+} from '@/routes/projects';
 import { create, show } from '@/routes/subscriptions';
-import type { SubscriptionListItem } from '@/types';
+import type { ProjectItem, SubscriptionListItem } from '@/types';
 
-const UPCOMING = [
-    {
-        icon: Blocks,
-        title: 'Sistemas a la medida',
-        text: 'Sistemas independientes desarrollados para el cliente.',
-    },
-];
-
-/**
- * Servicios contratados: suscripciones SaaS del cliente y, cuando existan,
- * los módulos que faltan (se conectan mediante client_id).
- */
+/** Servicios contratados: suscripciones SaaS y sistemas a la medida. */
 export function ServicesTab({
     clientId,
     subscriptions,
+    projects,
     canSubscribe,
+    canCreateProject,
 }: {
     clientId: number;
     subscriptions: SubscriptionListItem[];
+    projects: ProjectItem[];
     canSubscribe: boolean;
+    canCreateProject: boolean;
 }) {
+    const projectButton = canCreateProject && (
+        <Button size="sm" asChild>
+            <Link href={createProject({ query: { cliente: clientId } })}>
+                <Plus />
+                Nuevo proyecto
+            </Link>
+        </Button>
+    );
     const addButton = canSubscribe && (
         <Button size="sm" asChild>
             <Link href={create({ query: { cliente: clientId } })}>
@@ -90,29 +99,58 @@ export function ServicesTab({
                 </section>
             )}
 
-            <ul className="grid gap-4 sm:grid-cols-2">
-                {UPCOMING.map((item) => (
-                    <li
-                        key={item.title}
-                        className="flex items-start gap-3 rounded-xl border border-dashed border-border p-5"
-                    >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                            <item.icon className="size-4" />
-                        </span>
-                        <div>
-                            <p className="flex items-center gap-2 text-sm font-medium">
-                                {item.title}
-                                <span className="rounded-sm border border-border px-1.5 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-                                    Pronto
-                                </span>
-                            </p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                {item.text}
-                            </p>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+            {projects.length === 0 ? (
+                <TabEmptyState
+                    icon={Blocks}
+                    title="Sin sistemas a la medida"
+                    text="Este cliente todavía no tiene proyectos de desarrollo."
+                    action={projectButton}
+                />
+            ) : (
+                <section className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="text-sm font-semibold">
+                            Sistemas a la medida
+                        </h2>
+                        {projectButton}
+                    </div>
+                    <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+                        {projects.map((item) => (
+                            <li
+                                key={item.id}
+                                className="grid gap-2 p-5 text-sm sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6"
+                            >
+                                <div className="min-w-0">
+                                    <Link
+                                        href={showProject(item.id)}
+                                        className="font-medium hover:underline"
+                                    >
+                                        {item.name}
+                                    </Link>
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        <span className="font-mono">
+                                            {item.code}
+                                        </span>
+                                        {` · ${item.systemTypeLabel}`}
+                                        {item.budget !== null &&
+                                            item.currency &&
+                                            ` · ${formatCurrency(item.budget, item.currency)}`}
+                                    </p>
+                                </div>
+                                <div>
+                                    <DeliveryCell project={item} />
+                                </div>
+                                <div>
+                                    <ProjectBadge
+                                        status={item.status}
+                                        label={item.statusLabel}
+                                    />
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
         </div>
     );
 }

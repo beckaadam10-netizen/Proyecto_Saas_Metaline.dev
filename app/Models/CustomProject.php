@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Currency;
+use App\Enums\Priority;
+use App\Enums\ProjectStatus;
+use App\Enums\SystemType;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
+
+/**
+ * Sistema a la medida de un cliente. Solo lo modifica App\Services\Projects\
+ * ProjectService, que valida los estados y guarda el historial.
+ *
+ * @property int $id
+ * @property string|null $code
+ * @property int $client_id
+ * @property string $name
+ * @property SystemType $system_type
+ * @property string|null $description
+ * @property int|null $responsible_id
+ * @property ProjectStatus $status
+ * @property Priority $priority
+ * @property Carbon $requested_on
+ * @property Carbon|null $starts_on
+ * @property Carbon|null $due_on
+ * @property Carbon|null $finished_on
+ * @property string|null $budget
+ * @property Currency $currency
+ * @property string|null $notes
+ * @property Carbon|null $archived_at
+ * @property int|null $created_by
+ * @property Carbon|null $created_at
+ */
+class CustomProject extends Model
+{
+    use SoftDeletes;
+
+    public const CODE_PREFIX = 'PRY-';
+
+    protected $fillable = [
+        'name', 'system_type', 'description', 'responsible_id', 'priority',
+        'requested_on', 'starts_on', 'due_on', 'budget', 'currency', 'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'system_type' => SystemType::class,
+            'status' => ProjectStatus::class,
+            'priority' => Priority::class,
+            'currency' => Currency::class,
+            'budget' => 'decimal:2',
+            'requested_on' => 'date',
+            'starts_on' => 'date',
+            'due_on' => 'date',
+            'finished_on' => 'date',
+            'archived_at' => 'datetime',
+        ];
+    }
+
+    public static function codeFor(int $id): string
+    {
+        return self::CODE_PREFIX.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * @return BelongsTo<Client, $this>
+     */
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function responsible(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'responsible_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Cuentas por cobrar del proyecto.
+     *
+     * @return MorphMany<FinancialObligation, $this>
+     */
+    public function charges(): MorphMany
+    {
+        return $this->morphMany(FinancialObligation::class, 'source');
+    }
+
+    /**
+     * @return MorphMany<AuditLog, $this>
+     */
+    public function auditLogs(): MorphMany
+    {
+        return $this->morphMany(AuditLog::class, 'auditable');
+    }
+
+    /**
+     * Pasó la fecha de entrega y sigue abierto.
+     */
+    public function isLate(): bool
+    {
+        return ! $this->status->isClosed() && $this->due_on !== null && $this->due_on->lessThan(today());
+    }
+
+    /**
+     * Solo se elimina lo recién solicitado; lo demás se cancela o se archiva.
+     */
+    public function canBeDeleted(): bool
+    {
+        return $this->status === ProjectStatus::Requested && ! $this->charges()->exists();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereNotIn('status', array_column(ProjectStatus::closed(), 'value'));
+    }
+
+    /**
+     * Equivale a isLate(), pero en SQL.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeLate(Builder $query): void
+    {
+        $query->open()->whereDate('due_on', '<', today());
+    }
+
+    /**
+     * Búsqueda por código, nombre, cliente o NIT.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeSearch(Builder $query, ?string $term): void
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return;
+        }
+
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
+
+        $query->where(fn (Builder $query) => $query
+            ->where('code', 'like', $like)
+            ->orWhere('name', 'like', $like)
+            ->orWhereHas('client', fn (Builder $client) => $client
+                ->where('trade_name', 'like', $like)
+                ->orWhere('legal_name', 'like', $like)
+                ->orWhere('tax_id', 'like', $like)));
+    }
+}
