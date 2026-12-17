@@ -5,11 +5,13 @@ import {
     ObligationBadge,
     PaymentBadge,
 } from '@/components/billing/billing-badges';
+import { DocumentList } from '@/components/billing/document-list';
 import { dueNote } from '@/components/billing/due-cell';
 import { KeyFact } from '@/components/records/facts';
 import { TabEmptyState } from '@/components/records/tab-empty-state';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, formatDate } from '@/lib/format';
+import { index as documentsIndex } from '@/routes/billing/documents';
 import {
     create as createObligation,
     index as obligationsIndex,
@@ -129,6 +131,13 @@ export function AccountTab({
                         ))}
                     </List>
                 )}
+            </Section>
+
+            <Section title="Documentos" href={documentsIndex({ query })}>
+                <DocumentList
+                    items={account.documents}
+                    emptyText="Aquí aparecerán las proformas, los recibos y las facturas de este cliente."
+                />
             </Section>
 
             <Section title="Últimos pagos" href={paymentsIndex({ query })}>

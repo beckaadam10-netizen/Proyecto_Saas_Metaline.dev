@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { formatBytes, formatDateTime } from '@/lib/format';
 import { destroy, show, store } from '@/routes/billing/payments/attachments';
 import type { PaymentAttachment } from '@/types';
-import { ReceiptField } from './receipt-field';
+import { ReceiptField } from './file-field';
 
 /** Comprobantes de un pago: se abren en otra pestaña, con sesión. */
 export function ReceiptsTab({

@@ -4,12 +4,13 @@ import {
     CircleDashed,
     CircleSlash,
     CircleX,
+    FileCheck,
     OctagonAlert,
     PieChart,
     Undo2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { ObligationStatus, PaymentStatus } from '@/types';
+import type { DocumentStatus, ObligationStatus, PaymentStatus } from '@/types';
 
 type Tone = { icon: LucideIcon; className: string };
 
@@ -38,6 +39,14 @@ const PAYMENT: Record<PaymentStatus, Tone> = {
     anulado: { icon: CircleSlash, className: QUIET },
     reembolsado_parcial: { icon: Undo2, className: NEUTRAL },
     reembolsado: { icon: Undo2, className: QUIET },
+};
+
+const DOCUMENT: Record<DocumentStatus, Tone> = {
+    emitida: { icon: FileCheck, className: NEUTRAL },
+    parcial: OBLIGATION.parcial,
+    pagada: OBLIGATION.pagada,
+    vencida: OBLIGATION.vencida,
+    anulada: OBLIGATION.cancelada,
 };
 
 function StatusBadge({
@@ -78,4 +87,14 @@ export function PaymentBadge({
     label: string;
 }) {
     return <StatusBadge tone={PAYMENT[status]} label={label} />;
+}
+
+export function DocumentBadge({
+    status,
+    label,
+}: {
+    status: DocumentStatus;
+    label: string;
+}) {
+    return <StatusBadge tone={DOCUMENT[status]} label={label} />;
 }

@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Billing\CancelObligationRequest;
 use App\Http\Requests\Billing\ObligationIndexRequest;
 use App\Http\Requests\Billing\ObligationRequest;
+use App\Models\BillingDocument;
 use App\Models\Client;
 use App\Models\FinancialObligation;
 use App\Models\Payment;
@@ -17,6 +18,7 @@ use App\Models\PaymentAllocation;
 use App\Models\Subscription;
 use App\Services\Billing\ObligationService;
 use App\Support\BillingPresenter;
+use App\Support\DocumentPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -130,11 +132,14 @@ class ObligationController extends Controller
             'pendingPayments' => $obligation->allocations
                 ->filter(fn (PaymentAllocation $item) => $item->payment->status === PaymentStatus::Pending)
                 ->count(),
+            'documents' => DocumentPresenter::listFor(['obligation_id' => $obligation->id]),
             'history' => BillingPresenter::history($audit),
             'options' => ['serviceTypes' => ServiceType::options()],
             'can' => [
                 'update' => $open && $user->can('update', $obligation),
                 'cancel' => $open && $user->can('cancel', $obligation),
+                'proforma' => $obligation->balanceCents() > 0 && $user->can('create', BillingDocument::class),
+                'invoice' => $open && $user->can('create', BillingDocument::class),
                 'registerPayment' => $obligation->balanceCents() > 0 && $user->can('create', Payment::class),
             ],
         ]);

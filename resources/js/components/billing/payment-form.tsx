@@ -19,7 +19,7 @@ import type {
 import type { Allocations } from './allocation-fields';
 import { AllocationFields } from './allocation-fields';
 import { OptionSelect } from './option-select';
-import { ReceiptField } from './receipt-field';
+import { ReceiptField } from './file-field';
 
 export type PaymentFormData = {
     clients: Option[];

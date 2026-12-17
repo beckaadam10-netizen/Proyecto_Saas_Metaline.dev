@@ -228,6 +228,7 @@ final class BillingPresenter
                     'credit' => $credits[$currency] ?? 0,
                 ])->values()->all(),
             'obligations' => $open,
+            'documents' => DocumentPresenter::listFor(['client_id' => $clientId]),
             'payments' => Payment::query()
                 ->with(['client:id,trade_name', 'method:id,name'])
                 ->select('payments.*')

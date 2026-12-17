@@ -28,6 +28,9 @@ enum Permission: string
     case PaymentsConfirm = 'pagos.confirmar';
     case PaymentsReverse = 'pagos.anular';
     case PaymentMethodsManage = 'pagos.metodos';
+    case DocumentsManage = 'documentos.gestionar';
+    case DocumentsVoid = 'documentos.anular';
+    case DocumentsIssuer = 'documentos.emisor';
 
     case InfrastructureView = 'infraestructura.ver';
     case InfrastructureManage = 'infraestructura.gestionar';
@@ -54,6 +57,9 @@ enum Permission: string
             self::PaymentsConfirm => 'Confirmar y rechazar pagos',
             self::PaymentsReverse => 'Anular y reembolsar pagos, y cancelar cuentas',
             self::PaymentMethodsManage => 'Administrar métodos de pago',
+            self::DocumentsManage => 'Generar proformas y recibos, y registrar facturas',
+            self::DocumentsVoid => 'Anular documentos',
+            self::DocumentsIssuer => 'Cambiar los datos de la empresa en los documentos',
             self::InfrastructureView => 'Ver infraestructura',
             self::InfrastructureManage => 'Gestionar infraestructura',
             self::ReportsView => 'Ver reportes',

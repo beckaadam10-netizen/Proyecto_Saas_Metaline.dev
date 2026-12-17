@@ -8,14 +8,17 @@ use App\Enums\ServiceType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Billing\PaymentIndexRequest;
 use App\Http\Requests\Billing\PaymentRequest;
+use App\Models\BillingDocument;
 use App\Models\Client;
 use App\Models\FinancialMovement;
 use App\Models\FinancialObligation;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
+use App\Services\Billing\DocumentService;
 use App\Services\Billing\PaymentAttachmentService;
 use App\Services\Billing\PaymentService;
 use App\Support\BillingPresenter;
+use App\Support\DocumentPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -133,6 +136,7 @@ class PaymentController extends Controller
                 : [],
             'methods' => BillingPresenter::methodOptions(),
             'submissionId' => (string) Str::uuid(),
+            'documents' => DocumentPresenter::listFor(['payment_id' => $payment->id]),
             'history' => BillingPresenter::history($audit),
             'can' => [
                 'update' => $pending && $user->can('update', $payment),
@@ -140,6 +144,9 @@ class PaymentController extends Controller
                 'void' => $payment->status === PaymentStatus::Confirmed && $user->can('reverse', $payment),
                 'refund' => in_array($payment->status, [PaymentStatus::Confirmed, PaymentStatus::PartiallyRefunded], true) && $user->can('reverse', $payment),
                 'attach' => PaymentAttachmentService::accepts($payment) && $user->can('update', $payment),
+                'receipt' => DocumentService::allowsReceipt($payment) && $user->can('create', BillingDocument::class)
+                    && BillingDocument::query()->where('live_key', "recibo:{$payment->id}")->doesntExist(),
+                'invoice' => DocumentService::allowsReceipt($payment) && $user->can('create', BillingDocument::class),
                 'applyCredit' => $hasCredit && $user->can('update', $payment),
             ],
         ]);

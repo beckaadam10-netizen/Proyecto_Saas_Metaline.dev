@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
+import { index as documents } from '@/routes/billing/documents';
 import { index as methods } from '@/routes/billing/methods';
 import { index as obligations } from '@/routes/billing/obligations';
 import { index as payments } from '@/routes/billing/payments';
@@ -8,6 +9,7 @@ import { index as payments } from '@/routes/billing/payments';
 const SECTIONS = [
     { label: 'Cuentas por cobrar', href: obligations() },
     { label: 'Pagos', href: payments() },
+    { label: 'Documentos', href: documents() },
     { label: 'Métodos de pago', href: methods() },
 ];
 

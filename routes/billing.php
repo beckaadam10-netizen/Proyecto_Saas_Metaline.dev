@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Billing\DocumentController;
 use App\Http\Controllers\Billing\ObligationController;
 use App\Http\Controllers\Billing\PaymentAttachmentController;
 use App\Http\Controllers\Billing\PaymentController;
@@ -52,6 +53,19 @@ Route::middleware('can:viewAny,'.Payment::class)
             Route::post('/', [PaymentAttachmentController::class, 'store'])->middleware('throttle:30,1')->name('store');
             Route::get('{attachment}', [PaymentAttachmentController::class, 'show'])->name('show');
             Route::delete('{attachment}', [PaymentAttachmentController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::post('cuentas/{obligation}/proforma', [DocumentController::class, 'storeProforma'])->name('documents.proforma');
+        Route::post('pagos/{payment}/recibo', [DocumentController::class, 'storeReceipt'])->name('documents.receipt');
+        Route::prefix('documentos')->name('documents.')->group(function () {
+            Route::get('/', [DocumentController::class, 'index'])->name('index');
+            Route::get('facturas/nueva', [DocumentController::class, 'createInvoice'])->name('invoices.create');
+            Route::post('facturas', [DocumentController::class, 'storeInvoice'])->name('invoices.store');
+            Route::put('emisor', [DocumentController::class, 'updateIssuer'])->name('issuer');
+            Route::get('{document}', [DocumentController::class, 'show'])->name('show');
+            Route::get('{document}/archivo', [DocumentController::class, 'file'])->middleware('throttle:60,1')->name('file');
+            Route::post('{document}/archivo', [DocumentController::class, 'attach'])->middleware('throttle:30,1')->name('attach');
+            Route::post('{document}/anular', [DocumentController::class, 'void'])->name('void');
         });
 
         Route::get('metodos', [PaymentMethodController::class, 'index'])->name('methods.index');

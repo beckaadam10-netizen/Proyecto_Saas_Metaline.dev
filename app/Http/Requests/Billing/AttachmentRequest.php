@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Billing;
 
-use App\Services\Billing\PaymentAttachmentService;
+use App\Services\AttachmentStorage;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -20,7 +20,7 @@ class AttachmentRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['file' => ['required', ...PaymentAttachmentService::rules()]];
+        return ['file' => ['required', ...AttachmentStorage::rules()]];
     }
 
     public function attributes(): array
@@ -30,6 +30,6 @@ class AttachmentRequest extends FormRequest
 
     public function messages(): array
     {
-        return PaymentAttachmentService::messages('file');
+        return AttachmentStorage::messages('file');
     }
 }

@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Billing\AttachmentRequest;
 use App\Models\Attachment;
 use App\Models\Payment;
+use App\Services\AttachmentStorage;
 use App\Services\Billing\PaymentAttachmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -30,19 +30,11 @@ class PaymentAttachmentController extends Controller
         return back();
     }
 
-    public function show(Payment $payment, Attachment $attachment): StreamedResponse
+    public function show(Payment $payment, Attachment $attachment, AttachmentStorage $storage): StreamedResponse
     {
         Gate::authorize('view', $payment);
 
-        $disk = Storage::disk(PaymentAttachmentService::DISK);
-
-        abort_unless($disk->exists($attachment->path), 404);
-
-        return $disk->response($attachment->path, $attachment->original_name, [
-            'Content-Type' => $attachment->mime_type,
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return $storage->response($attachment);
     }
 
     public function destroy(Payment $payment, Attachment $attachment): RedirectResponse

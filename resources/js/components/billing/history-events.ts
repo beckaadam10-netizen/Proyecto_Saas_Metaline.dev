@@ -1,5 +1,6 @@
 import {
     Ban,
+    FilePlus,
     CircleCheck,
     CircleX,
     Paperclip,
@@ -29,4 +30,11 @@ export const PAYMENT_EVENTS: HistoryEvents = {
     credit_applied: { label: 'Saldo a favor aplicado', icon: Wallet },
     attachment_added: { label: 'Comprobante adjuntado', icon: Paperclip },
     attachment_removed: { label: 'Comprobante quitado', icon: Trash2 },
+};
+
+/** Historial de un documento (DocumentService). */
+export const DOCUMENT_EVENTS: HistoryEvents = {
+    created: { label: 'Documento creado', icon: FilePlus },
+    attachment_added: { label: 'Archivo adjuntado', icon: Paperclip },
+    voided: { label: 'Documento anulado', icon: Ban },
 };

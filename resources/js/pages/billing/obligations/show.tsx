@@ -3,6 +3,7 @@ import {
     Ban,
     Banknote,
     Clock,
+    FileText,
     History,
     LayoutList,
     Pencil,
@@ -12,6 +13,7 @@ import {
     ObligationBadge,
     PaymentBadge,
 } from '@/components/billing/billing-badges';
+import { DocumentList } from '@/components/billing/document-list';
 import { dueNote } from '@/components/billing/due-cell';
 import { OBLIGATION_EVENTS } from '@/components/billing/history-events';
 import { ObligationFields } from '@/components/billing/obligation-fields';
@@ -19,14 +21,24 @@ import { ConfirmAction } from '@/components/confirm-action';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { EntityDialog } from '@/components/records/entity-dialog';
 import { DefinitionList, KeyFact } from '@/components/records/facts';
+import { FormField } from '@/components/records/form-field';
 import { HistoryTab } from '@/components/records/history-tab';
 import { Notice } from '@/components/records/notice';
 import { ReasonField } from '@/components/records/reason-field';
 import { RecordError } from '@/components/records/record-error';
 import { TabEmptyState } from '@/components/records/tab-empty-state';
 import { Button } from '@/components/ui/button';
-import { formatCurrency, formatDate, formatDateTime } from '@/lib/format';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+    formatCurrency,
+    formatDate,
+    formatDateTime,
+    todayIsoDate,
+} from '@/lib/format';
 import { index as billing } from '@/routes/billing';
+import { proforma as createProforma } from '@/routes/billing/documents';
+import { create as createInvoice } from '@/routes/billing/documents/invoices';
 import { cancel, index, show, update } from '@/routes/billing/obligations';
 import {
     create as createPayment,
@@ -35,6 +47,7 @@ import {
 import { show as showClient } from '@/routes/clients';
 import { show as showSubscription } from '@/routes/subscriptions';
 import type {
+    BillingDocumentItem,
     HistoryEntry,
     ObligationDetail,
     ObligationPayment,
@@ -45,15 +58,23 @@ type Props = {
     obligation: ObligationDetail;
     payments: ObligationPayment[];
     pendingPayments: number;
+    documents: BillingDocumentItem[];
     history: HistoryEntry[];
     options: { serviceTypes: Option[] };
-    can: { update: boolean; cancel: boolean; registerPayment: boolean };
+    can: {
+        update: boolean;
+        cancel: boolean;
+        registerPayment: boolean;
+        proforma: boolean;
+        invoice: boolean;
+    };
 };
 
 export default function ObligationsShow({
     obligation,
     payments,
     pendingPayments,
+    documents,
     history,
     options,
     can,
@@ -216,6 +237,50 @@ export default function ObligationsShow({
                             ),
                         },
                         {
+                            key: 'documentos',
+                            label: 'Documentos',
+                            icon: FileText,
+                            count: documents.length,
+                            content: (
+                                <DocumentList
+                                    items={documents}
+                                    emptyText="Aquí aparecerán las proformas y facturas de esta cuenta."
+                                    actions={
+                                        (can.proforma || can.invoice) && (
+                                            <>
+                                                {can.invoice && (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        asChild
+                                                    >
+                                                        <Link
+                                                            href={createInvoice(
+                                                                {
+                                                                    query: {
+                                                                        cuenta: String(
+                                                                            obligation.id,
+                                                                        ),
+                                                                    },
+                                                                },
+                                                            )}
+                                                        >
+                                                            Registrar factura
+                                                        </Link>
+                                                    </Button>
+                                                )}
+                                                {can.proforma && (
+                                                    <ProformaDialog
+                                                        obligation={obligation}
+                                                    />
+                                                )}
+                                            </>
+                                        )
+                                    }
+                                />
+                            ),
+                        },
+                        {
                             key: 'datos',
                             label: 'Datos',
                             icon: LayoutList,
@@ -265,6 +330,56 @@ export default function ObligationsShow({
                 />
             </div>
         </>
+    );
+}
+
+function ProformaDialog({ obligation }: { obligation: ObligationDetail }) {
+    const today = todayIsoDate();
+
+    return (
+        <EntityDialog
+            trigger={<Button size="sm">Generar proforma</Button>}
+            title="Generar proforma"
+            description={`Pide al cliente el saldo actual, ${formatCurrency(obligation.balance, obligation.currency)}. Si ya había una proforma vigente, esta la reemplaza.`}
+            submitLabel="Generar proforma"
+            form={createProforma.form(obligation.id)}
+        >
+            {(errors) => (
+                <div className="space-y-5">
+                    <FormField
+                        id="proforma_due_on"
+                        label="Válida hasta"
+                        error={errors.due_on}
+                    >
+                        <Input
+                            id="proforma_due_on"
+                            name="due_on"
+                            type="date"
+                            min={today}
+                            defaultValue={
+                                obligation.dueOn >= today
+                                    ? obligation.dueOn
+                                    : undefined
+                            }
+                        />
+                    </FormField>
+                    <FormField
+                        id="proforma_notes"
+                        label="Observaciones para el cliente"
+                        error={errors.notes}
+                        hint="Aparecen en el PDF. Por ejemplo, cómo puede pagar."
+                    >
+                        <Textarea
+                            id="proforma_notes"
+                            name="notes"
+                            rows={3}
+                            maxLength={500}
+                        />
+                    </FormField>
+                    <RecordError errors={errors} />
+                </div>
+            )}
+        </EntityDialog>
     );
 }
 

@@ -63,6 +63,7 @@ enum Role: string
                 Permission::SubscriptionsManage,
                 Permission::BillingView,
                 Permission::BillingManage,
+                Permission::DocumentsManage,
                 Permission::ReportsView,
             ],
         };

@@ -1,6 +1,7 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     BookOpen,
+    FileText,
     History,
     LayoutList,
     Paperclip,
@@ -8,21 +9,27 @@ import {
     Undo2,
 } from 'lucide-react';
 import { PaymentBadge } from '@/components/billing/billing-badges';
+import { DocumentList } from '@/components/billing/document-list';
 import { PAYMENT_EVENTS } from '@/components/billing/history-events';
 import type { PaymentAbilities } from '@/components/billing/payment-actions';
 import { PaymentActions } from '@/components/billing/payment-actions';
 import { ReceiptsTab } from '@/components/billing/receipts-tab';
+import { ActionButton } from '@/components/records/action-button';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { DefinitionList, KeyFact } from '@/components/records/facts';
 import { HistoryTab } from '@/components/records/history-tab';
 import { Notice } from '@/components/records/notice';
 import { TabEmptyState } from '@/components/records/tab-empty-state';
+import { Button } from '@/components/ui/button';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format';
 import { index as billing } from '@/routes/billing';
+import { receipt as createReceipt } from '@/routes/billing/documents';
+import { create as createInvoice } from '@/routes/billing/documents/invoices';
 import { show as showObligation } from '@/routes/billing/obligations';
 import { index, show } from '@/routes/billing/payments';
 import { show as showClient } from '@/routes/clients';
 import type {
+    BillingDocumentItem,
     FinancialMovement,
     HistoryEntry,
     ObligationItem,
@@ -37,6 +44,7 @@ type Props = {
     openObligations: ObligationItem[];
     methods: PaymentMethodOption[];
     submissionId: string;
+    documents: BillingDocumentItem[];
     history: HistoryEntry[];
     can: PaymentAbilities;
 };
@@ -60,6 +68,7 @@ export default function PaymentsShow({
     openObligations,
     methods,
     submissionId,
+    documents,
     history,
     can,
 }: Props) {
@@ -218,6 +227,59 @@ export default function PaymentsShow({
                                     items={payment.attachments}
                                     canAttach={can.attach}
                                     canRemove={can.update}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'documentos',
+                            label: 'Documentos',
+                            icon: FileText,
+                            count: documents.length,
+                            content: (
+                                <DocumentList
+                                    items={documents}
+                                    emptyText={
+                                        payment.status === 'pendiente'
+                                            ? 'El recibo se puede generar cuando el pago esté confirmado.'
+                                            : 'Aquí aparecerán el recibo y la factura de este pago.'
+                                    }
+                                    actions={
+                                        (can.receipt || can.invoice) && (
+                                            <>
+                                                {can.invoice && (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        asChild
+                                                    >
+                                                        <Link
+                                                            href={createInvoice(
+                                                                {
+                                                                    query: {
+                                                                        pago: String(
+                                                                            payment.id,
+                                                                        ),
+                                                                    },
+                                                                },
+                                                            )}
+                                                        >
+                                                            Registrar factura
+                                                        </Link>
+                                                    </Button>
+                                                )}
+                                                {can.receipt && (
+                                                    <ActionButton
+                                                        variant="default"
+                                                        action={createReceipt(
+                                                            payment.id,
+                                                        )}
+                                                    >
+                                                        Generar recibo
+                                                    </ActionButton>
+                                                )}
+                                            </>
+                                        )
+                                    }
                                 />
                             ),
                         },

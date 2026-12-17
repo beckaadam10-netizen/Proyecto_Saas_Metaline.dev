@@ -73,6 +73,63 @@ export type PaymentAttachment = {
     createdAt: string | null;
 };
 
+export type DocumentType = 'proforma' | 'recibo' | 'factura';
+
+export type DocumentStatus =
+    | 'emitida'
+    | 'parcial'
+    | 'pagada'
+    | 'vencida'
+    | 'anulada';
+
+export type BillingDocumentItem = {
+    id: number;
+    code: string;
+    type: DocumentType;
+    typeLabel: string;
+    client: { id: number; name: string };
+    concept: string;
+    /** Serie y número de una factura registrada. */
+    fiscalNumber: string | null;
+    currency: string;
+    total: number;
+    issuedOn: string;
+    dueOn: string | null;
+    status: DocumentStatus;
+    statusLabel: string;
+    hasFile: boolean;
+};
+
+export type BillingDocumentDetail = BillingDocumentItem & {
+    subtotal: number;
+    discount: number;
+    tax: number;
+    notes: string | null;
+    /** Copia de los datos del cliente al emitirlo. */
+    recipient: { legal_name: string | null; tax_id: string | null };
+    obligation: { id: number; code: string } | null;
+    payment: { id: number; code: string } | null;
+    createdBy: string | null;
+    createdAt: string | null;
+};
+
+export type BillingIssuer = {
+    name: string;
+    legal_name: string;
+    tax_id: string;
+    address: string;
+    city: string;
+    phone: string;
+    email: string;
+};
+
+export type DocumentFilters = {
+    q: string | null;
+    cliente: number | null;
+    tipo: DocumentType | null;
+    estado: 'vigentes' | 'anulados' | null;
+};
+
 /** Situación financiera de un cliente. */
 export type ClientAccount = {
     totals: {
@@ -82,6 +139,7 @@ export type ClientAccount = {
         credit: number;
     }[];
     obligations: ObligationItem[];
+    documents: BillingDocumentItem[];
     payments: (PaymentItem & { credit: number })[];
 };
 
