@@ -40,8 +40,14 @@ export type ObligationDetail = ObligationItem & {
     description: string | null;
     createdBy: string | null;
     createdAt: string | null;
-    /** Suscripción que originó el cobro. */
-    subscription: { id: number; code: string } | null;
+    /** Suscripción o proyecto al que pertenece el cobro. */
+    origin: {
+        kind: 'suscripcion' | 'proyecto';
+        id: number;
+        code: string;
+    } | null;
+    /** Lo generó el sistema: su importe no se cambia desde aquí. */
+    fixedAmount: boolean;
 };
 
 export type PaymentItem = {

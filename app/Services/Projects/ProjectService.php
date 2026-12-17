@@ -10,6 +10,7 @@ use App\Models\CustomProject;
 use App\Models\ProjectQuotation;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Billing\Concerns\LocksClientAccount;
 use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,8 @@ use Illuminate\Validation\ValidationException;
  */
 class ProjectService
 {
+    use LocksClientAccount;
+
     public function __construct(private AuditLogger $audit) {}
 
     /**
@@ -89,6 +92,11 @@ class ProjectService
      */
     public function setBudget(CustomProject $project, string $budget, Currency $currency, string $reference): void
     {
+        if ($project->currency !== $currency && $project->milestones()->exists()) {
+            throw ValidationException::withMessages(['record' => "El plan de cobros de {$project->code} está en {$project->currency->value}."]);
+        }
+
+        MilestoneService::ensureBudgetCovers($project, $budget, 'record');
         $old = $project->only(['budget', 'currency']);
         $project->forceFill(['budget' => $budget, 'currency' => $currency])->save();
         $this->audit->record($project, 'updated', "Presupuesto de la cotización {$reference}", $old, $project->only(['budget', 'currency']));
@@ -111,6 +119,14 @@ class ProjectService
 
             if ($project->budget === null && $project->status->needsBudget()) {
                 throw ValidationException::withMessages(['budget' => "Un proyecto {$project->status->label()} necesita su presupuesto aprobado."]);
+            }
+
+            if ($project->isDirty('currency') && $project->milestones()->exists()) {
+                throw ValidationException::withMessages(['currency' => 'El proyecto ya tiene un plan de cobros en otra moneda.']);
+            }
+
+            if ($project->isDirty('budget')) {
+                MilestoneService::ensureBudgetCovers($project, $project->budget, 'budget');
             }
 
             $changes = array_keys($project->getDirty());
@@ -218,7 +234,8 @@ class ProjectService
      */
     private function locked(CustomProject $project, Closure $operation): void
     {
-        DB::transaction(function () use ($project, $operation) {
+        // Primero la cuenta del cliente, en el mismo orden que los cobros.
+        $this->forClient($project->client_id, function () use ($project, $operation) {
             CustomProject::query()->whereKey($project->id)->lockForUpdate()->firstOrFail();
             $project->refresh();
             $operation();

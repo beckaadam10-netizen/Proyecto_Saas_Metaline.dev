@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Projects;
 
+use App\Enums\MilestoneKind;
 use App\Enums\Priority;
 use App\Enums\ProjectStatus;
 use App\Enums\QuotationStatus;
@@ -10,10 +11,12 @@ use App\Http\Requests\Projects\ProjectIndexRequest;
 use App\Http\Requests\Projects\ProjectRequest;
 use App\Models\Client;
 use App\Models\CustomProject;
+use App\Models\Payment;
 use App\Models\ProjectQuotation;
 use App\Models\User;
 use App\Services\Projects\ProjectService;
 use App\Support\BillingPresenter;
+use App\Support\MilestonePresenter;
 use App\Support\ProjectPresenter;
 use App\Support\QuotationPresenter;
 use Illuminate\Http\RedirectResponse;
@@ -120,6 +123,8 @@ class ProjectController extends Controller
         $canArchive = $user->can('archive', $project);
         $active = $project->archived_at === null;
 
+        $canCharge = $active && $project->budget !== null && $project->status !== ProjectStatus::Cancelled && $user->can('manageCharges', $project);
+
         return Inertia::render('projects/show', [
             'project' => ProjectPresenter::detail($project, $withBudget),
             'history' => ProjectPresenter::history(
@@ -130,6 +135,9 @@ class ProjectController extends Controller
                 ? $project->quotations()->with('client:id,trade_name')->orderByDesc('number')->orderByDesc('revision')->get()
                     ->map(fn (ProjectQuotation $quotation) => QuotationPresenter::item($quotation))
                 : null,
+            'plan' => $user->can('viewCharges', $project) && $project->budget !== null ? MilestonePresenter::plan($project) : null,
+            'linkable' => $canCharge ? MilestonePresenter::linkable($project) : [],
+            'milestoneKinds' => MilestoneKind::options(),
             // Para pedir el motivo antes de enviar; el servicio vuelve a comprobarlo.
             'statuses' => collect(ProjectStatus::cases())
                 ->reject(fn (ProjectStatus $status) => $status === $project->status)
@@ -141,6 +149,9 @@ class ProjectController extends Controller
             'can' => [
                 'update' => $active && $user->can('update', $project),
                 'viewBudget' => $withBudget,
+                'charge' => $canCharge,
+                'viewCharges' => $user->can('viewCharges', $project),
+                'registerPayment' => $user->can('create', Payment::class),
                 'quote' => $active && ! $project->status->isClosed() && $user->can('create', ProjectQuotation::class),
                 'archive' => $active && $canArchive && $project->status->isClosed(),
                 'restore' => ! $active && $canArchive,

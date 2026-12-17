@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Projects\MilestoneController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\QuotationController;
 use App\Models\CustomProject;
@@ -43,6 +44,14 @@ Route::middleware('can:viewAny,'.CustomProject::class)
         Route::get('{project}/editar', [ProjectController::class, 'edit'])->name('edit');
         Route::put('{project}', [ProjectController::class, 'update'])->name('update');
         Route::post('{project}/estado', [ProjectController::class, 'updateStatus'])->name('status');
+        Route::scopeBindings()->prefix('{project}/cobros')->name('milestones.')->group(function () {
+            Route::post('/', [MilestoneController::class, 'store'])->name('store');
+            Route::post('plan', [MilestoneController::class, 'preset'])->name('preset');
+            Route::post('vincular', [MilestoneController::class, 'link'])->name('link');
+            Route::put('{milestone}', [MilestoneController::class, 'update'])->name('update');
+            Route::delete('{milestone}', [MilestoneController::class, 'destroy'])->name('destroy');
+            Route::post('{milestone}/generar', [MilestoneController::class, 'charge'])->name('charge');
+        });
         Route::post('{project}/archivar', [ProjectController::class, 'archive'])->name('archive');
         Route::post('{project}/desarchivar', [ProjectController::class, 'restore'])->name('restore');
         Route::delete('{project}', [ProjectController::class, 'destroy'])->middleware('throttle:6,1')->name('destroy');

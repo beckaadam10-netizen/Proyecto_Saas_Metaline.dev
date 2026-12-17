@@ -45,6 +45,7 @@ import {
     show as showPayment,
 } from '@/routes/billing/payments';
 import { show as showClient } from '@/routes/clients';
+import { show as showProject } from '@/routes/projects';
 import { show as showSubscription } from '@/routes/subscriptions';
 import type {
     BillingDocumentItem,
@@ -109,17 +110,26 @@ export default function ObligationsShow({
                             >
                                 {obligation.client.name}
                             </Link>
-                            {obligation.subscription && (
+                            {obligation.origin && (
                                 <>
                                     {' · '}
                                     <Link
-                                        href={showSubscription(
-                                            obligation.subscription.id,
-                                        )}
+                                        href={
+                                            obligation.origin.kind ===
+                                            'proyecto'
+                                                ? showProject(
+                                                      obligation.origin.id,
+                                                  )
+                                                : showSubscription(
+                                                      obligation.origin.id,
+                                                  )
+                                        }
                                         className="underline underline-offset-2 hover:text-foreground"
                                     >
-                                        Suscripción{' '}
-                                        {obligation.subscription.code}
+                                        {obligation.origin.kind === 'proyecto'
+                                            ? 'Proyecto'
+                                            : 'Suscripción'}{' '}
+                                        {obligation.origin.code}
                                     </Link>
                                 </>
                             )}

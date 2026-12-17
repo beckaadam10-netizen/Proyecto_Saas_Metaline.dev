@@ -106,6 +106,16 @@ class CustomProject extends Model
     }
 
     /**
+     * Plan de cobros.
+     *
+     * @return HasMany<ProjectMilestone, $this>
+     */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(ProjectMilestone::class, 'project_id');
+    }
+
+    /**
      * Cuentas por cobrar del proyecto.
      *
      * @return MorphMany<FinancialObligation, $this>
@@ -138,6 +148,7 @@ class CustomProject extends Model
     {
         return $this->status === ProjectStatus::Requested
             && ! $this->charges()->exists()
+            && ! $this->milestones()->exists()
             && ! $this->quotations()->exists();
     }
 

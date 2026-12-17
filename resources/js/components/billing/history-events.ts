@@ -3,11 +3,13 @@ import {
     FilePlus,
     CircleCheck,
     CircleX,
+    Link2,
     Paperclip,
     Pencil,
     Plus,
     Trash2,
     Undo2,
+    Unlink,
     Wallet,
 } from 'lucide-react';
 import type { HistoryEvents } from '@/components/records/history-tab';
@@ -17,6 +19,8 @@ export const OBLIGATION_EVENTS: HistoryEvents = {
     created: { label: 'Cuenta registrada', icon: Plus },
     updated: { label: 'Datos corregidos', icon: Pencil },
     cancelled: { label: 'Cuenta cancelada', icon: Ban },
+    linked: { label: 'Vinculada a un proyecto', icon: Link2 },
+    unlinked: { label: 'Desvinculada de un proyecto', icon: Unlink },
 };
 
 /** Historial de un pago (PaymentService). */

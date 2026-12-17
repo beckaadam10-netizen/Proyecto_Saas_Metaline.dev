@@ -24,6 +24,7 @@ enum Permission: string
     case ProjectsEdit = 'proyectos.editar';
     case ProjectsArchive = 'proyectos.archivar';
     case ProjectsBudget = 'proyectos.importes';
+    case ProjectsCharge = 'proyectos.cobros';
     case QuotationsManage = 'cotizaciones.gestionar';
     case QuotationsApprove = 'cotizaciones.aprobar';
 
@@ -62,6 +63,7 @@ enum Permission: string
             self::ProjectsEdit => 'Editar proyectos y cambiar su estado',
             self::ProjectsArchive => 'Archivar y eliminar proyectos',
             self::ProjectsBudget => 'Ver precios, presupuestos y cotizaciones',
+            self::ProjectsCharge => 'Planificar y generar los cobros de un proyecto',
             self::QuotationsManage => 'Preparar y enviar cotizaciones',
             self::QuotationsApprove => 'Aprobar o rechazar cotizaciones y convertirlas en proyecto',
             self::SubscriptionsView => 'Ver suscripciones',

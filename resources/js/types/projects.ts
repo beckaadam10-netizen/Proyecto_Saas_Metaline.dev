@@ -2,6 +2,7 @@
  * Tipos de los sistemas a la medida (App\Support\ProjectPresenter).
  */
 import type { Option } from './common';
+import type { SubscriptionCharge } from './subscriptions';
 
 export type ProjectStatus =
     | 'solicitado'
@@ -78,4 +79,28 @@ export type ProjectFilters = {
     estado: ProjectStatus | null;
     prioridad: Priority | null;
     ver: 'activos' | 'atrasados' | 'archivados' | null;
+};
+
+/** Cobro previsto. `obligation` es su cuenta por cobrar, si ya se generó. */
+export type ProjectMilestone = {
+    id: number;
+    kind: string;
+    kindLabel: string;
+    name: string;
+    amount: number;
+    dueOn: string | null;
+    /** La cuenta existía antes y se vinculó. */
+    linked: boolean;
+    obligation: SubscriptionCharge | null;
+};
+
+export type ProjectPlan = {
+    currency: string;
+    budget: number;
+    planned: number;
+    unplanned: number;
+    billed: number;
+    collected: number;
+    pending: number;
+    items: ProjectMilestone[];
 };

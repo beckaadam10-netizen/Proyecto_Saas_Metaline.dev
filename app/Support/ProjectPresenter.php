@@ -134,6 +134,10 @@ final class ProjectPresenter
             default => is_string($value) ? Str::limit($value, 200) : $value,
         };
 
+        if (! $withBudget) {
+            $logs = $logs->reject(fn (AuditLog $log) => str_starts_with($log->event, 'milestone_'));
+        }
+
         return $logs->map(function (AuditLog $log) use ($display, $withBudget) {
             $entry = AuditLogPresenter::entry($log, self::FIELD_LABELS, $display);
 

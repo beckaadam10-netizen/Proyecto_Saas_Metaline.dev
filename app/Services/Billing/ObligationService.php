@@ -64,7 +64,7 @@ class ObligationService
 
             if ($obligation->isDirty('amount') && $obligation->source_key !== null) {
                 throw ValidationException::withMessages([
-                    'amount' => 'El importe viene de la suscripción: cambia allí el precio.',
+                    'amount' => 'El importe viene de la suscripción o del proyecto: no se cambia desde aquí.',
                 ]);
             }
 

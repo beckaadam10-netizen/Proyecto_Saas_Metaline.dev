@@ -12,6 +12,7 @@ use App\Http\Requests\Billing\ObligationIndexRequest;
 use App\Http\Requests\Billing\ObligationRequest;
 use App\Models\BillingDocument;
 use App\Models\Client;
+use App\Models\CustomProject;
 use App\Models\FinancialObligation;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
@@ -116,9 +117,13 @@ class ObligationController extends Controller
                 'description' => $obligation->description,
                 'createdBy' => $obligation->creator?->name,
                 'createdAt' => $obligation->created_at?->toIso8601String(),
-                'subscription' => $obligation->source instanceof Subscription
-                    ? ['id' => $obligation->source->id, 'code' => $obligation->source->code]
-                    : null,
+                'origin' => match (true) {
+                    $obligation->source instanceof Subscription => ['kind' => 'suscripcion', 'id' => $obligation->source->id, 'code' => $obligation->source->code],
+                    $obligation->source instanceof CustomProject => ['kind' => 'proyecto', 'id' => $obligation->source->id, 'code' => $obligation->source->code],
+                    default => null,
+                },
+                // El que se generó solo no cambia de importe; uno vinculado, sí.
+                'fixedAmount' => $obligation->source_key !== null,
             ],
             'payments' => $obligation->allocations
                 ->sortByDesc('id')

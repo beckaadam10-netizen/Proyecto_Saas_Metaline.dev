@@ -55,8 +55,8 @@ export function ObligationFields({
                 required
                 error={errors.amount}
                 hint={
-                    obligation?.subscription
-                        ? 'Viene de la suscripción: cambia allí el precio.'
+                    obligation?.fixedAmount
+                        ? 'Viene de la suscripción o del proyecto: no se cambia desde aquí.'
                         : obligation &&
                           'No se puede cambiar si ya tiene pagos aplicados.'
                 }
@@ -69,7 +69,7 @@ export function ObligationFields({
                     min="0.01"
                     step="0.01"
                     defaultValue={obligation?.amount}
-                    readOnly={!!obligation?.subscription}
+                    readOnly={obligation?.fixedAmount}
                     required
                 />
             </FormField>

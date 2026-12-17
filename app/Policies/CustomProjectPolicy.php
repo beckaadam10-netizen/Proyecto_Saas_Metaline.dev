@@ -38,6 +38,17 @@ class CustomProjectPolicy
         return $user->hasPermission(Permission::ProjectsEdit);
     }
 
+    /** Ver el plan de cobros: exige ver importes y también los pagos. */
+    public function viewCharges(User $user, CustomProject $project): bool
+    {
+        return $user->hasPermission(Permission::ProjectsBudget) && $user->hasPermission(Permission::BillingView);
+    }
+
+    public function manageCharges(User $user, CustomProject $project): bool
+    {
+        return $user->hasPermission(Permission::ProjectsCharge) && $this->viewCharges($user, $project);
+    }
+
     /** Archivar, desarchivar o eliminar. */
     public function archive(User $user, CustomProject $project): bool
     {

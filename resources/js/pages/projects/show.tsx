@@ -6,12 +6,14 @@ import {
     LayoutList,
     Pencil,
     Plus,
+    ReceiptText,
     RefreshCw,
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
 import PasswordInput from '@/components/password-input';
+import { ChargesTab } from '@/components/projects/charges-tab';
 import { PROJECT_EVENTS } from '@/components/projects/history-events';
 import {
     dueNote,
@@ -27,6 +29,7 @@ import { HistoryTab } from '@/components/records/history-tab';
 import { Notice } from '@/components/records/notice';
 import { OptionSelect } from '@/components/records/option-select';
 import { ReasonField } from '@/components/records/reason-field';
+import { TabEmptyState } from '@/components/records/tab-empty-state';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format';
 import { show as showClient } from '@/routes/clients';
@@ -44,6 +47,7 @@ import type {
     HistoryEntry,
     Option,
     ProjectDetail,
+    ProjectPlan,
     ProjectStatus,
     QuotationItem,
 } from '@/types';
@@ -55,8 +59,15 @@ type Props = {
     history: HistoryEntry[];
     /** Solo para quien puede ver importes. */
     quotations: QuotationItem[] | null;
+    /** null si falta el presupuesto o si no puede verlo. */
+    plan: ProjectPlan | null;
+    linkable: Option[];
+    milestoneKinds: Option[];
     statuses: StatusOption[];
     can: {
+        viewCharges: boolean;
+        charge: boolean;
+        registerPayment: boolean;
         quote: boolean;
         update: boolean;
         viewBudget: boolean;
@@ -70,6 +81,9 @@ export default function ProjectsShow({
     project,
     history,
     quotations,
+    plan,
+    linkable,
+    milestoneKinds,
     statuses,
     can,
 }: Props) {
@@ -190,6 +204,11 @@ export default function ProjectsShow({
                     />
                     {can.viewBudget && (
                         <KeyFact
+                            hint={
+                                plan
+                                    ? `Cobrado: ${formatCurrency(plan.collected, plan.currency)}`
+                                    : undefined
+                            }
                             label="Presupuesto aprobado"
                             value={
                                 project.budget !== null && project.currency
@@ -239,6 +258,48 @@ export default function ProjectsShow({
                                 />
                             ),
                         },
+                        ...(can.viewCharges
+                            ? [
+                                  {
+                                      key: 'cobros',
+                                      label: 'Cobros',
+                                      icon: ReceiptText,
+                                      count: plan?.items.length,
+                                      content: plan ? (
+                                          <ChargesTab
+                                              projectId={project.id}
+                                              plan={plan}
+                                              kinds={milestoneKinds}
+                                              linkable={linkable}
+                                              canManage={can.charge}
+                                              canRegisterPayment={
+                                                  can.registerPayment
+                                              }
+                                          />
+                                      ) : (
+                                          <TabEmptyState
+                                              icon={ReceiptText}
+                                              title="Falta el presupuesto"
+                                              text="Para planificar los cobros, registra el presupuesto aprobado o aprueba una cotización."
+                                              action={
+                                                  can.update && (
+                                                      <Button size="sm" asChild>
+                                                          <Link
+                                                              href={edit(
+                                                                  project.id,
+                                                              )}
+                                                          >
+                                                              Registrar
+                                                              presupuesto
+                                                          </Link>
+                                                      </Button>
+                                                  )
+                                              }
+                                          />
+                                      ),
+                                  },
+                              ]
+                            : []),
                         ...(quotations
                             ? [
                                   {
