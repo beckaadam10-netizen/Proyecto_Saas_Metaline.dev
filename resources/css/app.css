@@ -128,6 +128,12 @@
     --chart-3: #aeb0b3;
     --chart-4: #333333;
     --chart-5: #b2475f;
+    /*
+     * Par cobrado / por cobrar del panel financiero. Validado con dataviz:
+     * CVD ΔE 17.1, visión normal ΔE 24.1, contraste ≥ 3:1 sobre blanco.
+     */
+    --series-collected: #b2475f;
+    --series-pending: #2f7fc8;
     --radius: 0.5rem;
 
     /* Sidebar en vino principal: el sello visual del panel */
@@ -169,6 +175,9 @@
     --chart-3: #aeb0b3;
     --chart-4: #8c1a36;
     --chart-5: #6b6d71;
+    /* Validado sobre #1b1719: CVD ΔE 16.8, visión normal ΔE 23.9. */
+    --series-collected: #c25a72;
+    --series-pending: #5aa0e6;
 
     --sidebar: #1a0007;
     --sidebar-foreground: #d9c7cc;

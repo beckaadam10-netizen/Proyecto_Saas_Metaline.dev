@@ -10,5 +10,6 @@ export type * from './project-operation';
 export type * from './project-work';
 export type * from './projects';
 export type * from './quotations';
+export type * from './reports';
 export type * from './subscriptions';
 export type * from './ui';

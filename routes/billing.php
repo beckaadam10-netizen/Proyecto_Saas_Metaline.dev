@@ -6,6 +6,7 @@ use App\Http\Controllers\Billing\PaymentAttachmentController;
 use App\Http\Controllers\Billing\PaymentController;
 use App\Http\Controllers\Billing\PaymentMethodController;
 use App\Http\Controllers\Billing\PaymentStateController;
+use App\Http\Controllers\Billing\SummaryController;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Route;
 
@@ -25,7 +26,7 @@ Route::middleware('can:viewAny,'.Payment::class)
     ->prefix('facturacion')
     ->name('billing.')
     ->group(function () {
-        Route::redirect('/', '/facturacion/cuentas')->name('index');
+        Route::get('/', SummaryController::class)->name('index');
 
         Route::get('cuentas', [ObligationController::class, 'index'])->name('obligations.index');
         Route::get('cuentas/nueva', [ObligationController::class, 'create'])->name('obligations.create');

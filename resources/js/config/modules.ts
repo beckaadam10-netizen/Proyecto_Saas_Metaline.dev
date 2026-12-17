@@ -22,6 +22,7 @@ import { index as clientsIndex } from '@/routes/clients';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
 import { index as projectsIndex } from '@/routes/projects';
+import { index as reportsIndex } from '@/routes/reports';
 import { index as subscriptionsIndex } from '@/routes/subscriptions';
 import type { ModuleNavGroup } from '@/types';
 
@@ -148,6 +149,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Indicadores comerciales y operativos.',
                 icon: ChartColumn,
                 permission: 'reportes.ver',
+                href: reportsIndex(),
             },
             {
                 title: 'Auditoría',

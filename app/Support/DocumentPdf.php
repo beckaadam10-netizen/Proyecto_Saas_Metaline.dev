@@ -27,10 +27,10 @@ final class DocumentPdf
     /**
      * @param  array<string, mixed>  $data
      */
-    public static function output(string $view, array $data): string
+    public static function output(string $view, array $data, string $orientation = 'portrait'): string
     {
         return Pdf::loadView($view, $data)
-            ->setPaper('letter')
+            ->setPaper('letter', $orientation)
             ->setOption(['defaultFont' => 'Helvetica', 'isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isJavascriptEnabled' => false])
             ->output();
     }
