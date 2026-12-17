@@ -42,6 +42,8 @@ final class ProjectPresenter
             'daysLeft' => $project->due_on ? (int) today()->diffInDays($project->due_on) : null,
             'isLate' => $project->isLate(),
             'archived' => $project->archived_at !== null,
+            // Solo con el scope withProgress; null si no tiene tareas.
+            'progress' => isset($project->tasks_progress) ? (int) floor((float) $project->tasks_progress) : null,
             'budget' => $withBudget && $project->budget !== null ? (float) $project->budget : null,
             'currency' => $withBudget ? $project->currency->value : null,
         ];

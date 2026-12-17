@@ -6,6 +6,7 @@ import {
     PriorityLabel,
     ProjectBadge,
 } from '@/components/projects/project-badges';
+import { ProgressBar } from '@/components/projects/work-badges';
 import { ProjectNav } from '@/components/projects/project-nav';
 import { KeyFact } from '@/components/records/facts';
 import { FilterSelect } from '@/components/records/filter-fields';
@@ -344,6 +345,13 @@ export default function ProjectsIndex({
                                                     status={item.status}
                                                     label={item.statusLabel}
                                                 />
+                                                {item.progress !== null && (
+                                                    <ProgressBar
+                                                        value={item.progress}
+                                                        label={`Avance de ${item.name}`}
+                                                        className="mt-1.5 max-w-36"
+                                                    />
+                                                )}
                                                 <span className="mt-1 block">
                                                     <PriorityLabel
                                                         priority={item.priority}

@@ -3,7 +3,10 @@ import {
     Archive,
     FileText,
     History,
+    KanbanSquare,
     LayoutList,
+    ListChecks,
+    Package,
     Pencil,
     Plus,
     ReceiptText,
@@ -14,12 +17,15 @@ import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
 import PasswordInput from '@/components/password-input';
 import { ChargesTab } from '@/components/projects/charges-tab';
+import { DeliverablesTab } from '@/components/projects/deliverables-tab';
 import { PROJECT_EVENTS } from '@/components/projects/history-events';
 import {
     dueNote,
     PriorityLabel,
     ProjectBadge,
 } from '@/components/projects/project-badges';
+import { RequirementsTab } from '@/components/projects/requirements-tab';
+import { TasksTab } from '@/components/projects/tasks-tab';
 import { QuotationList } from '@/components/projects/quotation-list';
 import { ActionButton } from '@/components/records/action-button';
 import { DetailTabs } from '@/components/records/detail-tabs';
@@ -49,6 +55,7 @@ import type {
     ProjectDetail,
     ProjectPlan,
     ProjectStatus,
+    ProjectWork,
     QuotationItem,
 } from '@/types';
 
@@ -59,12 +66,16 @@ type Props = {
     history: HistoryEntry[];
     /** Solo para quien puede ver importes. */
     quotations: QuotationItem[] | null;
+    work: ProjectWork;
     /** null si falta el presupuesto o si no puede verlo. */
     plan: ProjectPlan | null;
     linkable: Option[];
     milestoneKinds: Option[];
     statuses: StatusOption[];
     can: {
+        requirements: boolean;
+        tasks: boolean;
+        deliverables: boolean;
         viewCharges: boolean;
         charge: boolean;
         registerPayment: boolean;
@@ -81,6 +92,7 @@ export default function ProjectsShow({
     project,
     history,
     quotations,
+    work,
     plan,
     linkable,
     milestoneKinds,
@@ -94,6 +106,7 @@ export default function ProjectsShow({
         ],
     });
 
+    const tasks = work.stages.flatMap((stage) => stage.tasks);
     const longText = (text: string | null) =>
         text && <span className="whitespace-pre-line">{text}</span>;
 
@@ -137,6 +150,13 @@ export default function ProjectsShow({
                                     key={project.status}
                                     project={project}
                                     statuses={statuses}
+                                    openTasks={
+                                        tasks.filter(
+                                            (task) =>
+                                                task.status !== 'terminada' &&
+                                                task.status !== 'cancelada',
+                                        ).length
+                                    }
                                 />
                                 <Button variant="outline" asChild>
                                     <Link href={edit(project.id)}>
@@ -191,6 +211,11 @@ export default function ProjectsShow({
                             project.startsOn
                                 ? formatDate(project.startsOn)
                                 : null
+                        }
+                        hint={
+                            work.progress !== null
+                                ? `Avance: ${work.progress} %`
+                                : undefined
                         }
                     />
                     <KeyFact
@@ -255,6 +280,49 @@ export default function ProjectsShow({
                                             longText(project.notes),
                                         ],
                                     ]}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'requerimientos',
+                            label: 'Requerimientos',
+                            icon: ListChecks,
+                            count: work.requirements.length,
+                            content: (
+                                <RequirementsTab
+                                    projectId={project.id}
+                                    items={work.requirements}
+                                    importable={work.importable}
+                                    options={work.options}
+                                    canManage={can.requirements}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'tareas',
+                            label: 'Tareas',
+                            icon: KanbanSquare,
+                            count: tasks.length,
+                            content: (
+                                <TasksTab
+                                    projectId={project.id}
+                                    stages={work.stages}
+                                    progress={work.progress}
+                                    options={work.options}
+                                    canManage={can.tasks}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'entregables',
+                            label: 'Entregables',
+                            icon: Package,
+                            count: work.deliverables.length,
+                            content: (
+                                <DeliverablesTab
+                                    projectId={project.id}
+                                    items={work.deliverables}
+                                    canManage={can.deliverables}
                                 />
                             ),
                         },
@@ -358,9 +426,11 @@ export default function ProjectsShow({
 function StatusAction({
     project,
     statuses,
+    openTasks,
 }: {
     project: ProjectDetail;
     statuses: StatusOption[];
+    openTasks: number;
 }) {
     // Propone el siguiente paso; si ya terminó, no propone nada.
     const [target, setTarget] = useState<string>(
@@ -397,6 +467,14 @@ function StatusAction({
                             placeholder="Selecciona un estado"
                         />
                     </FormField>
+                    {target === 'finalizado' && openTasks > 0 && (
+                        <p className="text-sm text-muted-foreground">
+                            {openTasks === 1
+                                ? 'Queda 1 tarea sin terminar.'
+                                : `Quedan ${openTasks} tareas sin terminar.`}{' '}
+                            Puedes finalizarlo igual.
+                        </p>
+                    )}
                     {selected?.needsReason && <ReasonField errors={errors} />}
                 </div>
             )}

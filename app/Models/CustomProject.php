@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -106,6 +107,48 @@ class CustomProject extends Model
     }
 
     /**
+     * @return HasMany<ProjectRequirement, $this>
+     */
+    public function requirements(): HasMany
+    {
+        return $this->hasMany(ProjectRequirement::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<ProjectStage, $this>
+     */
+    public function stages(): HasMany
+    {
+        return $this->hasMany(ProjectStage::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<ProjectTask, $this>
+     */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(ProjectTask::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<ProjectDeliverable, $this>
+     */
+    public function deliverables(): HasMany
+    {
+        return $this->hasMany(ProjectDeliverable::class, 'project_id');
+    }
+
+    /**
+     * Versiones de todos sus entregables.
+     *
+     * @return HasManyThrough<ProjectVersion, ProjectDeliverable, $this>
+     */
+    public function versions(): HasManyThrough
+    {
+        return $this->hasManyThrough(ProjectVersion::class, ProjectDeliverable::class, 'project_id', 'deliverable_id');
+    }
+
+    /**
      * Plan de cobros.
      *
      * @return HasMany<ProjectMilestone, $this>
@@ -149,6 +192,9 @@ class CustomProject extends Model
         return $this->status === ProjectStatus::Requested
             && ! $this->charges()->exists()
             && ! $this->milestones()->exists()
+            && ! $this->requirements()->exists()
+            && ! $this->tasks()->exists()
+            && ! $this->deliverables()->exists()
             && ! $this->quotations()->exists();
     }
 
@@ -158,6 +204,16 @@ class CustomProject extends Model
     public function scopeOpen(Builder $query): void
     {
         $query->whereNotIn('status', array_column(ProjectStatus::closed(), 'value'));
+    }
+
+    /**
+     * Agrega tasks_progress: el avance promedio de sus tareas.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeWithProgress(Builder $query): void
+    {
+        $query->withAvg(['tasks as tasks_progress' => fn (Builder $tasks) => $tasks->counted()], 'progress');
     }
 
     /**

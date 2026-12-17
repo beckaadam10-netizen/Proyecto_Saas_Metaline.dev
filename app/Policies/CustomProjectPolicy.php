@@ -38,6 +38,22 @@ class CustomProjectPolicy
         return $user->hasPermission(Permission::ProjectsEdit);
     }
 
+    public function manageRequirements(User $user, CustomProject $project): bool
+    {
+        return $user->hasPermission(Permission::ProjectsRequirements);
+    }
+
+    /** Etapas y tareas. */
+    public function manageTasks(User $user, CustomProject $project): bool
+    {
+        return $user->hasPermission(Permission::ProjectsTasks);
+    }
+
+    public function manageDeliverables(User $user, CustomProject $project): bool
+    {
+        return $user->hasPermission(Permission::ProjectsDeliverables);
+    }
+
     /** Ver el plan de cobros: exige ver importes y también los pagos. */
     public function viewCharges(User $user, CustomProject $project): bool
     {

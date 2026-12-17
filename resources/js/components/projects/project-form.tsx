@@ -12,9 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { todayIsoDate } from '@/lib/format';
 import { index, show, store, update } from '@/routes/projects';
 import type { Option, ProjectFormOptions, ProjectFormValues } from '@/types';
-
-/** Radix no admite una opción vacía: se traduce al enviar. */
-const NOBODY = 'nadie';
+import { ResponsibleSelect } from './responsible-select';
 
 /** Alta y edición de un sistema a la medida. */
 export function ProjectForm({
@@ -30,9 +28,6 @@ export function ProjectForm({
     options: ProjectFormOptions;
     canViewBudget: boolean;
 }) {
-    const [responsible, setResponsible] = useState(
-        project?.responsible_id || NOBODY,
-    );
     const [requestedOn, setRequestedOn] = useState(
         project?.requested_on ?? todayIsoDate(),
     );
@@ -145,23 +140,9 @@ export function ProjectForm({
                                 label="Responsable"
                                 error={errors.responsible_id}
                             >
-                                <OptionSelect
-                                    id="responsible"
-                                    items={[
-                                        { value: NOBODY, label: 'Sin asignar' },
-                                        ...options.responsibles,
-                                    ]}
-                                    value={responsible}
-                                    onValueChange={setResponsible}
-                                />
-                                <input
-                                    type="hidden"
-                                    name="responsible_id"
-                                    value={
-                                        responsible === NOBODY
-                                            ? ''
-                                            : responsible
-                                    }
+                                <ResponsibleSelect
+                                    items={options.responsibles}
+                                    defaultValue={project?.responsible_id}
                                 />
                             </FormField>
                             <FormField

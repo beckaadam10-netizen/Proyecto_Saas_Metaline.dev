@@ -33,6 +33,8 @@ export type ProjectItem = {
     daysLeft: number | null;
     isLate: boolean;
     archived: boolean;
+    /** Avance real de sus tareas; null si no tiene. */
+    progress: number | null;
     /** Importes: null si no hay, o si el usuario no puede verlos. */
     budget: number | null;
     currency: string | null;

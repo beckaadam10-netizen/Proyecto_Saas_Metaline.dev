@@ -123,6 +123,7 @@ class ClientController extends Controller
                 : [],
             'projects' => $user->can('viewAny', CustomProject::class)
                 ? $client->projects()
+                    ->withProgress()
                     ->with(['client:id,trade_name', 'responsible:id,name'])
                     ->latest('id')
                     ->get()

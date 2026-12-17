@@ -6,6 +6,7 @@ export type * from './dashboard';
 export type * from './navigation';
 export type * from './plans';
 export type * from './products';
+export type * from './project-work';
 export type * from './projects';
 export type * from './quotations';
 export type * from './subscriptions';

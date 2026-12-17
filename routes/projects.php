@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Projects\DeliverableController;
 use App\Http\Controllers\Projects\MilestoneController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\QuotationController;
+use App\Http\Controllers\Projects\WorkController;
 use App\Models\CustomProject;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +53,33 @@ Route::middleware('can:viewAny,'.CustomProject::class)
             Route::put('{milestone}', [MilestoneController::class, 'update'])->name('update');
             Route::delete('{milestone}', [MilestoneController::class, 'destroy'])->name('destroy');
             Route::post('{milestone}/generar', [MilestoneController::class, 'charge'])->name('charge');
+        });
+        Route::scopeBindings()->prefix('{project}')->group(function () {
+            Route::post('requerimientos', [WorkController::class, 'storeRequirement'])->name('requirements.store');
+            Route::post('requerimientos/cotizacion', [WorkController::class, 'importRequirements'])->name('requirements.import');
+            Route::put('requerimientos/{requirement}', [WorkController::class, 'updateRequirement'])->name('requirements.update');
+            Route::delete('requerimientos/{requirement}', [WorkController::class, 'destroyRequirement'])->name('requirements.destroy');
+
+            Route::post('etapas', [WorkController::class, 'storeStage'])->name('stages.store');
+            Route::post('etapas/habituales', [WorkController::class, 'defaultStages'])->name('stages.defaults');
+            Route::put('etapas/{stage}', [WorkController::class, 'updateStage'])->name('stages.update');
+            Route::patch('etapas/{stage}/mover', [WorkController::class, 'moveStage'])->name('stages.move');
+            Route::delete('etapas/{stage}', [WorkController::class, 'destroyStage'])->name('stages.destroy');
+
+            Route::post('tareas', [WorkController::class, 'storeTask'])->name('tasks.store');
+            Route::put('tareas/{task}', [WorkController::class, 'updateTask'])->name('tasks.update');
+            Route::patch('tareas/{task}/terminar', [WorkController::class, 'finishTask'])->name('tasks.finish');
+            Route::delete('tareas/{task}', [WorkController::class, 'destroyTask'])->name('tasks.destroy');
+
+            Route::post('entregables', [DeliverableController::class, 'store'])->name('deliverables.store');
+            Route::put('entregables/{deliverable}', [DeliverableController::class, 'update'])->name('deliverables.update');
+            Route::delete('entregables/{deliverable}', [DeliverableController::class, 'destroy'])->name('deliverables.destroy');
+            Route::post('entregables/{deliverable}/versiones', [DeliverableController::class, 'storeVersion'])->middleware('throttle:30,1')->name('versions.store');
+            Route::post('versiones/{version}/respuesta', [DeliverableController::class, 'decide'])->name('versions.decide');
+            Route::delete('versiones/{version}', [DeliverableController::class, 'destroyVersion'])->name('versions.destroy');
+            Route::post('versiones/{version}/archivos', [DeliverableController::class, 'storeFile'])->middleware('throttle:30,1')->name('files.store');
+            Route::get('versiones/{version}/archivos/{attachment}', [DeliverableController::class, 'showFile'])->name('files.show');
+            Route::delete('versiones/{version}/archivos/{attachment}', [DeliverableController::class, 'destroyFile'])->name('files.destroy');
         });
         Route::post('{project}/archivar', [ProjectController::class, 'archive'])->name('archive');
         Route::post('{project}/desarchivar', [ProjectController::class, 'restore'])->name('restore');

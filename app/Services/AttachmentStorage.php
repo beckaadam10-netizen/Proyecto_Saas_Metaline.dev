@@ -97,8 +97,11 @@ class AttachmentStorage
         return $disk->response($attachment->path, $attachment->original_name, [
             'Content-Type' => $attachment->mime_type,
             ...self::HEADERS,
-        ]);
+        ], in_array($attachment->mime_type, self::VIEWABLE, true) ? 'inline' : 'attachment');
     }
+
+    /** Se abren en el navegador; los demás se descargan. */
+    private const VIEWABLE = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
     /** Un documento financiero no se guarda en cachés. */
     public const HEADERS = [

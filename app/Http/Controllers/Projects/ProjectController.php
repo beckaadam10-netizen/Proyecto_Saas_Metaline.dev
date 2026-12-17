@@ -15,10 +15,12 @@ use App\Models\Payment;
 use App\Models\ProjectQuotation;
 use App\Models\User;
 use App\Services\Projects\ProjectService;
+use App\Services\Projects\WorkService;
 use App\Support\BillingPresenter;
 use App\Support\MilestonePresenter;
 use App\Support\ProjectPresenter;
 use App\Support\QuotationPresenter;
+use App\Support\WorkPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -45,6 +47,7 @@ class ProjectController extends Controller
 
         $projects = CustomProject::query()
             ->with(['client:id,trade_name', 'responsible:id,name'])
+            ->withProgress()
             ->search($filters['q'])
             ->when($filters['cliente'], fn ($query, $id) => $query->where('client_id', $id))
             ->when($filters['responsable'], fn ($query, $id) => $query->where('responsible_id', $id))
@@ -123,6 +126,7 @@ class ProjectController extends Controller
         $canArchive = $user->can('archive', $project);
         $active = $project->archived_at === null;
 
+        $canWork = WorkService::allowsWork($project);
         $canCharge = $active && $project->budget !== null && $project->status !== ProjectStatus::Cancelled && $user->can('manageCharges', $project);
 
         return Inertia::render('projects/show', [
@@ -135,6 +139,7 @@ class ProjectController extends Controller
                 ? $project->quotations()->with('client:id,trade_name')->orderByDesc('number')->orderByDesc('revision')->get()
                     ->map(fn (ProjectQuotation $quotation) => QuotationPresenter::item($quotation))
                 : null,
+            'work' => WorkPresenter::work($project),
             'plan' => $user->can('viewCharges', $project) && $project->budget !== null ? MilestonePresenter::plan($project) : null,
             'linkable' => $canCharge ? MilestonePresenter::linkable($project) : [],
             'milestoneKinds' => MilestoneKind::options(),
@@ -150,6 +155,9 @@ class ProjectController extends Controller
                 'update' => $active && $user->can('update', $project),
                 'viewBudget' => $withBudget,
                 'charge' => $canCharge,
+                'requirements' => $canWork && $user->can('manageRequirements', $project),
+                'tasks' => $canWork && $user->can('manageTasks', $project),
+                'deliverables' => $canWork && $user->can('manageDeliverables', $project),
                 'viewCharges' => $user->can('viewCharges', $project),
                 'registerPayment' => $user->can('create', Payment::class),
                 'quote' => $active && ! $project->status->isClosed() && $user->can('create', ProjectQuotation::class),
