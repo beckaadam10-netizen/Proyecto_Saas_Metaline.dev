@@ -27,6 +27,9 @@ enum Permission: string
     case ProjectsRequirements = 'proyectos.requerimientos';
     case ProjectsTasks = 'proyectos.tareas';
     case ProjectsDeliverables = 'proyectos.entregables';
+    case ProjectsDeployments = 'proyectos.despliegues';
+    case TicketsManage = 'tickets.gestionar';
+    case MaintenanceManage = 'mantenimiento.gestionar';
     case ProjectsCharge = 'proyectos.cobros';
     case QuotationsManage = 'cotizaciones.gestionar';
     case QuotationsApprove = 'cotizaciones.aprobar';
@@ -69,6 +72,9 @@ enum Permission: string
             self::ProjectsRequirements => 'Gestionar requerimientos de un proyecto',
             self::ProjectsTasks => 'Gestionar etapas y tareas de un proyecto',
             self::ProjectsDeliverables => 'Registrar entregables, versiones y archivos',
+            self::ProjectsDeployments => 'Registrar instalaciones de un proyecto',
+            self::TicketsManage => 'Gestionar tickets de soporte',
+            self::MaintenanceManage => 'Gestionar contratos de mantenimiento',
             self::ProjectsCharge => 'Planificar y generar los cobros de un proyecto',
             self::QuotationsManage => 'Preparar y enviar cotizaciones',
             self::QuotationsApprove => 'Aprobar o rechazar cotizaciones y convertirlas en proyecto',

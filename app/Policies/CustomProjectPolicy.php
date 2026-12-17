@@ -54,6 +54,11 @@ class CustomProjectPolicy
         return $user->hasPermission(Permission::ProjectsDeliverables);
     }
 
+    public function manageDeployments(User $user, CustomProject $project): bool
+    {
+        return $user->hasPermission(Permission::ProjectsDeployments);
+    }
+
     /** Ver el plan de cobros: exige ver importes y también los pagos. */
     public function viewCharges(User $user, CustomProject $project): bool
     {

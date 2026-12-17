@@ -46,6 +46,7 @@ import {
 } from '@/routes/billing/payments';
 import { show as showClient } from '@/routes/clients';
 import { show as showProject } from '@/routes/projects';
+import { show as showContract } from '@/routes/projects/maintenance';
 import { show as showSubscription } from '@/routes/subscriptions';
 import type {
     BillingDocumentItem,
@@ -69,6 +70,13 @@ type Props = {
         proforma: boolean;
         invoice: boolean;
     };
+};
+
+/** A qué pertenece un cobro que no se registró a mano. */
+const ORIGINS = {
+    suscripcion: { label: 'Suscripción', href: showSubscription },
+    proyecto: { label: 'Proyecto', href: showProject },
+    mantenimiento: { label: 'Mantenimiento', href: showContract },
 };
 
 export default function ObligationsShow({
@@ -114,21 +122,12 @@ export default function ObligationsShow({
                                 <>
                                     {' · '}
                                     <Link
-                                        href={
-                                            obligation.origin.kind ===
-                                            'proyecto'
-                                                ? showProject(
-                                                      obligation.origin.id,
-                                                  )
-                                                : showSubscription(
-                                                      obligation.origin.id,
-                                                  )
-                                        }
+                                        href={ORIGINS[
+                                            obligation.origin.kind
+                                        ].href(obligation.origin.id)}
                                         className="underline underline-offset-2 hover:text-foreground"
                                     >
-                                        {obligation.origin.kind === 'proyecto'
-                                            ? 'Proyecto'
-                                            : 'Suscripción'}{' '}
+                                        {ORIGINS[obligation.origin.kind].label}{' '}
                                         {obligation.origin.code}
                                     </Link>
                                 </>

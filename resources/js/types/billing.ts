@@ -40,9 +40,9 @@ export type ObligationDetail = ObligationItem & {
     description: string | null;
     createdBy: string | null;
     createdAt: string | null;
-    /** Suscripción o proyecto al que pertenece el cobro. */
+    /** Suscripción, proyecto o contrato al que pertenece el cobro. */
     origin: {
-        kind: 'suscripcion' | 'proyecto';
+        kind: 'suscripcion' | 'proyecto' | 'mantenimiento';
         id: number;
         code: string;
     } | null;

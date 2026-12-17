@@ -149,6 +149,30 @@ class CustomProject extends Model
     }
 
     /**
+     * @return HasMany<ProjectDeployment, $this>
+     */
+    public function deployments(): HasMany
+    {
+        return $this->hasMany(ProjectDeployment::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<MaintenanceContract, $this>
+     */
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(MaintenanceContract::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany<SupportTicket, $this>
+     */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class, 'project_id');
+    }
+
+    /**
      * Plan de cobros.
      *
      * @return HasMany<ProjectMilestone, $this>
@@ -195,6 +219,9 @@ class CustomProject extends Model
             && ! $this->requirements()->exists()
             && ! $this->tasks()->exists()
             && ! $this->deliverables()->exists()
+            && ! $this->deployments()->exists()
+            && ! $this->contracts()->exists()
+            && ! $this->tickets()->exists()
             && ! $this->quotations()->exists();
     }
 
@@ -204,6 +231,16 @@ class CustomProject extends Model
     public function scopeOpen(Builder $query): void
     {
         $query->whereNotIn('status', array_column(ProjectStatus::closed(), 'value'));
+    }
+
+    /**
+     * Ni cancelados ni archivados: admiten cambios en su trabajo.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeWorkable(Builder $query): void
+    {
+        $query->whereNull('archived_at')->where('status', '!=', ProjectStatus::Cancelled->value);
     }
 
     /**

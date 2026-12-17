@@ -34,6 +34,8 @@ type Props = {
         open: number;
         late: number;
         finished: number;
+        contracts: number;
+        openTickets: number;
         /** null si el usuario no puede ver cotizaciones. */
         pendingQuotations: number | null;
     };
@@ -118,7 +120,7 @@ export default function ProjectsIndex({
 
                 <section
                     aria-label="Resumen"
-                    className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+                    className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6"
                 >
                     <KeyFact
                         label="Proyectos"
@@ -146,6 +148,14 @@ export default function ProjectsIndex({
                             hint="Esperan la respuesta del cliente"
                         />
                     )}
+                    <KeyFact
+                        label="Mantenimientos activos"
+                        value={formatNumber(summary.contracts)}
+                    />
+                    <KeyFact
+                        label="Tickets abiertos"
+                        value={formatNumber(summary.openTickets)}
+                    />
                 </section>
 
                 <StatusFilter

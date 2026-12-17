@@ -1,7 +1,9 @@
 import {
     Archive,
     ArchiveRestore,
+    Ban,
     Blocks,
+    CalendarCheck,
     CircleCheck,
     CircleX,
     Files,
@@ -14,6 +16,7 @@ import {
     ReceiptText,
     RefreshCw,
     Send,
+    Server,
     Trash2,
 } from 'lucide-react';
 import type { HistoryEvents } from '@/components/records/history-tab';
@@ -27,6 +30,7 @@ export const PROJECT_EVENTS: HistoryEvents = {
     stage: { label: 'Etapas', icon: KanbanSquare },
     task: { label: 'Tareas', icon: KanbanSquare },
     deliverable: { label: 'Entregables', icon: Package },
+    deployment: { label: 'Instalaciones', icon: Server },
     milestone_added: { label: 'Cobro agregado al plan', icon: ReceiptText },
     milestone_updated: { label: 'Cobro modificado', icon: Pencil },
     milestone_removed: { label: 'Cobro quitado del plan', icon: Trash2 },
@@ -50,4 +54,19 @@ export const QUOTATION_EVENTS: HistoryEvents = {
     replaced: { label: 'Reemplazada', icon: Files },
     converted: { label: 'Convertida en proyecto', icon: Blocks },
     deleted: { label: 'Descartada', icon: Trash2 },
+};
+
+/** Historial de un contrato (MaintenanceService). */
+export const CONTRACT_EVENTS: HistoryEvents = {
+    created: { label: 'Contrato registrado', icon: Plus },
+    updated: { label: 'Datos modificados', icon: Pencil },
+    renewed: { label: 'Renovado', icon: CalendarCheck },
+    cancelled: { label: 'Cancelado', icon: Ban },
+};
+
+/** Historial de un ticket (TicketService). */
+export const TICKET_EVENTS: HistoryEvents = {
+    created: { label: 'Ticket registrado', icon: Plus },
+    updated: { label: 'Datos modificados', icon: Pencil },
+    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
 };

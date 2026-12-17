@@ -8,6 +8,7 @@ use App\Models\Attachment;
 use App\Models\CustomProject;
 use App\Models\ProjectDeliverable;
 use App\Models\ProjectVersion;
+use App\Rules\WithoutSecrets;
 use App\Services\AttachmentStorage;
 use App\Services\Projects\DeliverableService;
 use Illuminate\Http\RedirectResponse;
@@ -55,8 +56,8 @@ class DeliverableController extends Controller
         $data = $request->validate([
             'number' => ['required', 'string', 'max:30'],
             'delivered_on' => ['required', 'date', 'before_or_equal:today'],
-            'documentation' => ['nullable', 'string', 'max:5000'],
-            'notes' => ['nullable', 'string', 'max:2000'],
+            'documentation' => ['nullable', 'string', 'max:5000', new WithoutSecrets],
+            'notes' => ['nullable', 'string', 'max:2000', new WithoutSecrets],
             'file' => ['nullable', ...AttachmentStorage::rules(DeliverableService::FORMATS)],
         ], self::fileMessages(), [
             'number' => 'versión', 'delivered_on' => 'fecha de entrega', 'documentation' => 'documentación', 'notes' => 'observaciones', 'file' => 'archivo',

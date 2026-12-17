@@ -5,19 +5,23 @@ import {
     History,
     KanbanSquare,
     LayoutList,
+    LifeBuoy,
     ListChecks,
     Package,
     Pencil,
     Plus,
     ReceiptText,
     RefreshCw,
+    Server,
     Trash2,
+    Wrench,
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
 import PasswordInput from '@/components/password-input';
 import { ChargesTab } from '@/components/projects/charges-tab';
 import { DeliverablesTab } from '@/components/projects/deliverables-tab';
+import { DeploymentsTab } from '@/components/projects/deployments-tab';
 import { PROJECT_EVENTS } from '@/components/projects/history-events';
 import {
     dueNote,
@@ -26,6 +30,10 @@ import {
 } from '@/components/projects/project-badges';
 import { RequirementsTab } from '@/components/projects/requirements-tab';
 import { TasksTab } from '@/components/projects/tasks-tab';
+import {
+    ContractsTab,
+    TicketsTab,
+} from '@/components/projects/operation-lists';
 import { QuotationList } from '@/components/projects/quotation-list';
 import { ActionButton } from '@/components/records/action-button';
 import { DetailTabs } from '@/components/records/detail-tabs';
@@ -51,12 +59,17 @@ import {
 import { create as createQuotation } from '@/routes/projects/quotations';
 import type {
     HistoryEntry,
+    MaintenanceContract,
+    MaintenanceFormOptions,
     Option,
+    ProjectDeployment,
     ProjectDetail,
     ProjectPlan,
     ProjectStatus,
     ProjectWork,
     QuotationItem,
+    SupportTicket,
+    TicketFormOptions,
 } from '@/types';
 
 type StatusOption = Option<ProjectStatus> & { needsReason: boolean };
@@ -67,6 +80,12 @@ type Props = {
     /** Solo para quien puede ver importes. */
     quotations: QuotationItem[] | null;
     work: ProjectWork;
+    deployments: ProjectDeployment[];
+    deploymentOptions: { environments: Option[]; statuses: Option[] };
+    contracts: MaintenanceContract[];
+    contractForm: MaintenanceFormOptions | null;
+    tickets: SupportTicket[];
+    ticketForm: TicketFormOptions | null;
     /** null si falta el presupuesto o si no puede verlo. */
     plan: ProjectPlan | null;
     linkable: Option[];
@@ -76,6 +95,7 @@ type Props = {
         requirements: boolean;
         tasks: boolean;
         deliverables: boolean;
+        deployments: boolean;
         viewCharges: boolean;
         charge: boolean;
         registerPayment: boolean;
@@ -93,6 +113,12 @@ export default function ProjectsShow({
     history,
     quotations,
     work,
+    deployments,
+    deploymentOptions,
+    contracts,
+    contractForm,
+    tickets,
+    ticketForm,
     plan,
     linkable,
     milestoneKinds,
@@ -402,6 +428,46 @@ export default function ProjectsShow({
                                   },
                               ]
                             : []),
+                        {
+                            key: 'instalaciones',
+                            label: 'Instalaciones',
+                            icon: Server,
+                            count: deployments.length,
+                            content: (
+                                <DeploymentsTab
+                                    projectId={project.id}
+                                    items={deployments}
+                                    options={deploymentOptions}
+                                    canManage={can.deployments}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'mantenimiento',
+                            label: 'Mantenimiento',
+                            icon: Wrench,
+                            count: contracts.length,
+                            content: (
+                                <ContractsTab
+                                    projectId={project.id}
+                                    items={contracts}
+                                    form={contractForm}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'soporte',
+                            label: 'Soporte',
+                            icon: LifeBuoy,
+                            count: tickets.length,
+                            content: (
+                                <TicketsTab
+                                    projectId={project.id}
+                                    items={tickets}
+                                    form={ticketForm}
+                                />
+                            ),
+                        },
                         {
                             key: 'historial',
                             label: 'Historial',

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import {
+    Blocks,
     CircleCheck,
     CreditCard,
     Server,
@@ -14,6 +15,7 @@ import { DashboardCard } from './dashboard-card';
 const ICONS: Record<DashboardAlert['key'], LucideIcon> = {
     expired_subscriptions: TriangleAlert,
     pending_payments: CreditCard,
+    projects: Blocks,
     infrastructure: Server,
     security: ShieldAlert,
 };

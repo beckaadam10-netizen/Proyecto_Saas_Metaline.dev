@@ -60,7 +60,8 @@ export function DetailTabs({
             <div
                 role="tablist"
                 aria-label={label}
-                className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border"
+                // Con muchas pestañas pasan a otra línea: todas quedan a la vista.
+                className="flex flex-wrap gap-x-1 border-b border-border"
             >
                 {tabs.map((tab, index) => {
                     const selected = tab.key === active;
@@ -80,7 +81,7 @@ export function DetailTabs({
                             onClick={() => select(tab.key)}
                             onKeyDown={(event) => onKeyDown(event, index)}
                             className={cn(
-                                '-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm whitespace-nowrap transition-colors',
+                                '-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm whitespace-nowrap transition-colors',
                                 selected
                                     ? 'border-primary font-medium text-foreground dark:border-accent-foreground'
                                     : 'border-transparent text-muted-foreground hover:text-foreground',

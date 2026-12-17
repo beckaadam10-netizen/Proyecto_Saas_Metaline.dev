@@ -7,6 +7,7 @@ use App\Enums\Priority;
 use App\Enums\SystemType;
 use App\Http\Requests\Billing\ObligationRequest;
 use App\Models\CustomProject;
+use App\Rules\WithoutSecrets;
 use App\Support\ProjectPresenter;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -42,7 +43,7 @@ class ProjectRequest extends FormRequest
             'requested_on' => ['required', 'date', 'before_or_equal:today'],
             'starts_on' => ['nullable', 'date', 'after_or_equal:requested_on'],
             'due_on' => ['nullable', 'date', 'after_or_equal:requested_on', 'after_or_equal:starts_on'],
-            'notes' => ['nullable', 'string', 'max:5000'],
+            'notes' => ['nullable', 'string', 'max:5000', new WithoutSecrets],
             // Quien no ve los importes tampoco puede cambiarlos.
             ...($this->user()->can('viewBudget', CustomProject::class) ? [
                 'budget' => ['nullable', ...array_slice(ObligationRequest::amount(), 1)],

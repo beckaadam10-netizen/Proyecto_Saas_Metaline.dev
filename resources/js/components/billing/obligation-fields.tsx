@@ -56,7 +56,7 @@ export function ObligationFields({
                 error={errors.amount}
                 hint={
                     obligation?.fixedAmount
-                        ? 'Viene de la suscripción o del proyecto: no se cambia desde aquí.'
+                        ? 'Viene de una suscripción, un proyecto o un mantenimiento: no se cambia desde aquí.'
                         : obligation &&
                           'No se puede cambiar si ya tiene pagos aplicados.'
                 }

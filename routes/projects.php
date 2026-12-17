@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Projects\DeliverableController;
+use App\Http\Controllers\Projects\DeploymentController;
+use App\Http\Controllers\Projects\MaintenanceController;
 use App\Http\Controllers\Projects\MilestoneController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\QuotationController;
+use App\Http\Controllers\Projects\TicketController;
 use App\Http\Controllers\Projects\WorkController;
 use App\Models\CustomProject;
 use Illuminate\Support\Facades\Route;
@@ -15,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 |
 | Se carga dentro del grupo del panel (auth, verified, can:panel.ver,
 | two-factor.required). Cada acción se autoriza además con
-| CustomProjectPolicy o ProjectQuotationPolicy.
+| la policy del proyecto, la cotización, el contrato o el ticket.
 |
 */
 
@@ -40,6 +43,24 @@ Route::middleware('can:viewAny,'.CustomProject::class)
             Route::post('{quotation}/aprobar', [QuotationController::class, 'approve'])->name('approve');
             Route::post('{quotation}/rechazar', [QuotationController::class, 'reject'])->name('reject');
             Route::post('{quotation}/convertir', [QuotationController::class, 'convert'])->name('convert');
+        });
+
+        Route::prefix('mantenimiento')->name('maintenance.')->group(function () {
+            Route::get('/', [MaintenanceController::class, 'index'])->name('index');
+            Route::post('/', [MaintenanceController::class, 'store'])->name('store');
+            Route::get('{contract}', [MaintenanceController::class, 'show'])->name('show');
+            Route::put('{contract}', [MaintenanceController::class, 'update'])->name('update');
+            Route::post('{contract}/renovar', [MaintenanceController::class, 'renew'])->name('renew');
+            Route::post('{contract}/cancelar', [MaintenanceController::class, 'cancel'])->name('cancel');
+            Route::post('{contract}/cuotas', [MaintenanceController::class, 'charge'])->name('charge');
+        });
+
+        Route::prefix('soporte')->name('tickets.')->group(function () {
+            Route::get('/', [TicketController::class, 'index'])->name('index');
+            Route::post('/', [TicketController::class, 'store'])->name('store');
+            Route::get('{ticket}', [TicketController::class, 'show'])->name('show');
+            Route::put('{ticket}', [TicketController::class, 'update'])->name('update');
+            Route::post('{ticket}/estado', [TicketController::class, 'updateStatus'])->name('status');
         });
 
         Route::get('{project}', [ProjectController::class, 'show'])->name('show');
@@ -70,6 +91,9 @@ Route::middleware('can:viewAny,'.CustomProject::class)
             Route::put('tareas/{task}', [WorkController::class, 'updateTask'])->name('tasks.update');
             Route::patch('tareas/{task}/terminar', [WorkController::class, 'finishTask'])->name('tasks.finish');
             Route::delete('tareas/{task}', [WorkController::class, 'destroyTask'])->name('tasks.destroy');
+
+            Route::post('instalaciones', [DeploymentController::class, 'store'])->name('deployments.store');
+            Route::put('instalaciones/{deployment}', [DeploymentController::class, 'update'])->name('deployments.update');
 
             Route::post('entregables', [DeliverableController::class, 'store'])->name('deliverables.store');
             Route::put('entregables/{deliverable}', [DeliverableController::class, 'update'])->name('deliverables.update');

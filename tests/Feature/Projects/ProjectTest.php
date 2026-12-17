@@ -186,7 +186,7 @@ class ProjectTest extends TestCase
         $this->get(route('projects.index', ['ver' => 'x']))->assertRedirect(route('projects.index'));
 
         $this->get(route('projects.index'))->assertInertia(fn (Assert $page) => $page
-            ->where('summary', ['total' => 3, 'open' => 2, 'late' => 1, 'finished' => 1, 'pendingQuotations' => 0]));
+            ->where('summary', ['total' => 3, 'open' => 2, 'late' => 1, 'finished' => 1, 'contracts' => 0, 'openTickets' => 0, 'pendingQuotations' => 0]));
         $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
             ->where('dashboard.stats.standalone_systems.value', 3)->where('dashboard.stats.standalone_systems.available', true));
         $this->get(route('clients.show', $this->client))->assertInertia(fn (Assert $page) => $page->has('projects', 3));

@@ -36,6 +36,7 @@ enum DashboardSlot: string
     // Alertas
     case ExpiredSubscriptionsAlert = 'alert.expired_subscriptions';
     case PendingPaymentsAlert = 'alert.pending_payments';
+    case ProjectsAlert = 'alert.projects';
     case InfrastructureAlert = 'alert.infrastructure';
     case SecurityAlert = 'alert.security';
 
@@ -64,7 +65,8 @@ enum DashboardSlot: string
 
             self::Products => Permission::ProductsView,
 
-            self::StandaloneSystems => Permission::ProjectsView,
+            self::StandaloneSystems,
+            self::ProjectsAlert => Permission::ProjectsView,
 
             self::ActiveSubscriptions,
             self::ExpiredSubscriptions,

@@ -14,6 +14,7 @@ use App\Models\BillingDocument;
 use App\Models\Client;
 use App\Models\CustomProject;
 use App\Models\FinancialObligation;
+use App\Models\MaintenanceContract;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Models\Subscription;
@@ -120,6 +121,7 @@ class ObligationController extends Controller
                 'origin' => match (true) {
                     $obligation->source instanceof Subscription => ['kind' => 'suscripcion', 'id' => $obligation->source->id, 'code' => $obligation->source->code],
                     $obligation->source instanceof CustomProject => ['kind' => 'proyecto', 'id' => $obligation->source->id, 'code' => $obligation->source->code],
+                    $obligation->source instanceof MaintenanceContract => ['kind' => 'mantenimiento', 'id' => $obligation->source->id, 'code' => $obligation->source->code],
                     default => null,
                 },
                 // El que se generó solo no cambia de importe; uno vinculado, sí.

@@ -18,6 +18,12 @@ Schedule::command('model:prune', ['--model' => [SecurityEvent::class]])
     ->daily()
     ->onOneServer();
 
+// Cuotas de mantenimiento próximas.
+Schedule::command('metaline:cobrar-mantenimientos')
+    ->hourlyAt(10)
+    ->withoutOverlapping()
+    ->onOneServer();
+
 // Vencimientos de suscripciones. Cada hora: si el servidor estuvo apagado a
 // medianoche, se pone al día solo.
 Schedule::command('metaline:vencer-suscripciones')

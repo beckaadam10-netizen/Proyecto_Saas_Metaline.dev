@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Projects;
 
+use App\Enums\DeploymentEnvironment;
+use App\Enums\DeploymentStatus;
+use App\Enums\MaintenanceStatus;
 use App\Enums\MilestoneKind;
 use App\Enums\Priority;
 use App\Enums\ProjectStatus;
@@ -11,13 +14,17 @@ use App\Http\Requests\Projects\ProjectIndexRequest;
 use App\Http\Requests\Projects\ProjectRequest;
 use App\Models\Client;
 use App\Models\CustomProject;
+use App\Models\MaintenanceContract;
 use App\Models\Payment;
+use App\Models\ProjectDeployment;
 use App\Models\ProjectQuotation;
+use App\Models\SupportTicket;
 use App\Models\User;
 use App\Services\Projects\ProjectService;
 use App\Services\Projects\WorkService;
 use App\Support\BillingPresenter;
 use App\Support\MilestonePresenter;
+use App\Support\OperationPresenter;
 use App\Support\ProjectPresenter;
 use App\Support\QuotationPresenter;
 use App\Support\WorkPresenter;
@@ -76,6 +83,8 @@ class ProjectController extends Controller
                 'open' => $statusCounts->except($closed)->sum(),
                 'late' => CustomProject::query()->whereNull('archived_at')->late()->count(),
                 'finished' => $statusCounts[ProjectStatus::Finished->value],
+                'contracts' => MaintenanceContract::query()->inStatus(MaintenanceStatus::Active)->count(),
+                'openTickets' => SupportTicket::query()->open()->count(),
                 'pendingQuotations' => $withBudget ? ProjectQuotation::query()->inStatus(QuotationStatus::Sent)->count() : null,
             ],
             'options' => [
@@ -140,6 +149,15 @@ class ProjectController extends Controller
                     ->map(fn (ProjectQuotation $quotation) => QuotationPresenter::item($quotation))
                 : null,
             'work' => WorkPresenter::work($project),
+            'deployments' => $project->deployments()->with('creator:id,name')->latest('deployed_on')->latest('id')->get()
+                ->map(fn (ProjectDeployment $deployment) => OperationPresenter::deployment($deployment)),
+            'contracts' => $project->contracts()->with(['project:id,code,name', 'client:id,trade_name'])->withCount('terms')->orderByDesc('ends_on')->get()
+                ->map(fn (MaintenanceContract $contract) => OperationPresenter::contract($contract, $withBudget)),
+            'tickets' => $project->tickets()->with(['project.client:id,trade_name', 'responsible:id,name'])->latest('id')->get()
+                ->map(fn (SupportTicket $ticket) => OperationPresenter::ticket($ticket)),
+            'deploymentOptions' => ['environments' => DeploymentEnvironment::options(), 'statuses' => DeploymentStatus::options()],
+            'contractForm' => $canWork && $user->can('create', MaintenanceContract::class) ? MaintenanceController::form() : null,
+            'ticketForm' => $canWork && $user->can('create', SupportTicket::class) ? TicketController::form() : null,
             'plan' => $user->can('viewCharges', $project) && $project->budget !== null ? MilestonePresenter::plan($project) : null,
             'linkable' => $canCharge ? MilestonePresenter::linkable($project) : [],
             'milestoneKinds' => MilestoneKind::options(),
@@ -157,6 +175,7 @@ class ProjectController extends Controller
                 'charge' => $canCharge,
                 'requirements' => $canWork && $user->can('manageRequirements', $project),
                 'tasks' => $canWork && $user->can('manageTasks', $project),
+                'deployments' => $canWork && $user->can('manageDeployments', $project),
                 'deliverables' => $canWork && $user->can('manageDeliverables', $project),
                 'viewCharges' => $user->can('viewCharges', $project),
                 'registerPayment' => $user->can('create', Payment::class),

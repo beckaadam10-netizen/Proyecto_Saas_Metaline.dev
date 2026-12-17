@@ -94,6 +94,7 @@ export type DashboardAlert = {
     key:
         | 'expired_subscriptions'
         | 'pending_payments'
+        | 'projects'
         | 'infrastructure'
         | 'security';
     count: number;
