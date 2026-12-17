@@ -44,6 +44,16 @@ function formatWith(
         .replace(/[\u202f\u00a0]/g, ' ');
 }
 
+/** Tamaño de un archivo: 340 KB, 1,2 MB. */
+export function formatBytes(bytes: number): string {
+    const [value, unit] =
+        bytes < 1024 * 1024
+            ? [Math.max(1, Math.round(bytes / 1024)), 'KB']
+            : [bytes / 1024 / 1024, 'MB'];
+
+    return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(value)} ${unit}`;
+}
+
 export function formatDateTime(iso: string): string {
     return formatWith(
         { dateStyle: 'medium', timeStyle: 'short' },

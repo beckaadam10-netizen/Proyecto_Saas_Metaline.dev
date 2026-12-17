@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Enums\ObligationStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ServiceType;
+use App\Models\Attachment;
 use App\Models\AuditLog;
 use App\Models\Client;
 use App\Models\FinancialMovement;
@@ -69,7 +71,8 @@ final class BillingPresenter
     }
 
     /**
-     * Requiere además allocations.obligation, allocations.refunds y refunds.
+     * Requiere además allocations.obligation, allocations.refunds, refunds y
+     * attachments.
      *
      * @return array<string, mixed>
      */
@@ -86,6 +89,13 @@ final class BillingPresenter
             'confirmedAt' => $payment->confirmed_at?->toIso8601String(),
             'credit' => $payment->creditCents() / 100,
             'refunded' => $payment->refundedCents() / 100,
+            'attachments' => $payment->attachments->map(fn (Attachment $attachment) => [
+                'id' => $attachment->id,
+                'name' => $attachment->original_name,
+                'size' => $attachment->size,
+                'uploadedBy' => $attachment->uploader?->name,
+                'createdAt' => $attachment->created_at?->toIso8601String(),
+            ])->values()->all(),
             'allocations' => $payment->allocations->map(fn (PaymentAllocation $item) => [
                 'id' => $item->id,
                 'obligationId' => $item->obligation_id,
@@ -190,6 +200,53 @@ final class BillingPresenter
             ->map(fn (FinancialObligation $obligation) => self::obligation($obligation))
             ->all();
     }
+
+    /**
+     * Situación de un cliente: deuda, vencido y saldo a favor por moneda,
+     * sus cuentas con saldo y sus últimos pagos.
+     *
+     * @return array<string, mixed>
+     */
+    public static function clientAccount(int $clientId): array
+    {
+        $open = self::openObligations($clientId);
+        $credits = Payment::query()
+            ->where('client_id', $clientId)
+            ->selectRaw('currency, SUM('.Payment::creditSql().') as credit')
+            ->groupBy('currency')
+            ->toBase()
+            ->pluck('credit', 'currency')
+            ->map(fn ($credit) => Money::cents($credit) / 100)
+            ->filter();
+
+        return [
+            'totals' => collect($open)->pluck('currency')->merge($credits->keys())->unique()->sort()
+                ->map(fn (string $currency) => [
+                    'currency' => $currency,
+                    'pending' => round(collect($open)->where('currency', $currency)->sum('balance'), 2),
+                    'overdue' => round(collect($open)->where('currency', $currency)->where('status', ObligationStatus::Overdue->value)->sum('balance'), 2),
+                    'credit' => $credits[$currency] ?? 0,
+                ])->values()->all(),
+            'obligations' => $open,
+            'payments' => Payment::query()
+                ->with(['client:id,trade_name', 'method:id,name'])
+                ->select('payments.*')
+                ->selectRaw(Payment::creditSql().' as credit_amount')
+                ->where('client_id', $clientId)
+                // Los que tienen saldo por aplicar, primero.
+                ->orderByRaw('CASE WHEN '.Payment::creditSql().' > 0 THEN 0 ELSE 1 END')
+                ->latest('paid_on')
+                ->latest('id')
+                ->limit(self::CLIENT_PAYMENTS)
+                ->get()
+                ->map(fn (Payment $payment) => [
+                    ...self::payment($payment),
+                    'credit' => Money::cents($payment->getAttribute('credit_amount')) / 100,
+                ])->all(),
+        ];
+    }
+
+    private const CLIENT_PAYMENTS = 10;
 
     /**
      * @param  Collection<int, AuditLog>  $logs

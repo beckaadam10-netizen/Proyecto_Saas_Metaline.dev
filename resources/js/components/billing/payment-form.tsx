@@ -19,6 +19,7 @@ import type {
 import type { Allocations } from './allocation-fields';
 import { AllocationFields } from './allocation-fields';
 import { OptionSelect } from './option-select';
+import { ReceiptField } from './receipt-field';
 
 export type PaymentFormData = {
     clients: Option[];
@@ -284,6 +285,11 @@ export function PaymentForm({
 
                     <FormSection title="Detalle">
                         <div className="grid gap-5 sm:grid-cols-2">
+                            {!payment && (
+                                <div className="sm:col-span-2">
+                                    <ReceiptField error={errors.file} />
+                                </div>
+                            )}
                             <FormField
                                 id="concept"
                                 label="Concepto"

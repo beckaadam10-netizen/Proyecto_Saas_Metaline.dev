@@ -6,6 +6,7 @@ use App\Enums\Currency;
 use App\Enums\ServiceType;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
+use App\Services\Billing\PaymentAttachmentService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,6 +35,7 @@ class PaymentRequest extends FormRequest
             ...($payment ? [] : [
                 'client_id' => ['required', 'integer', Rule::exists('clients', 'id')->whereNull('deleted_at')],
                 'submission_id' => ['required', 'uuid'],
+                'file' => ['nullable', ...PaymentAttachmentService::rules()],
             ]),
             'payment_method_id' => [
                 'required', 'integer',
@@ -86,12 +88,14 @@ class PaymentRequest extends FormRequest
             'reference' => 'referencia',
             'notes' => 'observaciones',
             'allocations.*' => 'importe aplicado',
+            'file' => 'comprobante',
         ];
     }
 
     public function messages(): array
     {
         return [
+            ...PaymentAttachmentService::messages('file'),
             'reference.required' => 'Este método exige el número de operación o referencia.',
             'payment_method_id.exists' => 'Selecciona un método de pago activo.',
         ];

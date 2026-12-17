@@ -10,9 +10,12 @@ use App\Http\Requests\Subscriptions\StoreSubscriptionRequest;
 use App\Http\Requests\Subscriptions\SubscriptionIndexRequest;
 use App\Http\Requests\Subscriptions\UpdateSubscriptionRequest;
 use App\Models\Client;
+use App\Models\FinancialObligation;
+use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\SaasProduct;
 use App\Models\Subscription;
+use App\Services\Subscriptions\SubscriptionChargeService;
 use App\Services\Subscriptions\SubscriptionService;
 use App\Support\SubscriptionPresenter;
 use Illuminate\Http\RedirectResponse;
@@ -48,6 +51,7 @@ class SubscriptionController extends Controller
             ->when($filters['vencimiento'] === 'atencion', fn ($query) => $query
                 ->whereIn('status', [SubscriptionStatus::Grace->value, SubscriptionStatus::Expired->value])
                 ->orderBy('period_ends_on'))
+            ->when($filters['vencimiento'] === 'pagadas', fn ($query) => $query->paidAhead())
             ->latest('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString()
@@ -122,7 +126,7 @@ class SubscriptionController extends Controller
         return to_route('subscriptions.show', $subscription);
     }
 
-    public function show(Request $request, Subscription $subscription): Response
+    public function show(Request $request, Subscription $subscription, SubscriptionChargeService $charges): Response
     {
         Gate::authorize('view', $subscription);
 
@@ -130,7 +134,7 @@ class SubscriptionController extends Controller
             'client:id,trade_name', 'product:id,name', 'creator:id,name', 'limits',
             'currentTerms.author:id,name', 'scheduledTerms.author:id,name',
             'histories' => fn ($query) => $query->with('author:id,name')->latest('version'),
-            'renewals' => fn ($query) => $query->with('confirmedBy:id,name')->latest('number'),
+            'renewals' => fn ($query) => $query->with(['confirmedBy:id,name', 'obligation' => fn ($obligation) => $obligation->withPaid()])->latest('number'),
             'events' => fn ($query) => $query->latest('sequence')->limit(50),
         ]);
 
@@ -141,15 +145,25 @@ class SubscriptionController extends Controller
             ->limit(100)
             ->get();
 
+        // Soporte ve la suscripción, pero no su información de cobros.
+        $seesBilling = $request->user()->can('viewAny', FinancialObligation::class);
+        $next = $charges->next($subscription);
+
         return Inertia::render('subscriptions/show', [
             'subscription' => SubscriptionPresenter::detail($subscription),
             'limits' => $subscription->limits->map(fn ($limit) => SubscriptionPresenter::limit($limit))->values(),
-            'renewals' => $subscription->renewals->map(fn ($renewal) => SubscriptionPresenter::renewal($renewal))->values(),
+            'renewals' => $subscription->renewals->map(fn ($renewal) => SubscriptionPresenter::renewal($renewal, $seesBilling))->values(),
             'versions' => $subscription->histories->map(fn ($history) => SubscriptionPresenter::history($history))->values(),
             'events' => $subscription->events->map(fn ($event) => SubscriptionPresenter::event($event))->values(),
             'history' => SubscriptionPresenter::auditTrail($audit),
             'maxGraceDays' => config('subscriptions.max_grace_days'),
-            'can' => ['manage' => $request->user()->can('manage', $subscription)],
+            'charge' => $seesBilling && $next !== null ? SubscriptionPresenter::charge($next) : null,
+            'can' => [
+                'manage' => $request->user()->can('manage', $subscription),
+                'authorizeUnpaid' => $request->user()->can('authorizeUnpaid', $subscription),
+                'generateCharge' => $request->user()->can('manage', $subscription) && $charges->canGenerate($subscription, $next),
+                'registerPayment' => $request->user()->can('create', Payment::class),
+            ],
         ]);
     }
 

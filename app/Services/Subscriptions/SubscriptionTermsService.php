@@ -27,7 +27,11 @@ use Illuminate\Validation\ValidationException;
  */
 class SubscriptionTermsService
 {
-    public function __construct(private SubscriptionEngine $engine, private AuditLogger $audit) {}
+    public function __construct(
+        private SubscriptionEngine $engine,
+        private SubscriptionChargeService $charges,
+        private AuditLogger $audit,
+    ) {}
 
     /**
      * Primera versión, al contratar. La llama SubscriptionService dentro de
@@ -47,6 +51,7 @@ class SubscriptionTermsService
     {
         return $this->engine->locked($subscription, function () use ($subscription, $plan, $period, $price, $priceReason, $reason, $actor) {
             $this->ensureCanChange($subscription);
+            $this->charges->ensureCanChange($subscription);
 
             if ($plan->product_id !== $subscription->product_id) {
                 throw ValidationException::withMessages(['plan_id' => 'El plan debe ser del mismo producto.']);
@@ -70,6 +75,7 @@ class SubscriptionTermsService
     {
         return $this->engine->locked($subscription, function () use ($subscription, $price, $reason, $actor) {
             $this->ensureCanChange($subscription);
+            $this->charges->ensureCanChange($subscription);
 
             if ((float) $price === (float) $subscription->price) {
                 throw ValidationException::withMessages(['price' => 'Es el mismo precio que ya está acordado.']);
@@ -178,7 +184,9 @@ class SubscriptionTermsService
                 ]);
             }
 
+            $this->charges->ensureCanChange($subscription);
             $scheduled->update(['status' => SubscriptionTermsStatus::Discarded]);
+            $this->charges->refresh($subscription);
 
             $this->audit->record($subscription, 'change_discarded', "{$scheduled->change_type->label()}: {$scheduled->planName()}");
         });
@@ -247,6 +255,9 @@ class SubscriptionTermsService
             $this->engine->applyTerms($subscription, $history);
             $this->engine->record($subscription, SubscriptionEventType::TermsChanged);
         }
+
+        // El cobro abierto del próximo período sigue a las condiciones nuevas.
+        $this->charges->refresh($subscription);
 
         return $history;
     }

@@ -1,6 +1,7 @@
 /**
  * Tipos de las suscripciones (App\Support\SubscriptionPresenter).
  */
+import type { ObligationStatus } from './billing';
 
 export type SubscriptionStatus =
     | 'pendiente'
@@ -9,6 +10,18 @@ export type SubscriptionStatus =
     | 'vencida'
     | 'suspendida'
     | 'cancelada';
+
+/** Cuenta por cobrar de un período. */
+export type SubscriptionCharge = {
+    id: number;
+    code: string;
+    amount: number;
+    balance: number;
+    currency: string;
+    dueOn: string;
+    status: ObligationStatus;
+    statusLabel: string;
+};
 
 export type SubscriptionListItem = {
     id: number;
@@ -114,6 +127,7 @@ export type SubscriptionRenewal = {
     paidOn: string | null;
     paymentReference: string | null;
     authorizationReason: string | null;
+    obligation: SubscriptionCharge | null;
     confirmedBy: string | null;
     createdAt: string | null;
 };
@@ -136,7 +150,7 @@ export type SubscriptionFilters = {
     producto: number | null;
     plan: number | null;
     estado: SubscriptionStatus | null;
-    vencimiento: 'proximas' | 'atencion' | null;
+    vencimiento: 'proximas' | 'atencion' | 'pagadas' | null;
 };
 
 /** Plan que se puede contratar ahora. */

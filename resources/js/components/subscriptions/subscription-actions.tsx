@@ -28,32 +28,39 @@ import {
     update,
 } from '@/routes/subscriptions';
 import { edit as editPlan } from '@/routes/subscriptions/plan';
-import type { SubscriptionDetail } from '@/types';
-import { BackingFields } from './backing-fields';
+import type { SubscriptionCharge, SubscriptionDetail } from '@/types';
+import { BackingFields, isPaid } from './backing-fields';
 
 /**
  * Operaciones disponibles según el estado. Laravel vuelve a validarlas.
  */
 export function SubscriptionActions({
     subscription,
+    charge,
+    canAuthorize,
     maxGraceDays,
 }: {
     subscription: SubscriptionDetail;
+    charge: SubscriptionCharge | null;
+    /** Puede registrar un período sin pago. */
+    canAuthorize: boolean;
     maxGraceDays: number;
 }) {
     const { actions } = subscription;
+    const paid = isPaid(charge);
+    const allowed = canAuthorize || paid;
     // La renovación cobra ya las condiciones programadas, si las hay.
     const next = subscription.scheduled ?? subscription;
     const amount = formatCurrency(next.price, next.currency);
 
     return (
         <div className="flex shrink-0 flex-wrap gap-2">
-            {actions.activate && (
+            {actions.activate && allowed && (
                 <EntityDialog
                     trigger={
-                        <Button>
+                        <Button variant={paid ? 'default' : 'outline'}>
                             <Power />
-                            Activar
+                            {paid ? 'Activar' : 'Activar sin pago'}
                         </Button>
                     }
                     title="Activar suscripción"
@@ -78,19 +85,19 @@ export function SubscriptionActions({
                                     required
                                 />
                             </FormField>
-                            <BackingFields errors={errors} />
+                            <BackingFields charge={charge} errors={errors} />
                             <RecordError errors={errors} />
                         </div>
                     )}
                 </EntityDialog>
             )}
 
-            {actions.renew && subscription.periodEndsOn && (
+            {actions.renew && allowed && subscription.periodEndsOn && (
                 <EntityDialog
                     trigger={
-                        <Button>
+                        <Button variant={paid ? 'default' : 'outline'}>
                             <CalendarCheck />
-                            Renovar
+                            {paid ? 'Renovar' : 'Renovar sin pago'}
                         </Button>
                     }
                     title="Renovar suscripción"
@@ -134,7 +141,7 @@ export function SubscriptionActions({
                                     {subscription.scheduled.planName}.
                                 </p>
                             )}
-                            <BackingFields errors={errors} />
+                            <BackingFields charge={charge} errors={errors} />
                             {!actions.resumes && errors.starts_on && (
                                 <p
                                     role="alert"

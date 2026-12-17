@@ -12,6 +12,8 @@ use App\Models\User;
  * - Ver: suscripciones.ver (todos los roles del panel).
  * - Contratar, activar, renovar, cambiar, suspender y cancelar:
  *   suscripciones.gestionar (Superadmin, Administrador y Facturación).
+ * - Activar o renovar sin pago: suscripciones.autorizar (Superadmin y
+ *   Administrador).
  *
  * No existe "eliminar". Qué operación admite cada estado lo deciden los
  * servicios App\Services\Subscriptions\*.
@@ -36,5 +38,11 @@ class SubscriptionPolicy
     public function manage(User $user, Subscription $subscription): bool
     {
         return $user->hasPermission(Permission::SubscriptionsManage);
+    }
+
+    /** Registrar un período que todavía no se pagó. */
+    public function authorizeUnpaid(User $user, Subscription $subscription): bool
+    {
+        return $user->hasPermission(Permission::SubscriptionsAuthorize);
     }
 }

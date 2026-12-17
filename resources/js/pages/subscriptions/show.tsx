@@ -15,6 +15,7 @@ import { HistoryTab } from '@/components/records/history-tab';
 import { Notice } from '@/components/records/notice';
 import { SUBSCRIPTION_EVENTS } from '@/components/subscriptions/history-events';
 import { LimitsTab } from '@/components/subscriptions/limits-tab';
+import { NextCharge } from '@/components/subscriptions/next-charge';
 import { PeriodsTab } from '@/components/subscriptions/periods-tab';
 import { SubscriptionActions } from '@/components/subscriptions/subscription-actions';
 import {
@@ -31,6 +32,7 @@ import { index, show } from '@/routes/subscriptions';
 import { discard } from '@/routes/subscriptions/scheduled';
 import type {
     HistoryEntry,
+    SubscriptionCharge,
     SubscriptionDetail,
     SubscriptionLimit,
     SubscriptionRenewal,
@@ -45,8 +47,14 @@ type Props = {
     versions: SubscriptionVersion[];
     events: SubscriptionSyncEvent[];
     history: HistoryEntry[];
+    charge: SubscriptionCharge | null;
     maxGraceDays: number;
-    can: { manage: boolean };
+    can: {
+        manage: boolean;
+        authorizeUnpaid: boolean;
+        generateCharge: boolean;
+        registerPayment: boolean;
+    };
 };
 
 export default function SubscriptionsShow({
@@ -56,6 +64,7 @@ export default function SubscriptionsShow({
     versions,
     events,
     history,
+    charge,
     maxGraceDays,
     can,
 }: Props) {
@@ -109,14 +118,22 @@ export default function SubscriptionsShow({
                     {can.manage && (
                         <SubscriptionActions
                             // Al cambiar de estado cambian los formularios.
-                            key={`${subscription.status}-${subscription.periodEndsOn}`}
+                            key={`${subscription.status}-${subscription.periodEndsOn}-${charge?.status}`}
                             subscription={subscription}
+                            charge={charge}
+                            canAuthorize={can.authorizeUnpaid}
                             maxGraceDays={maxGraceDays}
                         />
                     )}
                 </header>
 
                 <StatusNotice subscription={subscription} />
+
+                <NextCharge
+                    subscription={subscription}
+                    charge={charge}
+                    can={can}
+                />
 
                 {subscription.scheduled && (
                     <Notice icon={CalendarClock}>

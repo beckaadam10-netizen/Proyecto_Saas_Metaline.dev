@@ -3,6 +3,7 @@ import {
     BookOpen,
     History,
     LayoutList,
+    Paperclip,
     ReceiptText,
     Undo2,
 } from 'lucide-react';
@@ -10,6 +11,7 @@ import { PaymentBadge } from '@/components/billing/billing-badges';
 import { PAYMENT_EVENTS } from '@/components/billing/history-events';
 import type { PaymentAbilities } from '@/components/billing/payment-actions';
 import { PaymentActions } from '@/components/billing/payment-actions';
+import { ReceiptsTab } from '@/components/billing/receipts-tab';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { DefinitionList, KeyFact } from '@/components/records/facts';
 import { HistoryTab } from '@/components/records/history-tab';
@@ -204,6 +206,20 @@ export default function PaymentsShow({
                                         ))}
                                     </ul>
                                 ),
+                        },
+                        {
+                            key: 'comprobantes',
+                            label: 'Comprobantes',
+                            icon: Paperclip,
+                            count: payment.attachments.length,
+                            content: (
+                                <ReceiptsTab
+                                    paymentId={payment.id}
+                                    items={payment.attachments}
+                                    canAttach={can.attach}
+                                    canRemove={can.update}
+                                />
+                            ),
                         },
                         {
                             key: 'datos',

@@ -2,7 +2,6 @@
 
 namespace App\Services\Billing;
 
-use App\Enums\PaymentStatus;
 use App\Models\Client;
 use App\Models\FinancialObligation;
 use App\Models\User;
@@ -63,7 +62,13 @@ class ObligationService
                 return;
             }
 
-            if ($obligation->isDirty('amount') && $this->isInUse($obligation)) {
+            if ($obligation->isDirty('amount') && $obligation->source_key !== null) {
+                throw ValidationException::withMessages([
+                    'amount' => 'El importe viene de la suscripción: cambia allí el precio.',
+                ]);
+            }
+
+            if ($obligation->isDirty('amount') && $obligation->isInUse()) {
                 throw ValidationException::withMessages([
                     'amount' => 'Hay pagos aplicados a esta cuenta: el importe ya no se puede cambiar.',
                 ]);
@@ -88,7 +93,7 @@ class ObligationService
             $obligation->refresh();
             $this->ensureNotCancelled($obligation);
 
-            if ($this->isInUse($obligation)) {
+            if ($obligation->isInUse()) {
                 throw ValidationException::withMessages([
                     'record' => 'Tiene pagos aplicados. Anúlalos, recházalos o reembólsalos antes de cancelar la cuenta.',
                 ]);
@@ -98,18 +103,6 @@ class ObligationService
 
             $this->audit->record($obligation, 'cancelled', "Motivo: {$reason}");
         });
-    }
-
-    /**
-     * La usa un pago pendiente de confirmar o uno recibido que no se haya
-     * reembolsado por completo.
-     */
-    private function isInUse(FinancialObligation $obligation): bool
-    {
-        return $obligation->paidCents() > 0
-            || $obligation->allocations()
-                ->whereHas('payment', fn ($payment) => $payment->where('status', PaymentStatus::Pending->value))
-                ->exists();
     }
 
     private function ensureNotCancelled(FinancialObligation $obligation): void

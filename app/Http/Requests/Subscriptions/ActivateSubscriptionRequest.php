@@ -21,7 +21,7 @@ class ActivateSubscriptionRequest extends FormRequest
     {
         return [
             'starts_on' => ['required', 'date', 'before_or_equal:today'],
-            ...BackingRules::rules(),
+            ...BackingRules::rules($this->user()->can('authorizeUnpaid', $this->route('subscription'))),
         ];
     }
 

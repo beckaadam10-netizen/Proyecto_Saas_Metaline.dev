@@ -10,8 +10,11 @@ use App\Http\Requests\Clients\DestroyClientRequest;
 use App\Http\Requests\Clients\StoreClientRequest;
 use App\Http\Requests\Clients\UpdateClientRequest;
 use App\Models\Client;
+use App\Models\FinancialObligation;
+use App\Models\Payment;
 use App\Models\Subscription;
 use App\Services\ClientService;
+use App\Support\BillingPresenter;
 use App\Support\ClientPresenter;
 use App\Support\SubscriptionPresenter;
 use Illuminate\Http\RedirectResponse;
@@ -116,6 +119,7 @@ class ClientController extends Controller
                     ->get()
                     ->map(fn (Subscription $subscription) => SubscriptionPresenter::listItem($subscription))
                 : [],
+            'account' => $user->can('viewAny', Payment::class) ? BillingPresenter::clientAccount($client->id) : null,
             'history' => $history->map(fn ($log) => ClientPresenter::history($log))->values(),
             'options' => ClientPresenter::options(),
             'can' => [
@@ -124,6 +128,8 @@ class ClientController extends Controller
                 'manageDetails' => $user->can('manageDetails', $client),
                 'delete' => $user->can('delete', $client),
                 'subscribe' => $client->status === ClientStatus::Active && $user->can('create', Subscription::class),
+                'registerPayment' => $user->can('create', Payment::class),
+                'createObligation' => $user->can('create', FinancialObligation::class),
             ],
         ]);
     }

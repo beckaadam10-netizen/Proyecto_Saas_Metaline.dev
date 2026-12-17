@@ -7,11 +7,18 @@ use App\Enums\PlanFeatureMode;
 use App\Enums\PlanStatus;
 use App\Enums\Role;
 use App\Models\Client;
+use App\Models\FinancialObligation;
+use App\Models\Payment;
+use App\Models\PaymentMethod;
 use App\Models\Plan;
 use App\Models\ProductLimit;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Billing\PaymentService;
+use App\Services\Subscriptions\SubscriptionChargeService;
+use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -24,7 +31,7 @@ abstract class SubscriptionTestCase extends TestCase
 {
     use RefreshDatabase;
 
-    protected const PAID = ['backing' => 'pagado', 'paid_on' => '2026-01-10', 'payment_reference' => 'REC-001'];
+    protected const PAID = ['backing' => 'pagado'];
 
     protected User $billing;
 
@@ -94,10 +101,43 @@ abstract class SubscriptionTestCase extends TestCase
     protected function active(array $overrides = []): Subscription
     {
         $subscription = $this->pending($overrides);
+        $this->payNext($subscription);
         $this->post(route('subscriptions.activate', $subscription), ['starts_on' => today()->toDateString(), ...self::PAID])
             ->assertSessionHasNoErrors();
 
         return $subscription->refresh();
+    }
+
+    protected function nextCharge(Subscription $subscription): ?FinancialObligation
+    {
+        return app(SubscriptionChargeService::class)->next($subscription->refresh());
+    }
+
+    /**
+     * Registra y confirma el pago del próximo período, si corresponde.
+     */
+    protected function payNext(Subscription $subscription, ?string $amount = null): ?Payment
+    {
+        $this->post(route('subscriptions.charge', $subscription));
+        $charge = $this->nextCharge($subscription);
+
+        if ($charge === null || $charge->balanceCents() === 0) {
+            return null;
+        }
+
+        $amount ??= Money::fromCents($charge->balanceCents());
+        $method = PaymentMethod::query()->firstOrCreate(['name' => 'Efectivo'], ['type' => 'efectivo', 'requires_reference' => false]);
+        $payments = app(PaymentService::class);
+        $payment = $payments->register($charge->client_id, [
+            'payment_method_id' => $method->id, 'service_type' => 'suscripcion', 'concept' => 'Pago', 'currency' => $charge->currency->value,
+            'amount' => $amount, 'paid_on' => today()->toDateString(), 'reference' => 'REC-001',
+        ], [$charge->id => $amount], (string) Str::uuid(), $this->billing);
+
+        // La referencia se repite entre pagos de prueba.
+        $payment->forceFill(['reference_key' => null])->save();
+        $payments->confirm($payment, $this->billing);
+
+        return $payment->refresh();
     }
 
     /**
@@ -105,6 +145,8 @@ abstract class SubscriptionTestCase extends TestCase
      */
     protected function renew(Subscription $subscription, array $overrides = [])
     {
+        $this->payNext($subscription);
+
         return $this->post(route('subscriptions.renew', $subscription), [
             'expected_end' => $subscription->refresh()->period_ends_on?->toDateString(),
             ...self::PAID,

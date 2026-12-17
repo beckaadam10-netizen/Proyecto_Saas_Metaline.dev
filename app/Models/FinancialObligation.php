@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
@@ -80,6 +81,16 @@ class FinancialObligation extends Model
     public function source(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Período de suscripción que se registró con esta cuenta.
+     *
+     * @return HasOne<SubscriptionRenewal, $this>
+     */
+    public function renewal(): HasOne
+    {
+        return $this->hasOne(SubscriptionRenewal::class, 'obligation_id');
     }
 
     /**
@@ -179,6 +190,18 @@ class FinancialObligation extends Model
     public function balanceCents(): int
     {
         return $this->cancelled_at !== null ? 0 : max(0, Money::cents($this->amount) - $this->paidCents());
+    }
+
+    /**
+     * La usa un pago pendiente de confirmar o uno recibido que no se haya
+     * reembolsado por completo.
+     */
+    public function isInUse(): bool
+    {
+        return $this->paidCents() > 0
+            || $this->allocations()
+                ->whereHas('payment', fn ($payment) => $payment->where('status', PaymentStatus::Pending->value))
+                ->exists();
     }
 
     public function status(): ObligationStatus

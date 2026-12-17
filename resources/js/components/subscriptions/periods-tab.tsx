@@ -1,7 +1,10 @@
+import { Link } from '@inertiajs/react';
 import { CalendarCheck } from 'lucide-react';
+import { ObligationBadge } from '@/components/billing/billing-badges';
 import { Tag } from '@/components/products/product-badges';
 import { TabEmptyState } from '@/components/records/tab-empty-state';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format';
+import { show as showObligation } from '@/routes/billing/obligations';
 import type { SubscriptionRenewal } from '@/types';
 
 /** Períodos registrados, con su importe y el respaldo del pago. */
@@ -38,6 +41,20 @@ export function PeriodsTab({ items }: { items: SubscriptionRenewal[] }) {
                                 ? `${item.backingLabel} el ${formatDate(item.paidOn)} · ${item.paymentReference}`
                                 : `${item.backingLabel} · ${item.authorizationReason}`}
                         </p>
+                        {item.obligation && (
+                            <p className="mt-1 flex flex-wrap items-center gap-2">
+                                <Link
+                                    href={showObligation(item.obligation.id)}
+                                    className="font-mono text-xs underline underline-offset-2"
+                                >
+                                    {item.obligation.code}
+                                </Link>
+                                <ObligationBadge
+                                    status={item.obligation.status}
+                                    label={item.obligation.statusLabel}
+                                />
+                            </p>
+                        )}
                         <p className="mt-0.5 text-xs text-muted-foreground">
                             Registrado por {item.confirmedBy ?? 'Sistema'}
                             {item.createdAt &&

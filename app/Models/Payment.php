@@ -131,6 +131,16 @@ class Payment extends Model
     }
 
     /**
+     * Comprobantes.
+     *
+     * @return MorphMany<Attachment, $this>
+     */
+    public function attachments(): MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachable');
+    }
+
+    /**
      * @return MorphMany<AuditLog, $this>
      */
     public function auditLogs(): MorphMany
@@ -167,6 +177,21 @@ class Payment extends Model
         return Money::cents($this->amount)
             - $this->allocations->sum(fn (PaymentAllocation $item) => Money::cents($item->amount))
             - $this->refunds->whereNull('allocation_id')->sum(fn (Refund $refund) => Money::cents($refund->amount));
+    }
+
+    /**
+     * Equivale a creditCents(), pero en SQL.
+     */
+    public static function creditSql(): string
+    {
+        $received = implode(',', array_map(fn (PaymentStatus $status) => "'{$status->value}'", PaymentStatus::received()));
+
+        return <<<SQL
+            (CASE WHEN payments.status IN ({$received}) THEN payments.amount
+                - COALESCE((SELECT SUM(payment_allocations.amount) FROM payment_allocations WHERE payment_allocations.payment_id = payments.id), 0)
+                - COALESCE((SELECT SUM(refunds.amount) FROM refunds WHERE refunds.payment_id = payments.id AND refunds.allocation_id IS NULL), 0)
+            ELSE 0 END)
+            SQL;
     }
 
     public function refundedCents(): int

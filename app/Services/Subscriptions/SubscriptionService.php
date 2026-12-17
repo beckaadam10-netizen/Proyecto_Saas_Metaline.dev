@@ -12,9 +12,9 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Billing\Concerns\LocksClientAccount;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -26,14 +26,18 @@ use Illuminate\Validation\ValidationException;
  */
 class SubscriptionService
 {
+    use LocksClientAccount;
+
     public function __construct(
         private SubscriptionEngine $engine,
         private SubscriptionTermsService $terms,
+        private SubscriptionChargeService $charges,
         private AuditLogger $audit,
     ) {}
 
     /**
-     * Toda suscripción nace Pendiente, con la copia de lo contratado.
+     * Toda suscripción nace Pendiente, con la copia de lo contratado y el
+     * cobro de su primer período.
      *
      * @param  array<string, mixed>  $data
      */
@@ -42,7 +46,7 @@ class SubscriptionService
         self::ensureClientActive($client);
 
         try {
-            return DB::transaction(function () use ($client, $plan, $period, $data, $actor) {
+            return $this->forClient($client->id, function () use ($client, $plan, $period, $data, $actor) {
                 $subscription = new Subscription(Arr::only($data, ['tenant_name', 'grace_days', 'notes']));
                 $subscription->forceFill([
                     'uuid' => (string) Str::uuid(),
@@ -67,6 +71,8 @@ class SubscriptionService
                     'plan' => $plan->name,
                     'price' => "{$subscription->price} {$subscription->currency->value}",
                 ]);
+
+                $this->charges->ensure($subscription, $actor);
 
                 return $subscription;
             });
@@ -151,6 +157,7 @@ class SubscriptionService
     {
         $this->engine->locked($subscription, function () use ($subscription, $reason) {
             $this->ensureNotCancelled($subscription);
+            $this->charges->cancelNext($subscription);
 
             $subscription->scheduledTerms()->first()?->update(['status' => SubscriptionTermsStatus::Discarded]);
             $subscription->cancelled_at = now();

@@ -31,6 +31,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cobros
+    |--------------------------------------------------------------------------
+    |
+    | Con cuántos días de anticipación se genera solo el cobro del próximo
+    | período, y cuántos días hay para pagar el primero o uno atrasado.
+    |
+    */
+
+    'charge_days_before' => 10,
+    'charge_payment_days' => 7,
+
+    /*
+    |--------------------------------------------------------------------------
     | Avisos a las aplicaciones SaaS
     |--------------------------------------------------------------------------
     |

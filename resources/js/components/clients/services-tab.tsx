@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Blocks, Plus, Receipt, Repeat } from 'lucide-react';
+import { Blocks, Plus, Repeat } from 'lucide-react';
 import { TabEmptyState } from '@/components/records/tab-empty-state';
 import {
     ExpiryCell,
@@ -15,11 +15,6 @@ const UPCOMING = [
         icon: Blocks,
         title: 'Sistemas a la medida',
         text: 'Sistemas independientes desarrollados para el cliente.',
-    },
-    {
-        icon: Receipt,
-        title: 'Pagos y facturación',
-        text: 'Historial de cobros y facturas del cliente.',
     },
 ];
 

@@ -30,8 +30,8 @@ class SubscriptionIndexRequest extends FormRequest
             'producto' => ['nullable', 'integer', Rule::exists('saas_products', 'id')],
             'plan' => ['nullable', 'integer', Rule::exists('plans', 'id')],
             'estado' => ['nullable', Rule::enum(SubscriptionStatus::class)],
-            // proximas: vencen pronto. atencion: en gracia o vencidas.
-            'vencimiento' => ['nullable', Rule::in(['proximas', 'atencion'])],
+            // proximas: vencen pronto. atencion: en gracia o vencidas. pagadas: falta registrar el período.
+            'vencimiento' => ['nullable', Rule::in(['proximas', 'atencion', 'pagadas'])],
         ];
     }
 

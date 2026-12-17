@@ -2,6 +2,7 @@
 
 namespace App\Services\Subscriptions;
 
+use App\Enums\PaymentBacking;
 use App\Enums\SubscriptionEventType;
 use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
@@ -17,19 +18,24 @@ use Illuminate\Validation\ValidationException;
 /**
  * Activación y renovación de períodos.
  *
- * Hoy las registra una persona. Una automatización futura deberá llamar a
- * estos mismos métodos, con el pago ya verificado por el módulo de pagos.
+ * Las registra una persona, con la cuenta del período pagada y confirmada
+ * (ver SubscriptionChargeService) o con una autorización. Una
+ * automatización futura deberá llamar a estos mismos métodos.
  */
 class SubscriptionRenewalService
 {
-    public function __construct(private SubscriptionEngine $engine, private AuditLogger $audit) {}
+    public function __construct(
+        private SubscriptionEngine $engine,
+        private SubscriptionChargeService $charges,
+        private AuditLogger $audit,
+    ) {}
 
     /**
-     * @param  array<string, mixed>  $backing
+     * @param  string|null  $authorization  Motivo para registrarlo sin pago; null si está pagado.
      */
-    public function activate(Subscription $subscription, string $startsOn, array $backing, User $actor): SubscriptionRenewal
+    public function activate(Subscription $subscription, string $startsOn, ?string $authorization, User $actor): SubscriptionRenewal
     {
-        return $this->engine->locked($subscription, function () use ($subscription, $startsOn, $backing, $actor) {
+        return $this->engine->locked($subscription, function () use ($subscription, $startsOn, $authorization, $actor) {
             if ($subscription->status !== SubscriptionStatus::Pending) {
                 throw ValidationException::withMessages(['record' => 'Solo se puede activar una suscripción Pendiente.']);
             }
@@ -39,7 +45,7 @@ class SubscriptionRenewalService
             $start = Date::parse($startsOn)->startOfDay();
             $subscription->starts_on = $start;
 
-            $renewal = $this->registerPeriod($subscription, $subscription->currentTerms()->firstOrFail(), $start, $start, $backing, $actor);
+            $renewal = $this->registerPeriod($subscription, $subscription->currentTerms()->firstOrFail(), $start, $start, $authorization, $actor);
             $this->engine->transition($subscription, SubscriptionStatus::Active, null, SubscriptionEventType::Activated);
 
             return $renewal;
@@ -51,11 +57,11 @@ class SubscriptionRenewalService
      * estaba vencida o suspendida, empieza en la fecha indicada.
      *
      * @param  string  $expectedEnd  Vencimiento que veía quien renueva: evita registrar dos veces.
-     * @param  array<string, mixed>  $backing
+     * @param  string|null  $authorization  Motivo para registrarlo sin pago; null si está pagado.
      */
-    public function renew(Subscription $subscription, string $expectedEnd, ?string $startsOn, array $backing, User $actor): SubscriptionRenewal
+    public function renew(Subscription $subscription, string $expectedEnd, ?string $startsOn, ?string $authorization, User $actor): SubscriptionRenewal
     {
-        return $this->engine->locked($subscription, function () use ($subscription, $expectedEnd, $startsOn, $backing, $actor) {
+        return $this->engine->locked($subscription, function () use ($subscription, $expectedEnd, $startsOn, $authorization, $actor) {
             if ($subscription->period_ends_on?->toDateString() !== $expectedEnd) {
                 throw ValidationException::withMessages(['record' => 'El período cambió mientras renovabas: es posible que ya se haya renovado. Recarga la página.']);
             }
@@ -79,7 +85,7 @@ class SubscriptionRenewalService
 
             // El día de referencia se conserva mientras el contrato sea continuo.
             $continuous = $start->equalTo($next) && $terms->billing_period === $subscription->billing_period;
-            $renewal = $this->registerPeriod($subscription, $terms, $start, $continuous ? $subscription->anchor_on : $start, $backing, $actor);
+            $renewal = $this->registerPeriod($subscription, $terms, $start, $continuous ? $subscription->anchor_on : $start, $authorization, $actor);
 
             if ($scheduled !== null) {
                 $scheduled->update(['effective_on' => $start]);
@@ -123,14 +129,14 @@ class SubscriptionRenewalService
     }
 
     /**
-     * @param  array<string, mixed>  $backing
+     * @param  string|null  $authorization  Motivo para registrarlo sin pago; null si está pagado.
      */
     private function registerPeriod(
         Subscription $subscription,
         SubscriptionHistory $terms,
         CarbonInterface $start,
         CarbonInterface $anchor,
-        array $backing,
+        ?string $authorization,
         User $actor,
     ): SubscriptionRenewal {
         $end = SubscriptionPeriod::endFor($anchor, $start, $terms->billing_period);
@@ -141,6 +147,7 @@ class SubscriptionRenewalService
             ]);
         }
 
+        $support = $this->charges->backing($subscription, $terms, $authorization, $actor);
         $number = (int) $subscription->renewals()->max('number') + 1;
 
         /** @var SubscriptionRenewal $renewal */
@@ -152,10 +159,8 @@ class SubscriptionRenewalService
             'billing_period' => $terms->billing_period,
             'currency' => $terms->currency,
             'amount' => $terms->price,
-            'backing' => $backing['backing'],
-            'paid_on' => $backing['paid_on'] ?? null,
-            'payment_reference' => $backing['payment_reference'] ?? null,
-            'authorization_reason' => $backing['authorization_reason'] ?? null,
+            'backing' => $authorization === null ? PaymentBacking::Paid : PaymentBacking::Authorized,
+            ...$support,
             'confirmed_by' => $actor->id,
         ]);
 

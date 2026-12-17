@@ -21,6 +21,7 @@ enum Permission: string
 
     case SubscriptionsView = 'suscripciones.ver';
     case SubscriptionsManage = 'suscripciones.gestionar';
+    case SubscriptionsAuthorize = 'suscripciones.autorizar';
 
     case BillingView = 'facturacion.ver';
     case BillingManage = 'facturacion.gestionar';
@@ -47,6 +48,7 @@ enum Permission: string
             self::ProductsManage => 'Gestionar productos y sistemas',
             self::SubscriptionsView => 'Ver suscripciones',
             self::SubscriptionsManage => 'Gestionar suscripciones',
+            self::SubscriptionsAuthorize => 'Activar o renovar suscripciones sin pago',
             self::BillingView => 'Ver pagos y facturación',
             self::BillingManage => 'Registrar pagos y cuentas por cobrar',
             self::PaymentsConfirm => 'Confirmar y rechazar pagos',

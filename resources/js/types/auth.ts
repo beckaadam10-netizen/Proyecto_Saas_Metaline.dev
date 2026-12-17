@@ -27,6 +27,7 @@ export type Permission =
     | 'productos.gestionar'
     | 'suscripciones.ver'
     | 'suscripciones.gestionar'
+    | 'suscripciones.autorizar'
     | 'facturacion.ver'
     | 'facturacion.gestionar'
     | 'pagos.confirmar'

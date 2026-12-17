@@ -29,6 +29,7 @@ Route::middleware('can:viewAny,'.Subscription::class)
 
         Route::post('{subscription}/activar', [SubscriptionStateController::class, 'activate'])->name('activate');
         Route::post('{subscription}/renovar', [SubscriptionStateController::class, 'renew'])->name('renew');
+        Route::post('{subscription}/cobro', [SubscriptionStateController::class, 'charge'])->name('charge');
         Route::post('{subscription}/suspender', [SubscriptionStateController::class, 'suspend'])->name('suspend');
         Route::post('{subscription}/reactivar', [SubscriptionStateController::class, 'reactivate'])->name('reactivate');
         Route::post('{subscription}/cancelar', [SubscriptionStateController::class, 'cancel'])

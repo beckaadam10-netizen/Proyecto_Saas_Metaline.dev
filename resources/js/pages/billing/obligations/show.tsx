@@ -33,6 +33,7 @@ import {
     show as showPayment,
 } from '@/routes/billing/payments';
 import { show as showClient } from '@/routes/clients';
+import { show as showSubscription } from '@/routes/subscriptions';
 import type {
     HistoryEntry,
     ObligationDetail,
@@ -87,6 +88,20 @@ export default function ObligationsShow({
                             >
                                 {obligation.client.name}
                             </Link>
+                            {obligation.subscription && (
+                                <>
+                                    {' · '}
+                                    <Link
+                                        href={showSubscription(
+                                            obligation.subscription.id,
+                                        )}
+                                        className="underline underline-offset-2 hover:text-foreground"
+                                    >
+                                        Suscripción{' '}
+                                        {obligation.subscription.code}
+                                    </Link>
+                                </>
+                            )}
                         </p>
                         <div className="mt-2">
                             <ObligationBadge

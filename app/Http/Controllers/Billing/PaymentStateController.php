@@ -9,6 +9,7 @@ use App\Http\Requests\Billing\RejectPaymentRequest;
 use App\Http\Requests\Billing\VoidPaymentRequest;
 use App\Models\Payment;
 use App\Services\Billing\PaymentService;
+use App\Services\Subscriptions\SubscriptionChargeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -21,13 +22,19 @@ class PaymentStateController extends Controller
 {
     public function __construct(private PaymentService $payments) {}
 
-    public function confirm(Request $request, Payment $payment): RedirectResponse
+    public function confirm(Request $request, Payment $payment, SubscriptionChargeService $charges): RedirectResponse
     {
         Gate::authorize('confirm', $payment);
 
         $this->payments->confirm($payment, $request->user());
 
-        return $this->done("Pago {$payment->code} confirmado.");
+        $ready = $charges->readyAfter($payment);
+
+        return $this->done("Pago {$payment->code} confirmado.".match (count($ready)) {
+            0 => '',
+            1 => " {$ready[0]} está pagada: ya puedes registrar su período.",
+            default => ' Ya puedes registrar el período de '.implode(', ', $ready).'.',
+        });
     }
 
     public function reject(RejectPaymentRequest $request, Payment $payment): RedirectResponse

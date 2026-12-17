@@ -2,8 +2,10 @@ import {
     Ban,
     CircleCheck,
     CircleX,
+    Paperclip,
     Pencil,
     Plus,
+    Trash2,
     Undo2,
     Wallet,
 } from 'lucide-react';
@@ -25,4 +27,6 @@ export const PAYMENT_EVENTS: HistoryEvents = {
     voided: { label: 'Pago anulado', icon: Ban },
     refunded: { label: 'Reembolso', icon: Undo2 },
     credit_applied: { label: 'Saldo a favor aplicado', icon: Wallet },
+    attachment_added: { label: 'Comprobante adjuntado', icon: Paperclip },
+    attachment_removed: { label: 'Comprobante quitado', icon: Trash2 },
 };

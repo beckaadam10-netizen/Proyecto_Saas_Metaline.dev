@@ -33,6 +33,7 @@ export type PaymentAbilities = {
     void: boolean;
     refund: boolean;
     applyCredit: boolean;
+    attach: boolean;
 };
 
 /** Operaciones según el estado y el rol. Laravel vuelve a validarlas. */

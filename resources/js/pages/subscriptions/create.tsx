@@ -88,7 +88,7 @@ export default function SubscriptionsCreate({
                 <PageHeader
                     eyebrow="Suscripciones"
                     title="Nueva suscripción"
-                    description="Queda pendiente hasta que la actives. Se guarda una copia del plan: los cambios futuros del catálogo no la afectarán."
+                    description="Queda pendiente hasta que la actives, y se genera el cobro del primer período. Se guarda una copia del plan: los cambios futuros del catálogo no la afectarán."
                 />
 
                 {missing ? (

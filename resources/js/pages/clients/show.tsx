@@ -12,8 +12,10 @@ import {
     Trash2,
     User,
     UserRound,
+    Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
+import { AccountTab } from '@/components/clients/account-tab';
 import { AddressesTab } from '@/components/clients/addresses-tab';
 import { ClientStatusBadge } from '@/components/clients/client-status-badge';
 import { ContactsTab } from '@/components/clients/contacts-tab';
@@ -38,6 +40,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { destroy, edit, index, show, status } from '@/routes/clients';
 import type {
+    ClientAccount,
     ClientAddress,
     ClientContact,
     ClientDetail,
@@ -54,6 +57,8 @@ type Props = {
     addresses: ClientAddress[];
     notes: ClientNote[];
     subscriptions: SubscriptionListItem[];
+    /** Solo para quienes pueden ver los pagos. */
+    account: ClientAccount | null;
     history: HistoryEntry[];
     options: ClientOptions;
     can: {
@@ -62,6 +67,8 @@ type Props = {
         manageDetails: boolean;
         delete: boolean;
         subscribe: boolean;
+        registerPayment: boolean;
+        createObligation: boolean;
     };
 };
 
@@ -71,6 +78,7 @@ export default function ClientsShow({
     addresses,
     notes,
     subscriptions,
+    account,
     history,
     options,
     can,
@@ -277,6 +285,27 @@ export default function ClientsShow({
                                 />
                             ),
                         },
+                        ...(account
+                            ? [
+                                  {
+                                      key: 'pagos',
+                                      label: 'Pagos y deuda',
+                                      icon: Wallet,
+                                      content: (
+                                          <AccountTab
+                                              clientId={client.id}
+                                              account={account}
+                                              canRegisterPayment={
+                                                  can.registerPayment
+                                              }
+                                              canCreateObligation={
+                                                  can.createObligation
+                                              }
+                                          />
+                                      ),
+                                  },
+                              ]
+                            : []),
                         {
                             key: 'historial',
                             label: 'Historial',

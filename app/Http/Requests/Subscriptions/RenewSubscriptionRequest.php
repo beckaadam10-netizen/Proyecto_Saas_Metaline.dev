@@ -23,7 +23,7 @@ class RenewSubscriptionRequest extends FormRequest
         return [
             'expected_end' => ['required', 'date_format:Y-m-d'],
             'starts_on' => ['nullable', 'date'],
-            ...BackingRules::rules(),
+            ...BackingRules::rules($this->user()->can('authorizeUnpaid', $this->route('subscription'))),
         ];
     }
 

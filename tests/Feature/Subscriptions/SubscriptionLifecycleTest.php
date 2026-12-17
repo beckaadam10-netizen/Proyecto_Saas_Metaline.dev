@@ -36,7 +36,7 @@ class SubscriptionLifecycleTest extends SubscriptionTestCase
         $this->put(route('subscriptions.update', $subscription), [])->assertForbidden();
         $this->post(route('subscriptions.limits.confirm', [$subscription, $limit]), [])->assertForbidden();
 
-        foreach (['store', 'activate', 'renew', 'suspend', 'reactivate', 'cancel', 'plan.update', 'price', 'limits', 'scheduled.discard'] as $name) {
+        foreach (['store', 'activate', 'renew', 'charge', 'suspend', 'reactivate', 'cancel', 'plan.update', 'price', 'limits', 'scheduled.discard'] as $name) {
             $this->post(route("subscriptions.{$name}", $subscription), [])->assertForbidden();
         }
 
@@ -130,20 +130,23 @@ class SubscriptionLifecycleTest extends SubscriptionTestCase
         $activate = fn (array $data) => $this->post(route('subscriptions.activate', $subscription), ['starts_on' => '2026-01-15', ...$data]);
 
         $activate([])->assertSessionHasErrors('backing');
-        $activate(['backing' => 'pagado'])->assertSessionHasErrors(['paid_on', 'payment_reference']);
-        $activate(['backing' => 'pagado', 'paid_on' => '2026-01-16', 'payment_reference' => 'X'])->assertSessionHasErrors('paid_on');
-        $activate(['backing' => 'autorizado'])->assertSessionHasErrors('authorization_reason');
+        // Declarar que está pagado no basta.
+        $activate(['backing' => 'pagado'])->assertSessionHasErrors('backing');
+        // Facturación no puede autorizar sin pago.
+        $activate(['backing' => 'autorizado', 'authorization_reason' => 'Convenio'])->assertSessionHasErrors('backing');
         $this->assertSame(SubscriptionStatus::Pending, $subscription->fresh()->status);
 
-        // Los datos del respaldo que no corresponde se descartan.
-        $activate(['backing' => 'autorizado', 'authorization_reason' => 'Convenio', 'payment_reference' => 'FALSA'])->assertSessionHasNoErrors();
+        $admin = User::factory()->role(Role::Admin)->create();
+        $this->actingAs($admin);
+        $activate(['backing' => 'autorizado'])->assertSessionHasErrors('authorization_reason');
+        $activate(['backing' => 'autorizado', 'authorization_reason' => 'Convenio'])->assertSessionHasNoErrors();
 
         $subscription->refresh();
         $this->assertSame(SubscriptionStatus::Active, $subscription->status);
         $this->assertSame('2026-02-14', $subscription->period_ends_on->toDateString());
 
         $period = $subscription->renewals()->sole();
-        $this->assertSame(['autorizado', 'Convenio', null, $this->billing->id], [
+        $this->assertSame(['autorizado', 'Convenio', null, $admin->id], [
             $period->backing->value, $period->authorization_reason, $period->payment_reference, $period->confirmed_by,
         ]);
 
@@ -268,6 +271,7 @@ class SubscriptionLifecycleTest extends SubscriptionTestCase
     {
         $subscription = $this->active();
         $this->travelTo('2026-02-10');
+        $this->payNext($subscription);
         $data = ['expected_end' => '2026-02-14', ...self::PAID];
 
         $this->post(route('subscriptions.renew', $subscription), $data)->assertSessionHasNoErrors();

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BillingPeriod;
 use App\Enums\Currency;
+use App\Enums\ObligationStatus;
 use App\Enums\SubscriptionStatus;
 use App\Enums\SubscriptionTermsStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -165,6 +166,16 @@ class Subscription extends Model
     }
 
     /**
+     * Cuentas por cobrar de sus períodos.
+     *
+     * @return MorphMany<FinancialObligation, $this>
+     */
+    public function charges(): MorphMany
+    {
+        return $this->morphMany(FinancialObligation::class, 'source');
+    }
+
+    /**
      * @return HasMany<SubscriptionEvent, $this>
      */
     public function events(): HasMany
@@ -219,6 +230,19 @@ class Subscription extends Model
         $query->where('status', SubscriptionStatus::Active->value)
             ->whereDate('period_ends_on', '>=', today())
             ->whereDate('period_ends_on', '<=', today()->addDays($days));
+    }
+
+    /**
+     * Con el próximo período ya pagado, a la espera de que se registre.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopePaidAhead(Builder $query): void
+    {
+        $query->where('status', '!=', SubscriptionStatus::Cancelled->value)
+            ->whereHas('charges', fn (Builder $charge) => $charge
+                ->inStatus(ObligationStatus::Paid)
+                ->whereDoesntHave('renewal'));
     }
 
     /**

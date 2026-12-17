@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Billing\ObligationController;
+use App\Http\Controllers\Billing\PaymentAttachmentController;
 use App\Http\Controllers\Billing\PaymentController;
 use App\Http\Controllers\Billing\PaymentMethodController;
 use App\Http\Controllers\Billing\PaymentStateController;
@@ -14,7 +15,8 @@ use Illuminate\Support\Facades\Route;
 |
 | Se carga dentro del grupo del panel (auth, verified, can:panel.ver,
 | two-factor.required). Exige facturacion.ver; cada acción se autoriza
-| además con su policy. No hay rutas para eliminar.
+| además con su policy. Solo se puede quitar un comprobante, y solo mientras
+| el pago está pendiente.
 |
 */
 
@@ -44,6 +46,12 @@ Route::middleware('can:viewAny,'.Payment::class)
         Route::middleware('throttle:6,1')->group(function () {
             Route::post('pagos/{payment}/anular', [PaymentStateController::class, 'void'])->name('payments.void');
             Route::post('pagos/{payment}/reembolsar', [PaymentStateController::class, 'refund'])->name('payments.refund');
+        });
+
+        Route::scopeBindings()->prefix('pagos/{payment}/comprobantes')->name('payments.attachments.')->group(function () {
+            Route::post('/', [PaymentAttachmentController::class, 'store'])->middleware('throttle:30,1')->name('store');
+            Route::get('{attachment}', [PaymentAttachmentController::class, 'show'])->name('show');
+            Route::delete('{attachment}', [PaymentAttachmentController::class, 'destroy'])->name('destroy');
         });
 
         Route::get('metodos', [PaymentMethodController::class, 'index'])->name('methods.index');

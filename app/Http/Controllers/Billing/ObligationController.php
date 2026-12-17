@@ -14,6 +14,7 @@ use App\Models\Client;
 use App\Models\FinancialObligation;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
+use App\Models\Subscription;
 use App\Services\Billing\ObligationService;
 use App\Support\BillingPresenter;
 use Illuminate\Http\RedirectResponse;
@@ -101,7 +102,7 @@ class ObligationController extends Controller
     {
         Gate::authorize('view', $obligation);
 
-        $obligation->load(['client:id,trade_name', 'creator:id,name', 'allocations.payment.method', 'allocations.payment.client:id,trade_name', 'allocations.refunds']);
+        $obligation->load(['client:id,trade_name', 'source', 'creator:id,name', 'allocations.payment.method', 'allocations.payment.client:id,trade_name', 'allocations.refunds']);
 
         $audit = $obligation->auditLogs()->with('user:id,name')->latest('created_at')->latest('id')->limit(100)->get();
         $user = $request->user();
@@ -113,6 +114,9 @@ class ObligationController extends Controller
                 'description' => $obligation->description,
                 'createdBy' => $obligation->creator?->name,
                 'createdAt' => $obligation->created_at?->toIso8601String(),
+                'subscription' => $obligation->source instanceof Subscription
+                    ? ['id' => $obligation->source->id, 'code' => $obligation->source->code]
+                    : null,
             ],
             'payments' => $obligation->allocations
                 ->sortByDesc('id')

@@ -17,6 +17,7 @@ use LogicException;
  * @property int $id
  * @property int $subscription_id
  * @property int $history_id
+ * @property int|null $obligation_id
  * @property int $number
  * @property Carbon $starts_on
  * @property Carbon $ends_on
@@ -68,6 +69,16 @@ class SubscriptionRenewal extends Model
     public function history(): BelongsTo
     {
         return $this->belongsTo(SubscriptionHistory::class, 'history_id');
+    }
+
+    /**
+     * Cuenta por cobrar del período.
+     *
+     * @return BelongsTo<FinancialObligation, $this>
+     */
+    public function obligation(): BelongsTo
+    {
+        return $this->belongsTo(FinancialObligation::class, 'obligation_id');
     }
 
     /**

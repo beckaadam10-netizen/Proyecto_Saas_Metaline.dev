@@ -244,12 +244,13 @@ class SubscriptionTermsTest extends SubscriptionTestCase
     public function test_a_failed_operation_leaves_no_trace()
     {
         $subscription = $this->active();
+        $this->payNext($subscription);
         $counts = fn () => [$subscription->events()->count(), $subscription->auditLogs()->count(), $subscription->renewals()->count()];
         $before = $counts();
 
         $this->client->forceFill(['status' => ClientStatus::Suspended])->save();
         $this->travelTo('2026-02-16');
-        $this->renew($subscription)->assertSessionHasErrors('record');
+        $this->post(route('subscriptions.renew', $subscription), ['expected_end' => '2026-02-14', ...self::PAID])->assertSessionHasErrors('record');
 
         $this->assertSame($before, $counts());
     }

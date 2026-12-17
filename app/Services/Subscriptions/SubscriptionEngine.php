@@ -10,8 +10,8 @@ use App\Models\Subscription;
 use App\Models\SubscriptionHistory;
 use App\Models\SubscriptionLimit;
 use App\Services\AuditLogger;
+use App\Services\Billing\Concerns\LocksClientAccount;
 use Closure;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -23,11 +23,14 @@ use Illuminate\Validation\ValidationException;
  */
 class SubscriptionEngine
 {
+    use LocksClientAccount;
+
     public function __construct(private AuditLogger $audit) {}
 
     /**
      * Ejecuta una operación con la suscripción bloqueada y al día: si ya
      * venció pero la tarea programada aún no corrió, primero lo refleja.
+     * Bloquea antes la cuenta del cliente, en el mismo orden que los pagos.
      *
      * @template T
      *
@@ -36,7 +39,7 @@ class SubscriptionEngine
      */
     public function locked(Subscription $subscription, Closure $operation): mixed
     {
-        return DB::transaction(function () use ($subscription, $operation) {
+        return $this->forClient($subscription->client_id, function () use ($subscription, $operation) {
             Subscription::query()->whereKey($subscription->id)->lockForUpdate()->firstOrFail();
             $subscription->refresh();
             $this->syncDates($subscription);

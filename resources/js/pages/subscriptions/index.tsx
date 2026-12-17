@@ -198,6 +198,9 @@ export default function SubscriptionsIndex({
                                     <SelectItem value="atencion">
                                         En gracia o vencidas
                                     </SelectItem>
+                                    <SelectItem value="pagadas">
+                                        Pagadas, por registrar
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                             {hasFilters && (

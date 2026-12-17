@@ -6,6 +6,7 @@ use App\Enums\BillingPeriod;
 use App\Enums\PlanStatus;
 use App\Enums\SubscriptionStatus;
 use App\Models\AuditLog;
+use App\Models\FinancialObligation;
 use App\Models\Plan;
 use App\Models\PlanPrice;
 use App\Models\Subscription;
@@ -157,7 +158,7 @@ final class SubscriptionPresenter
     /**
      * @return array<string, mixed>
      */
-    public static function renewal(SubscriptionRenewal $renewal): array
+    public static function renewal(SubscriptionRenewal $renewal, bool $withObligation = false): array
     {
         return [
             'id' => $renewal->id,
@@ -172,8 +173,28 @@ final class SubscriptionPresenter
             'paidOn' => $renewal->paid_on?->toDateString(),
             'paymentReference' => $renewal->payment_reference,
             'authorizationReason' => $renewal->authorization_reason,
+            'obligation' => $withObligation && $renewal->obligation !== null ? self::charge($renewal->obligation) : null,
             'confirmedBy' => $renewal->confirmedBy?->name,
             'createdAt' => $renewal->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Cuenta por cobrar de un período. Requiere el scope withPaid.
+     *
+     * @return array<string, mixed>
+     */
+    public static function charge(FinancialObligation $obligation): array
+    {
+        return [
+            'id' => $obligation->id,
+            'code' => $obligation->code,
+            'amount' => (float) $obligation->amount,
+            'balance' => $obligation->balanceCents() / 100,
+            'currency' => $obligation->currency->value,
+            'dueOn' => $obligation->due_on->toDateString(),
+            'status' => $obligation->status()->value,
+            'statusLabel' => $obligation->status()->label(),
         ];
     }
 

@@ -40,6 +40,8 @@ export type ObligationDetail = ObligationItem & {
     description: string | null;
     createdBy: string | null;
     createdAt: string | null;
+    /** Suscripción que originó el cobro. */
+    subscription: { id: number; code: string } | null;
 };
 
 export type PaymentItem = {
@@ -63,7 +65,28 @@ export type ObligationPayment = PaymentItem & {
     counts: boolean;
 };
 
+export type PaymentAttachment = {
+    id: number;
+    name: string;
+    size: number;
+    uploadedBy: string | null;
+    createdAt: string | null;
+};
+
+/** Situación financiera de un cliente. */
+export type ClientAccount = {
+    totals: {
+        currency: string;
+        pending: number;
+        overdue: number;
+        credit: number;
+    }[];
+    obligations: ObligationItem[];
+    payments: (PaymentItem & { credit: number })[];
+};
+
 export type PaymentDetail = PaymentItem & {
+    attachments: PaymentAttachment[];
     serviceTypeLabel: string;
     description: string | null;
     notes: string | null;

@@ -13,6 +13,7 @@ use App\Models\FinancialMovement;
 use App\Models\FinancialObligation;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
+use App\Services\Billing\PaymentAttachmentService;
 use App\Services\Billing\PaymentService;
 use App\Support\BillingPresenter;
 use Illuminate\Http\RedirectResponse;
@@ -92,11 +93,16 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function store(PaymentRequest $request): RedirectResponse
+    public function store(PaymentRequest $request, PaymentAttachmentService $attachments): RedirectResponse
     {
         $data = $request->validated();
 
         $payment = $this->payments->register((int) $data['client_id'], $data, $request->allocations(), $data['submission_id'], $request->user());
+
+        // Si el formulario se envió dos veces, el comprobante ya está.
+        if ($request->file('file') !== null && $payment->wasRecentlyCreated) {
+            $attachments->attach($payment, $request->file('file'), $request->user());
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Pago {$payment->code} registrado. Falta confirmarlo."]);
 
@@ -108,7 +114,7 @@ class PaymentController extends Controller
         Gate::authorize('view', $payment);
 
         $payment->load([
-            'client:id,trade_name', 'method', 'registrar:id,name', 'confirmer:id,name', 'movements',
+            'client:id,trade_name', 'method', 'registrar:id,name', 'confirmer:id,name', 'movements', 'attachments.uploader:id,name',
             'allocations.obligation', 'allocations.refunds',
             'refunds' => fn ($query) => $query->with(['method', 'creator:id,name', 'allocation.obligation'])->latest('id'),
         ]);
@@ -133,6 +139,7 @@ class PaymentController extends Controller
                 'confirm' => $pending && $user->can('confirm', $payment),
                 'void' => $payment->status === PaymentStatus::Confirmed && $user->can('reverse', $payment),
                 'refund' => in_array($payment->status, [PaymentStatus::Confirmed, PaymentStatus::PartiallyRefunded], true) && $user->can('reverse', $payment),
+                'attach' => PaymentAttachmentService::accepts($payment) && $user->can('update', $payment),
                 'applyCredit' => $hasCredit && $user->can('update', $payment),
             ],
         ]);
