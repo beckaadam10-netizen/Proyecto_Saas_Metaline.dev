@@ -8,6 +8,7 @@ use App\Enums\ProviderType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
@@ -71,12 +72,20 @@ class InfrastructureProvider extends Model
     }
 
     /**
-     * Sin servidores ni costos asociados: se puede eliminar un error de carga.
-     * Las entregas siguientes agregan aquí sus relaciones.
+     * @return HasMany<Server, $this>
+     */
+    public function servers(): HasMany
+    {
+        return $this->hasMany(Server::class, 'provider_id');
+    }
+
+    /**
+     * Sin servidores asociados: se puede eliminar un error de carga. La
+     * entrega de costos agrega aquí los suyos.
      */
     public function canBeDeleted(): bool
     {
-        return true;
+        return ! $this->servers()->exists();
     }
 
     /**

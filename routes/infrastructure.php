@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Infrastructure\ProviderController;
+use App\Http\Controllers\Infrastructure\ServerController;
 use App\Models\InfrastructureProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -30,4 +31,13 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
         Route::put('proveedores/{provider}', [ProviderController::class, 'update'])->name('providers.update');
         Route::patch('proveedores/{provider}/estado', [ProviderController::class, 'status'])->name('providers.status');
         Route::delete('proveedores/{provider}', [ProviderController::class, 'destroy'])->name('providers.destroy');
+
+        Route::get('servidores', [ServerController::class, 'index'])->name('servers.index');
+        Route::post('servidores', [ServerController::class, 'store'])->name('servers.store');
+        Route::get('servidores/{server}', [ServerController::class, 'show'])->name('servers.show');
+        Route::put('servidores/{server}', [ServerController::class, 'update'])->name('servers.update');
+        Route::post('servidores/{server}/estado', [ServerController::class, 'status'])->name('servers.status');
+        Route::delete('servidores/{server}', [ServerController::class, 'destroy'])->name('servers.destroy');
+        Route::post('servidores/{server}/incidencias', [ServerController::class, 'storeIncident'])->name('servers.incidents.store');
+        Route::post('servidores/{server}/incidencias/{incident}/resolver', [ServerController::class, 'resolveIncident'])->scopeBindings()->name('servers.incidents.resolve');
     });

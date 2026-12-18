@@ -20,6 +20,7 @@ import { dashboard } from '@/routes';
 import { index as billingIndex } from '@/routes/billing';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as infrastructureIndex } from '@/routes/infrastructure';
+import { index as serversIndex } from '@/routes/infrastructure/servers';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
 import { index as projectsIndex } from '@/routes/projects';
@@ -111,6 +112,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Inventario y estado de servidores.',
                 icon: Server,
                 permission: 'infraestructura.ver',
+                href: serversIndex(),
             },
             {
                 title: 'Dominios',

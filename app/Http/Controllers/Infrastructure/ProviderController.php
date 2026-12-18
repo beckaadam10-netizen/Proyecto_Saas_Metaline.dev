@@ -8,6 +8,7 @@ use App\Enums\ProviderType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Infrastructure\ProviderRequest;
 use App\Models\InfrastructureProvider;
+use App\Models\Server;
 use App\Services\Infrastructure\ProviderService;
 use App\Support\InfrastructurePresenter;
 use Illuminate\Http\RedirectResponse;
@@ -83,6 +84,11 @@ class ProviderController extends Controller
             'provider' => InfrastructurePresenter::providerDetail($provider->load('creator:id,name')),
             'history' => InfrastructurePresenter::history($provider->auditLogs()->with('user:id,name')->latest('id')->get()),
             'options' => self::options(),
+            // Solo quien ve el inventario técnico ve sus servidores.
+            'servers' => $request->user()->can('viewAny', Server::class)
+                ? $provider->servers()->with('client:id,trade_name')->orderBy('name')->get()
+                    ->map(fn (Server $server) => InfrastructurePresenter::server($server, $request->user()->can('viewCosts', Server::class)))
+                : null,
             'can' => [
                 'update' => $request->user()->can('update', $provider),
                 'delete' => $request->user()->can('delete', $provider),

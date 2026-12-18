@@ -1,4 +1,4 @@
-import { Head, setLayoutProps } from '@inertiajs/react';
+import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     CircleCheck,
     CircleSlash,
@@ -6,16 +6,22 @@ import {
     History,
     LayoutList,
     Pencil,
+    Server as ServerIcon,
     Trash2,
 } from 'lucide-react';
 import { ConfirmAction } from '@/components/confirm-action';
 import { PROVIDER_EVENTS } from '@/components/infrastructure/history-events';
 import { ProviderBadge } from '@/components/infrastructure/provider-badge';
 import { ProviderDialog } from '@/components/infrastructure/provider-dialog';
+import {
+    ServerBadge,
+    resourcesText,
+} from '@/components/infrastructure/server-badges';
 import { ActionButton } from '@/components/records/action-button';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { DefinitionList, KeyFact } from '@/components/records/facts';
 import { HistoryTab } from '@/components/records/history-tab';
+import { TabEmptyState } from '@/components/records/tab-empty-state';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/format';
 import { index as infrastructure } from '@/routes/infrastructure';
@@ -25,16 +31,20 @@ import {
     show,
     status,
 } from '@/routes/infrastructure/providers';
+import { show as showServer } from '@/routes/infrastructure/servers';
 import type {
     HistoryEntry,
     InfrastructureProviderDetail,
     ProviderOptions,
+    Server,
 } from '@/types';
 
 type Props = {
     provider: InfrastructureProviderDetail;
     history: HistoryEntry[];
     options: ProviderOptions;
+    /** null si el usuario no ve el inventario técnico. */
+    servers: Server[] | null;
     can: { update: boolean; delete: boolean };
 };
 
@@ -42,6 +52,7 @@ export default function ProvidersShow({
     provider,
     history,
     options,
+    servers,
     can,
 }: Props) {
     setLayoutProps({
@@ -200,6 +211,17 @@ export default function ProvidersShow({
                                 />
                             ),
                         },
+                        ...(servers
+                            ? [
+                                  {
+                                      key: 'servidores',
+                                      label: 'Servidores',
+                                      icon: ServerIcon,
+                                      count: servers.length,
+                                      content: <ServersTab items={servers} />,
+                                  },
+                              ]
+                            : []),
                         {
                             key: 'historial',
                             label: 'Historial',
@@ -217,5 +239,46 @@ export default function ProvidersShow({
                 />
             </div>
         </>
+    );
+}
+
+function ServersTab({ items }: { items: Server[] }) {
+    if (items.length === 0) {
+        return (
+            <TabEmptyState
+                icon={ServerIcon}
+                title="Sin servidores"
+                text="Los servidores de este proveedor aparecerán aquí al registrarlos en Servidores."
+            />
+        );
+    }
+
+    return (
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {items.map((item) => (
+                <li
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-sm"
+                >
+                    <div className="min-w-0">
+                        <Link
+                            href={showServer(item.id)}
+                            className="font-medium hover:underline"
+                        >
+                            {item.name}
+                        </Link>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            <span className="font-mono">{item.code}</span>
+                            {` · ${item.modeLabel}`}
+                            {resourcesText(item) && ` · ${resourcesText(item)}`}
+                        </p>
+                    </div>
+                    <ServerBadge
+                        status={item.status}
+                        label={item.statusLabel}
+                    />
+                </li>
+            ))}
+        </ul>
     );
 }
