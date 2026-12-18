@@ -10,6 +10,7 @@ import {
     RefreshCw,
     Rocket,
     Settings2,
+    ShieldCheck,
     Trash2,
 } from 'lucide-react';
 import type { HistoryEvents } from '@/components/records/history-tab';
@@ -48,6 +49,7 @@ export const DOMAIN_EVENTS: HistoryEvents = {
     status_changed: { label: 'Cambio de estado', icon: RefreshCw },
     renewed: { label: 'Renovado', icon: CalendarCheck },
     dns: { label: 'DNS anotado', icon: ListTree },
+    certificate: { label: 'Certificado actualizado', icon: ShieldCheck },
     deleted: { label: 'Eliminado', icon: Trash2 },
 };
 

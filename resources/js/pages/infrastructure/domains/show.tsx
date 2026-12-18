@@ -1,5 +1,6 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
+    Activity,
     CalendarCheck,
     Globe,
     History,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
+import { ChecksTab } from '@/components/infrastructure/checks-tab';
 import { DnsTab } from '@/components/infrastructure/dns-tab';
 import {
     DomainBadge,
@@ -47,6 +49,7 @@ import type {
     Domain,
     DomainDetail,
     DomainFormOptions,
+    DomainMonitoring,
     DomainStatus,
     HistoryEntry,
     Option,
@@ -56,6 +59,7 @@ type Props = {
     domain: DomainDetail;
     subdomains: Domain[];
     history: HistoryEntry[];
+    monitoring: DomainMonitoring;
     statuses: Option<DomainStatus>[];
     /** null si el usuario no puede modificarlo. */
     form: DomainFormOptions | null;
@@ -68,6 +72,7 @@ export default function DomainsShow({
     domain,
     subdomains,
     history,
+    monitoring,
     statuses,
     form,
     can,
@@ -274,6 +279,18 @@ export default function DomainsShow({
                                   },
                               ]
                             : []),
+                        {
+                            key: 'monitoreo',
+                            label: 'Monitoreo',
+                            icon: Activity,
+                            content: (
+                                <ChecksTab
+                                    domainId={domain.id}
+                                    monitoring={monitoring}
+                                    canUpdate={can.update}
+                                />
+                            ),
+                        },
                         {
                             key: 'historial',
                             label: 'Historial',

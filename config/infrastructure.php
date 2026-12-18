@@ -23,6 +23,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Monitoreo
+    |--------------------------------------------------------------------------
+    |
+    | Dominio que siempre existe: si tampoco se encuentra, es este equipo el
+    | que no tiene internet y no se anota ninguna caída.
+    |
+    */
+
+    'monitoring' => [
+        'reference_host' => 'example.com',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Proveedores habituales
     |--------------------------------------------------------------------------
     |

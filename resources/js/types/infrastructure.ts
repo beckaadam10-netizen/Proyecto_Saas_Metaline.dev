@@ -402,3 +402,56 @@ export type BackupFormOptions = {
     frequencies: Option[];
     targets: Record<BackupTargetKind, Option[]>;
 };
+
+export type DomainCheck = {
+    id: number;
+    checkedAt: string;
+    /** null: no se pudo revisar. */
+    reachable: boolean | null;
+    secure: boolean | null;
+    httpStatus: number | null;
+    responseMs: number | null;
+    problem: string | null;
+};
+
+export type DomainMonitoring = {
+    enabled: boolean;
+    /** Vigilado, activo y con las revisiones encendidas. */
+    active: boolean;
+    /** Revisiones de los últimos 30 días y cuántas respondieron. */
+    total: number;
+    reachable: number;
+    checks: DomainCheck[];
+};
+
+export type MonitoredDomain = {
+    id: number;
+    name: string;
+    client: string | null;
+    sslExpiresOn: string | null;
+    sslDaysLeft: number | null;
+    sslState: ExpiryState;
+    check: DomainCheck | null;
+};
+
+export type MonitorAlert = {
+    id: number;
+    typeLabel: string;
+    severity: ServerIncident['severity'];
+    severityLabel: string;
+    title: string;
+    detail: string | null;
+    href: string | null;
+    openedAt: string;
+    resolvedAt: string | null;
+    acknowledgedAt: string | null;
+    acknowledgedBy: string | null;
+    acknowledgement: string | null;
+};
+
+export type MonitorSettings = {
+    checksEnabled: boolean;
+    failuresToAlert: number;
+    expiryNoticeDays: number;
+    slowMs: number | null;
+};

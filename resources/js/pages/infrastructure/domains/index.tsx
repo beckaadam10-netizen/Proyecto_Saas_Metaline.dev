@@ -36,6 +36,8 @@ type Props = {
     statusCounts: Record<DomainStatus, number>;
     /** Dominios o certificados vencidos o por vencer. */
     attention: number;
+    /** Días de aviso, según los umbrales del monitoreo. */
+    noticeDays: number;
     options: { statuses: Option<DomainStatus>[]; kinds: Option<DomainKind>[] };
     /** null si el usuario no puede registrar dominios. */
     form: DomainFormOptions | null;
@@ -48,6 +50,7 @@ export default function DomainsIndex({
     filters,
     statusCounts,
     attention,
+    noticeDays,
     options,
     form,
 }: Props) {
@@ -96,7 +99,7 @@ export default function DomainsIndex({
                 <PageHeader
                     eyebrow="Infraestructura"
                     title="Dominios"
-                    description="Dominios y subdominios de Metaline y sus clientes, con su vencimiento y su certificado SSL. Las fechas las anota el equipo."
+                    description="Dominios y subdominios de Metaline y sus clientes, con su vencimiento y su certificado SSL. El monitoreo actualiza la fecha del certificado; el resto lo anota el equipo."
                     actions={createButton}
                 />
 
@@ -104,8 +107,8 @@ export default function DomainsIndex({
                     <Notice icon={CalendarClock}>
                         <span className="flex flex-wrap items-center justify-between gap-3">
                             {attention === 1
-                                ? '1 dominio tiene el registro o el certificado SSL vencido, o le vence en 30 días.'
-                                : `${attention} dominios tienen el registro o el certificado SSL vencido, o les vence en 30 días.`}
+                                ? `1 dominio tiene el registro o el certificado SSL vencido, o le vence dentro de ${noticeDays} días.`
+                                : `${attention} dominios tienen el registro o el certificado SSL vencido, o les vence dentro de ${noticeDays} días.`}
                             <Button
                                 variant="outline"
                                 size="sm"

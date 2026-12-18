@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
@@ -30,15 +31,13 @@ use Illuminate\Support\Carbon;
  * @property string|null $ssl_issuer
  * @property Carbon|null $ssl_expires_on
  * @property DomainStatus $status
+ * @property bool $is_monitored
  * @property string|null $notes
  * @property int|null $created_by
  * @property Carbon|null $created_at
  */
 class Domain extends Model
 {
-    /** Días antes del vencimiento en que se avisa. */
-    public const NOTICE_DAYS = 30;
-
     protected $fillable = [
         'name', 'kind', 'parent_id', 'client_id', 'installation_id', 'server_id', 'registrar_id',
         'registered_on', 'expires_on', 'auto_renew', 'ssl_issuer', 'ssl_expires_on', 'notes',
@@ -53,6 +52,7 @@ class Domain extends Model
             'expires_on' => 'date',
             'ssl_expires_on' => 'date',
             'auto_renew' => 'boolean',
+            'is_monitored' => 'boolean',
         ];
     }
 
@@ -136,6 +136,34 @@ class Domain extends Model
         return $this->morphMany(AuditLog::class, 'auditable');
     }
 
+    /**
+     * Revisiones automáticas.
+     *
+     * @return HasMany<DomainCheck, $this>
+     */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(DomainCheck::class);
+    }
+
+    /**
+     * @return HasOne<DomainCheck, $this>
+     */
+    public function latestCheck(): HasOne
+    {
+        return $this->hasOne(DomainCheck::class)->latestOfMany();
+    }
+
+    /**
+     * Activos y con la revisión automática encendida.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeMonitored(Builder $query): void
+    {
+        $query->where('domains.status', DomainStatus::Active->value)->where('is_monitored', true);
+    }
+
     /** Vencimiento que rige: el propio o, en un subdominio, el de su dominio. */
     public function effectiveExpiry(): ?CarbonInterface
     {
@@ -150,7 +178,7 @@ class Domain extends Model
         return match (true) {
             $date === null => null,
             $date->lessThan(today()) => 'vencido',
-            $date->lessThanOrEqualTo(today()->addDays(self::NOTICE_DAYS)) => 'por_vencer',
+            $date->lessThanOrEqualTo(today()->addDays(MonitorSettings::current()->expiry_notice_days)) => 'por_vencer',
             default => 'vigente',
         };
     }
@@ -168,7 +196,7 @@ class Domain extends Model
      */
     public function scopeNeedsAttention(Builder $query): void
     {
-        $limit = today()->addDays(self::NOTICE_DAYS)->toDateString();
+        $limit = today()->addDays(MonitorSettings::current()->expiry_notice_days)->toDateString();
 
         $query->whereNotIn('domains.status', [DomainStatus::Transferred->value, DomainStatus::Cancelled->value])
             ->where(fn (Builder $query) => $query

@@ -5,6 +5,7 @@ use App\Http\Controllers\Infrastructure\BackupScheduleController;
 use App\Http\Controllers\Infrastructure\DatabaseController;
 use App\Http\Controllers\Infrastructure\DomainController;
 use App\Http\Controllers\Infrastructure\InstallationController;
+use App\Http\Controllers\Infrastructure\MonitoringController;
 use App\Http\Controllers\Infrastructure\ProviderController;
 use App\Http\Controllers\Infrastructure\ServerController;
 use App\Models\InfrastructureProvider;
@@ -94,4 +95,15 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
         Route::post('respaldos/{backup}/restauraciones', [BackupController::class, 'restore'])->middleware('throttle:10,1')->name('backups.restore');
         Route::post('respaldos/{backup}/restauraciones/{restore}', [BackupController::class, 'restoreResult'])->scopeBindings()->name('backups.restores.result');
         Route::delete('respaldos/{backup}', [BackupController::class, 'destroy'])->name('backups.destroy');
+
+        Route::get('monitoreo', [MonitoringController::class, 'index'])->name('monitoring.index');
+        Route::get('monitoreo/alertas', [MonitoringController::class, 'alerts'])->name('monitoring.alerts');
+        Route::post('monitoreo/alertas/{alert}/atender', [MonitoringController::class, 'acknowledge'])->name('monitoring.acknowledge');
+        Route::post('monitoreo/umbrales', [MonitoringController::class, 'settings'])->name('monitoring.settings');
+        Route::post('monitoreo/dominios/{domain}/vigilar', [MonitoringController::class, 'toggleDomain'])->name('monitoring.domains.toggle');
+        // Cada revisión sale a internet: se limita por usuario.
+        Route::middleware('throttle:10,1')->group(function () {
+            Route::post('monitoreo/revisar', [MonitoringController::class, 'run'])->name('monitoring.run');
+            Route::post('monitoreo/dominios/{domain}/revisar', [MonitoringController::class, 'checkDomain'])->name('monitoring.domains.check');
+        });
     });

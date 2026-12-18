@@ -23,6 +23,7 @@ import { index as infrastructureIndex } from '@/routes/infrastructure';
 import { index as backupsIndex } from '@/routes/infrastructure/backups';
 import { index as databasesIndex } from '@/routes/infrastructure/databases';
 import { index as domainsIndex } from '@/routes/infrastructure/domains';
+import { index as monitoringIndex } from '@/routes/infrastructure/monitoring';
 import { index as serversIndex } from '@/routes/infrastructure/servers';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
@@ -143,6 +144,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Disponibilidad y alertas.',
                 icon: Activity,
                 permission: 'infraestructura.ver',
+                href: monitoringIndex(),
             },
         ],
     },

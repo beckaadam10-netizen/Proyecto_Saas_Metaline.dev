@@ -9,9 +9,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Infrastructure\DomainRequest;
 use App\Models\DnsRecord;
 use App\Models\Domain;
+use App\Models\DomainCheck;
+use App\Models\MonitorSettings;
 use App\Rules\WithoutSecrets;
 use App\Services\Infrastructure\DomainService;
 use App\Support\DomainPresenter;
+use App\Support\MonitoringPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -59,6 +62,7 @@ class DomainController extends Controller
             ],
             'statusCounts' => collect(DomainStatus::cases())->mapWithKeys(fn (DomainStatus $status) => [$status->value => (int) ($counts[$status->value] ?? 0)]),
             'attention' => Domain::query()->needsAttention()->count(),
+            'noticeDays' => MonitorSettings::current()->expiry_notice_days,
             'options' => ['statuses' => DomainStatus::options(), 'kinds' => DomainKind::options()],
             'form' => $request->user()->can('create', Domain::class) ? DomainPresenter::form() : null,
         ]);
@@ -87,6 +91,7 @@ class DomainController extends Controller
             'subdomains' => $domain->subdomains()->with(DomainPresenter::WITH)->orderBy('name')->get()
                 ->map(fn (Domain $subdomain) => DomainPresenter::domain($subdomain)),
             'history' => DomainPresenter::history($domain->auditLogs()->with('user:id,name')->latest('id')->get()),
+            'monitoring' => $this->monitoring($domain),
             'statuses' => DomainStatus::options(),
             'form' => $canUpdate ? DomainPresenter::form($domain) : null,
             'can' => [
@@ -170,6 +175,23 @@ class DomainController extends Controller
         $this->domains->deleteDnsRecord($domain, $dnsRecord);
 
         return $this->done('Registro DNS quitado de la lista.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function monitoring(Domain $domain): array
+    {
+        // Solo las revisiones que se pudieron hacer.
+        $recent = $domain->checks()->whereNotNull('reachable')->where('checked_at', '>=', now()->subDays(30));
+
+        return [
+            'enabled' => $domain->is_monitored,
+            'active' => $domain->is_monitored && $domain->status === DomainStatus::Active && MonitorSettings::current()->checks_enabled,
+            'total' => (clone $recent)->count(),
+            'reachable' => (clone $recent)->where('reachable', true)->count(),
+            'checks' => $domain->checks()->latest('id')->limit(30)->get()->map(fn (DomainCheck $check) => MonitoringPresenter::check($check)),
+        ];
     }
 
     /**

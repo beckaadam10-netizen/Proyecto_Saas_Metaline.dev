@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\DomainCheck;
 use App\Models\SecurityEvent;
 use Illuminate\Support\Facades\Schedule;
 
@@ -13,8 +14,9 @@ use Illuminate\Support\Facades\Schedule;
 |
 */
 
-// Depura la bitácora de seguridad (conserva SecurityEvent::RETENTION_MONTHS meses).
-Schedule::command('model:prune', ['--model' => [SecurityEvent::class]])
+// Depura la bitácora de seguridad (SecurityEvent::RETENTION_MONTHS meses) y las
+// revisiones de dominios (DomainCheck::RETENTION_DAYS días).
+Schedule::command('model:prune', ['--model' => [SecurityEvent::class, DomainCheck::class]])
     ->daily()
     ->onOneServer();
 
@@ -28,5 +30,11 @@ Schedule::command('metaline:cobrar-mantenimientos')
 // medianoche, se pone al día solo.
 Schedule::command('metaline:vencer-suscripciones')
     ->hourly()
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Visita los dominios vigilados y actualiza las alertas. Necesita la cola.
+Schedule::command('metaline:monitorear')
+    ->everyFifteenMinutes()
     ->withoutOverlapping()
     ->onOneServer();
