@@ -6,11 +6,13 @@ use App\Enums\DatabaseEngine;
 use App\Enums\DatabaseStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Infrastructure\DatabaseRequest;
+use App\Models\Backup;
 use App\Models\DatabaseInstance;
 use App\Models\DatabaseSize;
 use App\Models\Server;
 use App\Rules\WithoutSecrets;
 use App\Services\Infrastructure\DatabaseService;
+use App\Support\BackupPresenter;
 use App\Support\DatabasePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,6 +91,9 @@ class DatabaseController extends Controller
         return Inertia::render('infrastructure/databases/show', [
             'database' => DatabasePresenter::detail($database),
             'history' => DatabasePresenter::history($database->auditLogs()->with('user:id,name')->latest('id')->get()),
+            'backups' => $database->backups()->with(BackupPresenter::WITH)->latest('scheduled_for')->latest('id')->limit(50)->get()
+                ->map(fn (Backup $backup) => BackupPresenter::backup($backup)),
+            'backupForm' => $request->user()->can('create', Backup::class) ? BackupPresenter::form() : null,
             'statuses' => DatabaseStatus::options(),
             'form' => $canUpdate ? DatabasePresenter::form($database) : null,
             'can' => [

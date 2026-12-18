@@ -1,15 +1,19 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     HardDrive,
+    HardDriveDownload,
     History,
     LayoutList,
     Pencil,
+    Plus,
     RefreshCw,
     Settings2,
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
+import { BackupDialog } from '@/components/infrastructure/backup-dialog';
+import { BackupList } from '@/components/infrastructure/backup-list';
 import { DatabaseBadge } from '@/components/infrastructure/database-badge';
 import { DatabaseDialog } from '@/components/infrastructure/database-dialog';
 import { DATABASE_EVENTS } from '@/components/infrastructure/history-events';
@@ -45,6 +49,8 @@ import {
 import { show as showInstallation } from '@/routes/infrastructure/installations';
 import { show as showServer } from '@/routes/infrastructure/servers';
 import type {
+    Backup,
+    BackupFormOptions,
     DatabaseDetail,
     DatabaseFormOptions,
     DatabaseStatus,
@@ -55,6 +61,9 @@ import type {
 type Props = {
     database: DatabaseDetail;
     history: HistoryEntry[];
+    backups: Backup[];
+    /** null si el usuario no puede registrar respaldos. */
+    backupForm: BackupFormOptions | null;
     statuses: Option<DatabaseStatus>[];
     /** null si el usuario no puede modificarla. */
     form: DatabaseFormOptions | null;
@@ -66,6 +75,8 @@ const LINK = 'underline underline-offset-2 hover:text-foreground';
 export default function DatabasesShow({
     database,
     history,
+    backups,
+    backupForm,
     statuses,
     form,
     can,
@@ -176,8 +187,10 @@ export default function DatabasesShow({
                     <KeyFact label="Servidor" value={database.server?.name} />
                     <KeyFact
                         label="Último respaldo"
-                        value="No disponible"
-                        hint="Aún no se registran respaldos en el panel"
+                        value={
+                            database.lastBackupAt &&
+                            formatDateTime(database.lastBackupAt)
+                        }
                     />
                 </section>
 
@@ -199,6 +212,35 @@ export default function DatabasesShow({
                                 <SizesTab
                                     database={database}
                                     canUpdate={can.update}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'respaldos',
+                            label: 'Respaldos',
+                            icon: HardDriveDownload,
+                            count: backups.length,
+                            content: (
+                                <BackupList
+                                    items={backups}
+                                    action={
+                                        backupForm && (
+                                            <BackupDialog
+                                                options={backupForm}
+                                                target={{
+                                                    kind: 'base',
+                                                    id: database.id,
+                                                    name: database.name,
+                                                }}
+                                                trigger={
+                                                    <Button size="sm">
+                                                        <Plus />
+                                                        Registrar respaldo
+                                                    </Button>
+                                                }
+                                            />
+                                        )
+                                    }
                                 />
                             ),
                         },

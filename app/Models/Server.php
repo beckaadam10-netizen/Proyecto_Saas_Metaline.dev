@@ -135,10 +135,27 @@ class Server extends Model
         return $this->hasMany(DatabaseInstance::class);
     }
 
-    /** Solo un registro sin incidencias, instalaciones ni bases: un error de carga. */
+    /**
+     * @return HasMany<Backup, $this>
+     */
+    public function backups(): HasMany
+    {
+        return $this->hasMany(Backup::class);
+    }
+
+    /**
+     * @return HasMany<BackupSchedule, $this>
+     */
+    public function backupSchedules(): HasMany
+    {
+        return $this->hasMany(BackupSchedule::class);
+    }
+
+    /** Solo un registro sin nada asociado: un error de carga. */
     public function canBeDeleted(): bool
     {
-        return ! $this->incidents()->exists() && ! $this->installations()->exists() && ! $this->databases()->exists();
+        return ! $this->incidents()->exists() && ! $this->installations()->exists() && ! $this->databases()->exists()
+            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists();
     }
 
     /** La renovación es dentro de poco, o ya pasó y nadie la actualizó. */

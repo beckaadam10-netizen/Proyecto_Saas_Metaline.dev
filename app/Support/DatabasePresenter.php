@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\BackupStatus;
 use App\Enums\DatabaseEngine;
 use App\Enums\DatabaseStatus;
 use App\Models\AuditLog;
@@ -52,6 +53,8 @@ final class DatabasePresenter
             'installationId' => $database->installation_id,
             'serverId' => $database->server_id,
             'createdOn' => $database->created_on?->toDateString(),
+            // Solo cuenta un respaldo comprobado.
+            'lastBackupAt' => $database->backups()->where('status', BackupStatus::Completed->value)->latest('finished_at')->first()?->finished_at?->toIso8601String(),
             'secretReference' => $database->secret_reference,
             'notes' => $database->notes,
             'createdBy' => $database->creator?->name,

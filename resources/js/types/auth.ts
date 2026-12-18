@@ -52,6 +52,7 @@ export type Permission =
     | 'infraestructura.ver'
     | 'infraestructura.gestionar'
     | 'infraestructura.costos'
+    | 'infraestructura.restaurar'
     | 'reportes.ver'
     | 'auditoria.ver'
     | 'seguridad.ver'

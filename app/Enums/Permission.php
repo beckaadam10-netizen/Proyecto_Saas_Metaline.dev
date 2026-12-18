@@ -49,6 +49,7 @@ enum Permission: string
     case InfrastructureView = 'infraestructura.ver';
     case InfrastructureManage = 'infraestructura.gestionar';
     case InfrastructureCosts = 'infraestructura.costos';
+    case InfrastructureRestore = 'infraestructura.restaurar';
 
     case ReportsView = 'reportes.ver';
     case AuditView = 'auditoria.ver';
@@ -91,6 +92,7 @@ enum Permission: string
             self::InfrastructureView => 'Ver infraestructura',
             self::InfrastructureManage => 'Gestionar infraestructura',
             self::InfrastructureCosts => 'Ver y registrar costos de infraestructura',
+            self::InfrastructureRestore => 'Autorizar restauraciones reales',
             self::ReportsView => 'Ver reportes',
             self::AuditView => 'Ver auditoría',
             self::SecurityView => 'Ver eventos de seguridad',

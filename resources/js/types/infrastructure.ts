@@ -295,6 +295,8 @@ export type DatabaseDetail = Database & {
     installationId: number | null;
     serverId: number | null;
     createdOn: string | null;
+    /** Último respaldo completado y verificado. */
+    lastBackupAt: string | null;
     secretReference: string | null;
     notes: string | null;
     createdBy: string | null;
@@ -307,4 +309,96 @@ export type DatabaseFormOptions = {
     clients: Option[];
     installations: (Option & { clientId: number })[];
     servers: Option[];
+};
+
+export type BackupStatus =
+    | 'programado'
+    | 'en_ejecucion'
+    | 'completado'
+    | 'fallido'
+    | 'cancelado';
+
+export type BackupTargetKind = 'base' | 'instalacion' | 'servidor';
+
+type BackupSubject = {
+    targetKind: BackupTargetKind;
+    targetId: number;
+    targetName: string;
+    database: { id: number; name: string } | null;
+    installation: { id: number; code: string } | null;
+    server: { id: number; name: string } | null;
+    client: { id: number; name: string } | null;
+};
+
+export type Backup = BackupSubject & {
+    id: number;
+    code: string;
+    name: string;
+    type: string;
+    typeLabel: string;
+    status: BackupStatus;
+    statusLabel: string;
+    scheduledFor: string;
+    finishedAt: string | null;
+    /** Programado cuya hora ya pasó. */
+    late: boolean;
+    sizeMb: number | null;
+    storageLabel: string;
+};
+
+export type BackupRestore = {
+    id: number;
+    kind: 'prueba' | 'real';
+    kindLabel: string;
+    destination: string;
+    reason: string;
+    authorizedBy: string | null;
+    authorizedAt: string;
+    /** null hasta que se anota el resultado. */
+    succeeded: boolean | null;
+    performedOn: string | null;
+    outcome: string | null;
+    recordedBy: string | null;
+};
+
+export type BackupDetail = Backup & {
+    schedule: { id: number; name: string } | null;
+    startedAt: string | null;
+    durationMinutes: number | null;
+    storage: string;
+    location: string | null;
+    failureReason: string | null;
+    verification: string | null;
+    verifiedAt: string | null;
+    verifiedBy: string | null;
+    keepUntil: string | null;
+    notes: string | null;
+    createdBy: string | null;
+    createdAt: string | null;
+    restores: BackupRestore[];
+};
+
+export type BackupSchedule = BackupSubject & {
+    id: number;
+    name: string;
+    type: string;
+    typeLabel: string;
+    frequency: string;
+    frequencyLabel: string;
+    nextRunOn: string | null;
+    overdue: boolean;
+    retentionDays: number | null;
+    storage: string;
+    storageLabel: string;
+    location: string | null;
+    isActive: boolean;
+    notes: string | null;
+    backupsCount: number;
+};
+
+export type BackupFormOptions = {
+    types: Option[];
+    storages: Option[];
+    frequencies: Option[];
+    targets: Record<BackupTargetKind, Option[]>;
 };

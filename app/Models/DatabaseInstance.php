@@ -97,10 +97,26 @@ class DatabaseInstance extends Model
         return $this->morphMany(AuditLog::class, 'auditable');
     }
 
-    /** Un error de carga: sin mediciones. */
+    /**
+     * @return HasMany<Backup, $this>
+     */
+    public function backups(): HasMany
+    {
+        return $this->hasMany(Backup::class);
+    }
+
+    /**
+     * @return HasMany<BackupSchedule, $this>
+     */
+    public function backupSchedules(): HasMany
+    {
+        return $this->hasMany(BackupSchedule::class);
+    }
+
+    /** Un error de carga: sin mediciones ni respaldos. */
     public function canBeDeleted(): bool
     {
-        return ! $this->sizes()->exists();
+        return ! $this->sizes()->exists() && ! $this->backups()->exists() && ! $this->backupSchedules()->exists();
     }
 
     /**

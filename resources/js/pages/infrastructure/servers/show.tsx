@@ -30,7 +30,12 @@ import { TabEmptyState } from '@/components/records/tab-empty-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { formatCurrency, formatDate, formatDateTime } from '@/lib/format';
+import {
+    formatCurrency,
+    formatDate,
+    formatDateTime,
+    nowLocal,
+} from '@/lib/format';
 import { show as showClient } from '@/routes/clients';
 import { show as showProvider } from '@/routes/infrastructure/providers';
 import { destroy, index, show, status } from '@/routes/infrastructure/servers';
@@ -57,14 +62,6 @@ type Props = {
 };
 
 const LINK = 'underline underline-offset-2 hover:text-foreground';
-
-/** Ahora, en el formato de un input datetime-local. */
-function nowLocal(): string {
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-
-    return now.toISOString().slice(0, 16);
-}
 
 export default function ServersShow({
     server,

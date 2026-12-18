@@ -143,10 +143,27 @@ class Installation extends Model
         return $this->morphMany(AuditLog::class, 'auditable');
     }
 
-    /** Solo un registro sin despliegues ni avances: un error de carga. */
+    /**
+     * @return HasMany<Backup, $this>
+     */
+    public function backups(): HasMany
+    {
+        return $this->hasMany(Backup::class);
+    }
+
+    /**
+     * @return HasMany<BackupSchedule, $this>
+     */
+    public function backupSchedules(): HasMany
+    {
+        return $this->hasMany(BackupSchedule::class);
+    }
+
+    /** Solo un registro sin despliegues, avances ni respaldos: un error de carga. */
     public function canBeDeleted(): bool
     {
-        return $this->status === InstallationStatus::Pending && ! $this->deployments()->exists();
+        return $this->status === InstallationStatus::Pending && ! $this->deployments()->exists()
+            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists();
     }
 
     /** Nombre de lo instalado: el producto o el proyecto. */

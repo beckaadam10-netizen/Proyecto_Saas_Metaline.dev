@@ -2,6 +2,7 @@ import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
     Database as DatabaseIcon,
     Globe,
+    HardDriveDownload,
     History,
     LayoutList,
     Pencil,
@@ -12,6 +13,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
+import { BackupDialog } from '@/components/infrastructure/backup-dialog';
+import { BackupList } from '@/components/infrastructure/backup-list';
 import { DatabaseDialog } from '@/components/infrastructure/database-dialog';
 import { DatabaseList } from '@/components/infrastructure/database-list';
 import { DomainList } from '@/components/infrastructure/domain-list';
@@ -43,6 +46,8 @@ import {
 import { show as showServer } from '@/routes/infrastructure/servers';
 import { show as showSubscription } from '@/routes/subscriptions';
 import type {
+    Backup,
+    BackupFormOptions,
     Database,
     DatabaseFormOptions,
     Domain,
@@ -57,6 +62,9 @@ type Props = {
     history: HistoryEntry[];
     domains: Domain[];
     databases: Database[];
+    backups: Backup[];
+    /** null si el usuario no puede registrar respaldos. */
+    backupForm: BackupFormOptions | null;
     /** null si el usuario no puede registrar bases de datos. */
     databaseForm: DatabaseFormOptions | null;
     options: InstallationOptions;
@@ -72,6 +80,8 @@ export default function InstallationsShow({
     history,
     domains,
     databases,
+    backups,
+    backupForm,
     databaseForm,
     options,
     form,
@@ -307,6 +317,35 @@ export default function InstallationsShow({
                                                     <Button size="sm">
                                                         <Plus />
                                                         Registrar base de datos
+                                                    </Button>
+                                                }
+                                            />
+                                        )
+                                    }
+                                />
+                            ),
+                        },
+                        {
+                            key: 'respaldos',
+                            label: 'Respaldos',
+                            icon: HardDriveDownload,
+                            count: backups.length,
+                            content: (
+                                <BackupList
+                                    items={backups}
+                                    action={
+                                        backupForm && (
+                                            <BackupDialog
+                                                options={backupForm}
+                                                target={{
+                                                    kind: 'instalacion',
+                                                    id: installation.id,
+                                                    name: installation.code,
+                                                }}
+                                                trigger={
+                                                    <Button size="sm">
+                                                        <Plus />
+                                                        Registrar respaldo
                                                     </Button>
                                                 }
                                             />

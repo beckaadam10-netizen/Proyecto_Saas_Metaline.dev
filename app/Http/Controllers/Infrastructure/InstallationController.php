@@ -8,12 +8,14 @@ use App\Enums\InstallationKind;
 use App\Enums\InstallationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Infrastructure\InstallationRequest;
+use App\Models\Backup;
 use App\Models\DatabaseInstance;
 use App\Models\Domain;
 use App\Models\Installation;
 use App\Models\Server;
 use App\Rules\WithoutSecrets;
 use App\Services\Infrastructure\InstallationService;
+use App\Support\BackupPresenter;
 use App\Support\DatabasePresenter;
 use App\Support\DomainPresenter;
 use App\Support\InstallationPresenter;
@@ -101,6 +103,9 @@ class InstallationController extends Controller
                 ->map(fn (Domain $domain) => DomainPresenter::domain($domain)),
             'databases' => $installation->databases()->with(DatabasePresenter::WITH)->orderBy('name')->get()
                 ->map(fn (DatabaseInstance $database) => DatabasePresenter::database($database)),
+            'backups' => $installation->backups()->with(BackupPresenter::WITH)->latest('scheduled_for')->latest('id')->limit(50)->get()
+                ->map(fn (Backup $backup) => BackupPresenter::backup($backup)),
+            'backupForm' => $request->user()->can('create', Backup::class) ? BackupPresenter::form() : null,
             'databaseForm' => $request->user()->can('create', DatabaseInstance::class) ? DatabasePresenter::form() : null,
             'options' => InstallationPresenter::options(),
             'form' => $canUpdate ? InstallationPresenter::form($installation) : null,

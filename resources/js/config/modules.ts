@@ -20,6 +20,7 @@ import { dashboard } from '@/routes';
 import { index as billingIndex } from '@/routes/billing';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as infrastructureIndex } from '@/routes/infrastructure';
+import { index as backupsIndex } from '@/routes/infrastructure/backups';
 import { index as databasesIndex } from '@/routes/infrastructure/databases';
 import { index as domainsIndex } from '@/routes/infrastructure/domains';
 import { index as serversIndex } from '@/routes/infrastructure/servers';
@@ -135,6 +136,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Políticas y registros de respaldo.',
                 icon: HardDriveDownload,
                 permission: 'infraestructura.ver',
+                href: backupsIndex(),
             },
             {
                 title: 'Monitoreo',

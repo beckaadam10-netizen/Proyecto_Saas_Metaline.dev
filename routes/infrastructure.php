@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Infrastructure\BackupController;
+use App\Http\Controllers\Infrastructure\BackupScheduleController;
 use App\Http\Controllers\Infrastructure\DatabaseController;
 use App\Http\Controllers\Infrastructure\DomainController;
 use App\Http\Controllers\Infrastructure\InstallationController;
@@ -75,4 +77,21 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
         Route::post('bases-de-datos/{database}/mediciones', [DatabaseController::class, 'storeSize'])->name('databases.sizes.store');
         Route::delete('bases-de-datos/{database}/mediciones/{size}', [DatabaseController::class, 'destroySize'])->scopeBindings()->name('databases.sizes.destroy');
         Route::delete('bases-de-datos/{database}', [DatabaseController::class, 'destroy'])->name('databases.destroy');
+
+        Route::get('respaldos/politicas', [BackupScheduleController::class, 'index'])->name('schedules.index');
+        Route::post('respaldos/politicas', [BackupScheduleController::class, 'store'])->name('schedules.store');
+        Route::put('respaldos/politicas/{schedule}', [BackupScheduleController::class, 'update'])->name('schedules.update');
+        Route::post('respaldos/politicas/{schedule}/estado', [BackupScheduleController::class, 'toggle'])->name('schedules.toggle');
+        Route::delete('respaldos/politicas/{schedule}', [BackupScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+        Route::get('respaldos', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('respaldos', [BackupController::class, 'store'])->name('backups.store');
+        Route::get('respaldos/{backup}', [BackupController::class, 'show'])->name('backups.show');
+        Route::post('respaldos/{backup}/iniciar', [BackupController::class, 'start'])->name('backups.start');
+        Route::post('respaldos/{backup}/completar', [BackupController::class, 'complete'])->name('backups.complete');
+        Route::post('respaldos/{backup}/fallido', [BackupController::class, 'fail'])->name('backups.fail');
+        Route::post('respaldos/{backup}/cancelar', [BackupController::class, 'cancel'])->name('backups.cancel');
+        Route::post('respaldos/{backup}/restauraciones', [BackupController::class, 'restore'])->middleware('throttle:10,1')->name('backups.restore');
+        Route::post('respaldos/{backup}/restauraciones/{restore}', [BackupController::class, 'restoreResult'])->scopeBindings()->name('backups.restores.result');
+        Route::delete('respaldos/{backup}', [BackupController::class, 'destroy'])->name('backups.destroy');
     });

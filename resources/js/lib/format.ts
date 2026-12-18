@@ -94,3 +94,11 @@ export function formatMegabytes(megabytes: number): string {
 
     return `${value} ${inGb ? 'GB' : 'MB'}`;
 }
+
+/** Ahora, en el formato de un input datetime-local. */
+export function nowLocal(): string {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    return now.toISOString().slice(0, 16);
+}

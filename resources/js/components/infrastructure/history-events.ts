@@ -1,4 +1,5 @@
 import {
+    ArchiveRestore,
     CalendarCheck,
     CircleCheck,
     HardDrive,
@@ -58,4 +59,17 @@ export const DATABASE_EVENTS: HistoryEvents = {
     size: { label: 'Tamaño', icon: HardDrive },
     configured: { label: 'Cambio de configuración', icon: Settings2 },
     deleted: { label: 'Eliminada', icon: Trash2 },
+};
+
+/** Historial de un respaldo (BackupService). */
+export const BACKUP_EVENTS: HistoryEvents = {
+    created: { label: 'Respaldo registrado', icon: Plus },
+    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
+    restore_authorized: {
+        label: 'Restauración autorizada',
+        icon: ArchiveRestore,
+    },
+    restore_succeeded: { label: 'Restauración correcta', icon: CircleCheck },
+    restore_failed: { label: 'Restauración fallida', icon: OctagonAlert },
+    deleted: { label: 'Eliminado', icon: Trash2 },
 };

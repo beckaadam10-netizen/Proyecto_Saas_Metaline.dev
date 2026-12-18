@@ -117,7 +117,7 @@ class DatabaseService
     {
         DB::transaction(function () use ($database) {
             if (! $database->canBeDeleted()) {
-                throw ValidationException::withMessages(['record' => 'La base de datos tiene mediciones: cámbiala a Retirada.']);
+                throw ValidationException::withMessages(['record' => 'La base de datos tiene mediciones o respaldos: cámbiala a Retirada.']);
             }
 
             $this->audit->record($database, 'deleted', "Base de datos {$database->name} eliminada del inventario", $database->only(self::SUMMARY));
