@@ -24,7 +24,7 @@ export type ModuleNavItem = {
     description: string;
     icon: LucideIcon;
     /** Permiso necesario para ver el módulo en el menú (solo visual). */
-    permission: Permission;
+    permission: Permission | Permission[];
     href?: NonNullable<InertiaLinkProps['href']>;
 };
 

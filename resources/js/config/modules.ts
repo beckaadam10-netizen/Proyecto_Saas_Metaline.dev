@@ -19,6 +19,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as billingIndex } from '@/routes/billing';
 import { index as clientsIndex } from '@/routes/clients';
+import { index as infrastructureIndex } from '@/routes/infrastructure';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
 import { index as projectsIndex } from '@/routes/projects';
@@ -101,7 +102,9 @@ export const moduleGroups: ModuleNavGroup[] = [
                 title: 'Infraestructura cloud',
                 description: 'Proveedores, regiones y recursos.',
                 icon: Cloud,
-                permission: 'infraestructura.ver',
+                // Facturación entra solo por los costos.
+                permission: ['infraestructura.ver', 'infraestructura.costos'],
+                href: infrastructureIndex(),
             },
             {
                 title: 'Servidores',

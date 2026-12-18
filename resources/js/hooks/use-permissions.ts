@@ -19,7 +19,10 @@ export function usePermissions() {
         groups
             .map((group) => ({
                 ...group,
-                items: group.items.filter((item) => can(item.permission)),
+                // Con varios permisos, basta cualquiera de ellos.
+                items: group.items.filter((item) =>
+                    [item.permission].flat().some(can),
+                ),
             }))
             .filter((group) => group.items.length > 0);
 

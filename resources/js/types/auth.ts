@@ -52,6 +52,7 @@ export type Permission =
     | 'documentos.emisor'
     | 'infraestructura.ver'
     | 'infraestructura.gestionar'
+    | 'infraestructura.costos'
     | 'reportes.ver'
     | 'auditoria.ver'
     | 'seguridad.ver'

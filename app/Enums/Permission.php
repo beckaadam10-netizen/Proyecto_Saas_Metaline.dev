@@ -49,6 +49,7 @@ enum Permission: string
 
     case InfrastructureView = 'infraestructura.ver';
     case InfrastructureManage = 'infraestructura.gestionar';
+    case InfrastructureCosts = 'infraestructura.costos';
 
     case ReportsView = 'reportes.ver';
     case AuditView = 'auditoria.ver';
@@ -91,6 +92,7 @@ enum Permission: string
             self::DocumentsIssuer => 'Cambiar los datos de la empresa en los documentos',
             self::InfrastructureView => 'Ver infraestructura',
             self::InfrastructureManage => 'Gestionar infraestructura',
+            self::InfrastructureCosts => 'Ver y registrar costos de infraestructura',
             self::ReportsView => 'Ver reportes',
             self::AuditView => 'Ver auditoría',
             self::SecurityView => 'Ver eventos de seguridad',

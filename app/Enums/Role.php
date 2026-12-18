@@ -76,6 +76,7 @@ enum Role: string
                 Permission::BillingManage,
                 Permission::DocumentsManage,
                 Permission::ReportsView,
+                Permission::InfrastructureCosts,
             ],
         };
     }
