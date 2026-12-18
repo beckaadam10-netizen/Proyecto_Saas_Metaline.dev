@@ -18,6 +18,7 @@ import {
     SeverityLabel,
     resourcesText,
 } from '@/components/infrastructure/server-badges';
+import { moneyText } from '@/components/infrastructure/cost-badges';
 import { ServerDialog } from '@/components/infrastructure/server-dialog';
 import { DetailTabs } from '@/components/records/detail-tabs';
 import { EntityDialog } from '@/components/records/entity-dialog';
@@ -30,12 +31,7 @@ import { TabEmptyState } from '@/components/records/tab-empty-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    formatCurrency,
-    formatDate,
-    formatDateTime,
-    nowLocal,
-} from '@/lib/format';
+import { formatDate, formatDateTime, nowLocal } from '@/lib/format';
 import { show as showClient } from '@/routes/clients';
 import { show as showProvider } from '@/routes/infrastructure/providers';
 import { destroy, index, show, status } from '@/routes/infrastructure/servers';
@@ -144,7 +140,6 @@ export default function ServersShow({
                             <ServerDialog
                                 options={form}
                                 server={server}
-                                withCost={withCost}
                                 trigger={
                                     <Button variant="outline">
                                         <Pencil />
@@ -192,14 +187,8 @@ export default function ServersShow({
                     {withCost ? (
                         <KeyFact
                             label="Costo mensual"
-                            value={
-                                server.monthlyCost !== null && server.currency
-                                    ? formatCurrency(
-                                          server.monthlyCost,
-                                          server.currency,
-                                      )
-                                    : null
-                            }
+                            value={moneyText(server.monthlyCosts ?? [])}
+                            hint="Estimado, según Costos"
                         />
                     ) : (
                         <KeyFact label="Región" value={server.region} />

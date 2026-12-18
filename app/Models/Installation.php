@@ -159,11 +159,19 @@ class Installation extends Model
         return $this->hasMany(BackupSchedule::class);
     }
 
-    /** Solo un registro sin despliegues, avances ni respaldos: un error de carga. */
+    /**
+     * @return HasMany<InfrastructureCost, $this>
+     */
+    public function costs(): HasMany
+    {
+        return $this->hasMany(InfrastructureCost::class);
+    }
+
+    /** Solo un registro sin despliegues, avances, respaldos ni costos: un error de carga. */
     public function canBeDeleted(): bool
     {
         return $this->status === InstallationStatus::Pending && ! $this->deployments()->exists()
-            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists();
+            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists() && ! $this->costs()->exists();
     }
 
     /** Nombre de lo instalado: el producto o el proyecto. */

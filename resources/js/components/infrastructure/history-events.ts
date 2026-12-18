@@ -1,5 +1,6 @@
 import {
     ArchiveRestore,
+    Ban,
     CalendarCheck,
     CircleCheck,
     HardDrive,
@@ -7,6 +8,7 @@ import {
     OctagonAlert,
     Pencil,
     Plus,
+    Receipt,
     RefreshCw,
     Rocket,
     Settings2,
@@ -73,5 +75,15 @@ export const BACKUP_EVENTS: HistoryEvents = {
     },
     restore_succeeded: { label: 'Restauración correcta', icon: CircleCheck },
     restore_failed: { label: 'Restauración fallida', icon: OctagonAlert },
+    deleted: { label: 'Eliminado', icon: Trash2 },
+};
+
+/** Historial de un costo (CostService). */
+export const COST_EVENTS: HistoryEvents = {
+    created: { label: 'Costo registrado', icon: Plus },
+    updated: { label: 'Datos modificados', icon: Pencil },
+    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
+    paid: { label: 'Pago registrado', icon: Receipt },
+    payment_voided: { label: 'Pago anulado', icon: Ban },
     deleted: { label: 'Eliminado', icon: Trash2 },
 };

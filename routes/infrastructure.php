@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Infrastructure\BackupController;
 use App\Http\Controllers\Infrastructure\BackupScheduleController;
+use App\Http\Controllers\Infrastructure\CostController;
 use App\Http\Controllers\Infrastructure\DatabaseController;
 use App\Http\Controllers\Infrastructure\DomainController;
 use App\Http\Controllers\Infrastructure\InstallationController;
@@ -29,7 +30,7 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
     ->name('infrastructure.')
     ->group(function () {
         // El resumen llega con el panel de infraestructura (entrega 9).
-        Route::get('/', fn () => redirect()->route(request()->user()->can('viewAny', Installation::class) ? 'infrastructure.installations.index' : 'infrastructure.providers.index'))->name('index');
+        Route::get('/', fn () => redirect()->route(request()->user()->can('viewAny', Installation::class) ? 'infrastructure.installations.index' : 'infrastructure.costs.index'))->name('index');
 
         Route::get('instalaciones', [InstallationController::class, 'index'])->name('installations.index');
         Route::post('instalaciones', [InstallationController::class, 'store'])->name('installations.store');
@@ -95,6 +96,15 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
         Route::post('respaldos/{backup}/restauraciones', [BackupController::class, 'restore'])->middleware('throttle:10,1')->name('backups.restore');
         Route::post('respaldos/{backup}/restauraciones/{restore}', [BackupController::class, 'restoreResult'])->scopeBindings()->name('backups.restores.result');
         Route::delete('respaldos/{backup}', [BackupController::class, 'destroy'])->name('backups.destroy');
+
+        Route::get('costos', [CostController::class, 'index'])->name('costs.index');
+        Route::post('costos', [CostController::class, 'store'])->name('costs.store');
+        Route::get('costos/{cost}', [CostController::class, 'show'])->name('costs.show');
+        Route::put('costos/{cost}', [CostController::class, 'update'])->name('costs.update');
+        Route::post('costos/{cost}/estado', [CostController::class, 'status'])->name('costs.status');
+        Route::post('costos/{cost}/pagos', [CostController::class, 'pay'])->name('costs.pay');
+        Route::post('costos/{cost}/pagos/{payment}/anular', [CostController::class, 'voidPayment'])->scopeBindings()->middleware('throttle:10,1')->name('costs.payments.void');
+        Route::delete('costos/{cost}', [CostController::class, 'destroy'])->name('costs.destroy');
 
         Route::get('monitoreo', [MonitoringController::class, 'index'])->name('monitoring.index');
         Route::get('monitoreo/alertas', [MonitoringController::class, 'alerts'])->name('monitoring.alerts');

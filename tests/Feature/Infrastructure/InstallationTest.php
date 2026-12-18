@@ -191,7 +191,7 @@ class InstallationTest extends TestCase
         $billing = User::factory()->role(Role::Billing)->create();
         $this->actingAs($billing)->get(route('infrastructure.installations.index'))->assertForbidden();
         $this->post(route('infrastructure.installations.store'), $this->payload(['domain' => 'z.metaline.dev']))->assertForbidden();
-        $this->get(route('infrastructure.index'))->assertRedirect(route('infrastructure.providers.index'));
+        $this->get(route('infrastructure.index'))->assertRedirect(route('infrastructure.costs.index'));
 
         $this->actingAs($this->support)->get(route('infrastructure.index'))->assertRedirect(route('infrastructure.installations.index'));
         $this->get(route('infrastructure.installations.index', ['estado' => 'pendiente']))->assertInertia(fn (Assert $page) => $page

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CostStatus;
 use App\Enums\Currency;
 use App\Enums\ServerMode;
 use App\Enums\ServerStatus;
@@ -34,8 +35,6 @@ use Illuminate\Support\Carbon;
  * @property StorageType|null $storage_type
  * @property Carbon|null $contracted_on
  * @property Carbon|null $renews_on
- * @property string|null $monthly_cost
- * @property Currency|null $currency
  * @property ServerStatus $status
  * @property string|null $secret_reference
  * @property string|null $notes
@@ -53,7 +52,7 @@ class Server extends Model
 
     protected $fillable = [
         'name', 'provider_id', 'type', 'mode', 'client_id', 'operating_system', 'public_ip', 'region', 'location',
-        'cpu_cores', 'ram_gb', 'storage_gb', 'storage_type', 'contracted_on', 'renews_on', 'monthly_cost', 'currency',
+        'cpu_cores', 'ram_gb', 'storage_gb', 'storage_type', 'contracted_on', 'renews_on',
         'secret_reference', 'notes',
     ];
 
@@ -64,11 +63,9 @@ class Server extends Model
             'mode' => ServerMode::class,
             'status' => ServerStatus::class,
             'storage_type' => StorageType::class,
-            'currency' => Currency::class,
             'cpu_cores' => 'integer',
             'ram_gb' => 'decimal:2',
             'storage_gb' => 'integer',
-            'monthly_cost' => 'decimal:2',
             'contracted_on' => 'date',
             'renews_on' => 'date',
         ];
@@ -151,11 +148,34 @@ class Server extends Model
         return $this->hasMany(BackupSchedule::class);
     }
 
+    /**
+     * @return HasMany<InfrastructureCost, $this>
+     */
+    public function costs(): HasMany
+    {
+        return $this->hasMany(InfrastructureCost::class);
+    }
+
+    /**
+     * Estimado por mes de sus costos activos, por moneda. Usa la relación
+     * costs, que debe venir cargada.
+     *
+     * @return list<array{currency: string, amount: float}>
+     */
+    public function monthlyCosts(): array
+    {
+        $active = $this->costs->filter(fn (InfrastructureCost $cost) => $cost->status === CostStatus::Active && $cost->monthlyAmount() !== null);
+
+        return $active->groupBy(fn (InfrastructureCost $cost) => $cost->currency->value)
+            ->map(fn ($costs, string $currency) => ['currency' => $currency, 'amount' => round($costs->sum(fn (InfrastructureCost $cost) => $cost->monthlyAmount()), 2)])
+            ->sortKeys()->values()->all();
+    }
+
     /** Solo un registro sin nada asociado: un error de carga. */
     public function canBeDeleted(): bool
     {
         return ! $this->incidents()->exists() && ! $this->installations()->exists() && ! $this->databases()->exists()
-            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists();
+            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists() && ! $this->costs()->exists();
     }
 
     /** La renovación es dentro de poco, o ya pasó y nadie la actualizó. */

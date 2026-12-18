@@ -7,6 +7,7 @@ import {
     Server as ServerIcon,
     X,
 } from 'lucide-react';
+import { moneyText } from '@/components/infrastructure/cost-badges';
 import {
     ServerBadge,
     resourcesText,
@@ -20,7 +21,7 @@ import { StatusFilter } from '@/components/records/status-filter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { index, show } from '@/routes/infrastructure/servers';
 import type {
     Option,
@@ -89,7 +90,6 @@ export default function ServersIndex({
     const createButton = form && (
         <ServerDialog
             options={form}
-            withCost={withCost}
             trigger={
                 <Button>
                     <Plus />
@@ -323,13 +323,9 @@ export default function ServersIndex({
                                             </td>
                                             {withCost && (
                                                 <td className="hidden px-4 py-3 text-right tabular-nums lg:table-cell">
-                                                    {item.monthlyCost !==
-                                                        null && item.currency
-                                                        ? formatCurrency(
-                                                              item.monthlyCost,
-                                                              item.currency,
-                                                          )
-                                                        : '—'}
+                                                    {moneyText(
+                                                        item.monthlyCosts ?? [],
+                                                    ) ?? '—'}
                                                 </td>
                                             )}
                                             <td className="px-4 py-3">

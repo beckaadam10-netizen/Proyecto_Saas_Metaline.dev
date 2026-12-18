@@ -14,18 +14,15 @@ import { OptionalSelect } from './optional-select';
 const NO_SECRETS = 'Sin contraseñas, claves ni tokens.';
 
 /**
- * Alta o edición de un servidor. El costo solo aparece para quien puede
- * verlo; el servidor ignora esos campos para los demás.
+ * Alta o edición de un servidor. Lo que cuesta se registra en Costos.
  */
 export function ServerDialog({
     options,
     server,
-    withCost,
     trigger,
 }: {
     options: ServerFormOptions;
     server?: ServerDetail;
-    withCost: boolean;
     trigger: ReactNode;
 }) {
     const [mode, setMode] = useState(server?.mode ?? 'compartido');
@@ -261,36 +258,6 @@ export function ServerDialog({
                                 defaultValue={server?.renewsOn ?? ''}
                             />
                         </FormField>
-                        {withCost && (
-                            <>
-                                <FormField
-                                    id="monthly_cost"
-                                    label="Costo mensual"
-                                    error={errors.monthly_cost}
-                                >
-                                    <Input
-                                        id="monthly_cost"
-                                        name="monthly_cost"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        inputMode="decimal"
-                                        defaultValue={server?.monthlyCost ?? ''}
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="currency"
-                                    label="Moneda"
-                                    error={errors.currency}
-                                >
-                                    <OptionSelect
-                                        name="currency"
-                                        items={options.currencies}
-                                        defaultValue={server?.currency ?? 'USD'}
-                                    />
-                                </FormField>
-                            </>
-                        )}
                     </DialogSection>
 
                     <DialogSection title="Acceso y notas">

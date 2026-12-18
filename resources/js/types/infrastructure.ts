@@ -35,6 +35,9 @@ export type ProviderOptions = {
     currencies: Option[];
 };
 
+/** Importe en una moneda. Las monedas no se suman entre sí. */
+export type Money = { currency: string; amount: number };
+
 export type ServerStatus =
     | 'activo'
     | 'mantenimiento'
@@ -65,9 +68,8 @@ export type Server = {
     openIncidents: number;
     /** Instalaciones no retiradas (solo en listados y fichas). */
     installationsCount: number;
-    /** null si el usuario no ve costos o no se registró. */
-    monthlyCost: number | null;
-    currency: string | null;
+    /** Estimado por moneda; null si el usuario no ve costos. */
+    monthlyCosts: Money[] | null;
 };
 
 export type ServerIncident = {
@@ -109,7 +111,6 @@ export type ServerOptions = {
 export type ServerFormOptions = ServerOptions & {
     providers: Option[];
     clients: Option[];
-    currencies: Option[];
 };
 
 export type InstallationStatus =
@@ -454,4 +455,79 @@ export type MonitorSettings = {
     failuresToAlert: number;
     expiryNoticeDays: number;
     slowMs: number | null;
+};
+
+export type CostStatus = 'activo' | 'pausado' | 'finalizado';
+
+export type InfrastructureCost = {
+    id: number;
+    name: string;
+    category: string;
+    categoryLabel: string;
+    provider: string | null;
+    server: string | null;
+    product: string | null;
+    installation: string | null;
+    cycle: string;
+    cycleLabel: string;
+    /** Lo que se espera pagar cada periodo. */
+    amount: number;
+    /** Equivalente por mes; null en un pago único. */
+    monthlyAmount: number | null;
+    currency: string;
+    nextDueOn: string | null;
+    dueState: 'vencido' | 'por_vencer' | 'al_dia' | null;
+    status: CostStatus;
+    statusLabel: string;
+};
+
+export type InfrastructureCostDetail = InfrastructureCost & {
+    providerId: number | null;
+    serverId: number | null;
+    installationId: number | null;
+    productId: number | null;
+    notes: string | null;
+    createdBy: string | null;
+    createdAt: string | null;
+    payments: {
+        id: number;
+        amount: number;
+        currency: string;
+        paidOn: string;
+        dueOn: string | null;
+        reference: string | null;
+        notes: string | null;
+        createdBy: string | null;
+        voidedAt: string | null;
+        voidedBy: string | null;
+        voidReason: string | null;
+    }[];
+};
+
+export type CostFormOptions = {
+    categories: Option[];
+    cycles: Option[];
+    currencies: Option[];
+    providers: Option[];
+    servers: Option[];
+    products: Option[];
+    installations: Option[];
+};
+
+export type CostReport = {
+    year: number;
+    estimatedMonthly: Money[];
+    estimatedAnnual: Money[];
+    paidYear: Money[];
+    paidThisMonth: Money[];
+    months: { month: number; paid: Money[] }[];
+    breakdowns: {
+        title: string;
+        /** name null: sin asignar. */
+        rows: {
+            name: string | null;
+            estimatedMonthly: Money[];
+            paidYear: Money[];
+        }[];
+    }[];
 };

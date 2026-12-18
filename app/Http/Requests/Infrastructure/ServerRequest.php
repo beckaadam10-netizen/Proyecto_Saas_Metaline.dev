@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Infrastructure;
 
-use App\Enums\Currency;
 use App\Enums\ProviderStatus;
 use App\Enums\ServerMode;
 use App\Enums\ServerType;
@@ -42,7 +41,7 @@ class ServerRequest extends FormRequest
         $server = $this->route('server');
         $text = fn (int $max) => ['nullable', 'string', "max:{$max}", new WithoutSecrets];
 
-        $rules = [
+        return [
             'name' => ['required', 'string', 'max:80', 'regex:/^[\pL\pN ._-]+$/u', function (string $attribute, mixed $value, Closure $fail) use ($server) {
                 $taken = Server::query()
                     ->whereRaw('LOWER(name) = ?', [mb_strtolower((string) $value)])
@@ -74,14 +73,6 @@ class ServerRequest extends FormRequest
             'secret_reference' => $text(150),
             'notes' => $text(3000),
         ];
-
-        // Solo quien ve los costos puede registrarlos.
-        if ($this->user()->can('viewCosts', Server::class)) {
-            $rules['monthly_cost'] = ['nullable', 'numeric', 'min:0', 'max:9999999999', 'decimal:0,2'];
-            $rules['currency'] = ['nullable', 'required_with:monthly_cost', Rule::enum(Currency::class)];
-        }
-
-        return $rules;
     }
 
     /**
@@ -107,8 +98,8 @@ class ServerRequest extends FormRequest
             'name' => 'nombre', 'provider_id' => 'proveedor', 'type' => 'tipo', 'mode' => 'modalidad', 'client_id' => 'cliente',
             'operating_system' => 'sistema operativo', 'public_ip' => 'IP pública', 'region' => 'región', 'location' => 'ubicación',
             'cpu_cores' => 'CPU', 'ram_gb' => 'RAM', 'storage_gb' => 'almacenamiento', 'storage_type' => 'tipo de almacenamiento',
-            'contracted_on' => 'fecha de contratación', 'renews_on' => 'fecha de renovación', 'monthly_cost' => 'costo mensual',
-            'currency' => 'moneda', 'secret_reference' => 'referencia de acceso', 'notes' => 'observaciones',
+            'contracted_on' => 'fecha de contratación', 'renews_on' => 'fecha de renovación',
+            'secret_reference' => 'referencia de acceso', 'notes' => 'observaciones',
         ];
     }
 }

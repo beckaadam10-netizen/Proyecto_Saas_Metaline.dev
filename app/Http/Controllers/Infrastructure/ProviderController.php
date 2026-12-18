@@ -86,7 +86,7 @@ class ProviderController extends Controller
             'options' => self::options(),
             // Solo quien ve el inventario técnico ve sus servidores.
             'servers' => $request->user()->can('viewAny', Server::class)
-                ? $provider->servers()->with('client:id,trade_name')->orderBy('name')->get()
+                ? $provider->servers()->with(['client:id,trade_name', 'costs'])->orderBy('name')->get()
                     ->map(fn (Server $server) => InfrastructurePresenter::server($server, $request->user()->can('viewCosts', Server::class)))
                 : null,
             'can' => [

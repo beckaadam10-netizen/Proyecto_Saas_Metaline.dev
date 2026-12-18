@@ -154,7 +154,7 @@ class InstallationService
     {
         DB::transaction(function () use ($installation) {
             if (! $installation->canBeDeleted()) {
-                throw ValidationException::withMessages(['record' => 'La instalación ya tiene avances, despliegues o respaldos: retírala en lugar de eliminarla.']);
+                throw ValidationException::withMessages(['record' => 'La instalación ya tiene avances, despliegues, respaldos o costos: retírala en lugar de eliminarla.']);
             }
 
             $this->audit->record($installation, 'deleted', "Instalación {$installation->code} eliminada", $installation->only(self::SUMMARY));

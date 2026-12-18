@@ -91,7 +91,7 @@ class ProviderService
     {
         DB::transaction(function () use ($provider) {
             if (! $provider->canBeDeleted()) {
-                throw ValidationException::withMessages(['record' => 'El proveedor tiene servidores o dominios registrados: desactívalo en lugar de eliminarlo.']);
+                throw ValidationException::withMessages(['record' => 'El proveedor tiene servidores, dominios o costos registrados: desactívalo en lugar de eliminarlo.']);
             }
 
             // El historial queda: el registro de auditoría conserva sus datos.

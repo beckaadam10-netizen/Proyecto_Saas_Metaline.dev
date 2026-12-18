@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Infrastructure;
 
-use App\Enums\Currency;
 use App\Enums\IncidentSeverity;
 use App\Enums\InstallationStatus;
 use App\Enums\ProviderStatus;
@@ -55,7 +54,7 @@ class ServerController extends Controller
 
         return Inertia::render('infrastructure/servers/index', [
             'servers' => (clone $query)
-                ->with(['provider:id,name', 'client:id,trade_name'])
+                ->with(['provider:id,name', 'client:id,trade_name', 'costs'])
                 ->withCount([
                     'incidents as open_incidents_count' => fn ($query) => $query->whereNull('resolved_at'),
                     'installations as installations_count' => fn ($query) => $query->holdingResources(),
@@ -105,6 +104,7 @@ class ServerController extends Controller
         $user = $request->user();
         $withCost = $user->can('viewCosts', Server::class);
         $server->load([
+            'costs',
             'provider:id,name', 'client:id,trade_name', 'creator:id,name',
             'incidents' => fn ($query) => $query->with(['creator:id,name', 'resolver:id,name'])->orderByRaw('CASE WHEN resolved_at IS NULL THEN 0 ELSE 1 END')->latest('occurred_at'),
         ])->loadCount([
@@ -228,7 +228,6 @@ class ServerController extends Controller
                 ->get(['id', 'name'])
                 ->map(fn (InfrastructureProvider $provider) => ['value' => (string) $provider->id, 'label' => $provider->name]),
             'clients' => BillingPresenter::clientOptions(),
-            'currencies' => Currency::options(),
         ];
     }
 

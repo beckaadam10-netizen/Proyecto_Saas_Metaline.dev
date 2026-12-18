@@ -93,9 +93,18 @@ class InfrastructureProvider extends Model
      * Sin servidores ni dominios: se puede eliminar un error de carga. La
      * entrega de costos agrega aquí los suyos.
      */
+    /**
+     * @return HasMany<InfrastructureCost, $this>
+     */
+    public function costs(): HasMany
+    {
+        return $this->hasMany(InfrastructureCost::class, 'provider_id');
+    }
+
+    /** Solo si no tiene servidores, dominios ni costos. */
     public function canBeDeleted(): bool
     {
-        return ! $this->servers()->exists() && ! $this->domains()->exists();
+        return ! $this->servers()->exists() && ! $this->domains()->exists() && ! $this->costs()->exists();
     }
 
     /**

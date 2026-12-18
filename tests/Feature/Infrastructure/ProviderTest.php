@@ -59,7 +59,7 @@ class ProviderTest extends TestCase
         $this->delete(route('infrastructure.providers.destroy', $provider))->assertForbidden();
         $this->post(route('infrastructure.providers.common'))->assertForbidden();
 
-        $this->get(route('infrastructure.index'))->assertRedirect('/infraestructura/proveedores');
+        $this->get(route('infrastructure.index'))->assertRedirect('/infraestructura/costos');
 
         auth()->logout();
         $this->get(route('infrastructure.providers.index'))->assertRedirect(route('login'));
