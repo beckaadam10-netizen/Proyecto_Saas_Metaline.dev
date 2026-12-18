@@ -185,3 +185,78 @@ export type InstallationFormOptions = InstallationOptions & {
     projects: (Option & { clientId: number })[];
     servers: (Option & { clientId: number | null })[];
 };
+
+export type DomainStatus =
+    | 'activo'
+    | 'configuracion'
+    | 'suspendido'
+    | 'transferido'
+    | 'cancelado';
+
+export type DomainKind = 'dominio' | 'subdominio';
+
+/** null: sin fecha, o el dominio ya no está en uso. */
+export type ExpiryState = 'vencido' | 'por_vencer' | 'vigente' | null;
+
+export type Domain = {
+    id: number;
+    name: string;
+    kind: DomainKind;
+    kindLabel: string;
+    parent: { id: number; name: string } | null;
+    client: { id: number; name: string } | null;
+    installation: { id: number; code: string } | null;
+    registrar: { id: number; name: string } | null;
+    status: DomainStatus;
+    statusLabel: string;
+    /** En un subdominio, el de su dominio. */
+    expiresOn: string | null;
+    daysLeft: number | null;
+    expiryState: ExpiryState;
+    autoRenew: boolean;
+    sslExpiresOn: string | null;
+    sslDaysLeft: number | null;
+    sslState: ExpiryState;
+};
+
+export type DnsRecord = {
+    id: number;
+    type: string;
+    host: string;
+    value: string;
+    ttl: number | null;
+    priority: number | null;
+    notes: string | null;
+};
+
+export type DomainDetail = Domain & {
+    clientId: number | null;
+    installationId: number | null;
+    serverId: number | null;
+    server: { id: number; name: string } | null;
+    registrarId: number | null;
+    registeredOn: string | null;
+    sslIssuer: string | null;
+    notes: string | null;
+    createdBy: string | null;
+    createdAt: string | null;
+    dnsRecords: DnsRecord[];
+    renewals: {
+        id: number;
+        renewedOn: string;
+        previousExpiresOn: string | null;
+        expiresOn: string;
+        notes: string | null;
+        createdBy: string | null;
+    }[];
+};
+
+export type DomainFormOptions = {
+    kinds: Option<DomainKind>[];
+    parents: Option[];
+    clients: Option[];
+    installations: (Option & { clientId: number })[];
+    servers: Option[];
+    registrars: Option[];
+    dnsTypes: Option[];
+};

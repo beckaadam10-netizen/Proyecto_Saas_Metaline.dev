@@ -1,5 +1,6 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
+    Globe,
     History,
     LayoutList,
     Pencil,
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
+import { DomainList } from '@/components/infrastructure/domain-list';
 import { INSTALLATION_EVENTS } from '@/components/infrastructure/history-events';
 import { InstallationBadge } from '@/components/infrastructure/installation-badge';
 import { InstallationDialog } from '@/components/infrastructure/installation-dialog';
@@ -37,6 +39,7 @@ import {
 import { show as showServer } from '@/routes/infrastructure/servers';
 import { show as showSubscription } from '@/routes/subscriptions';
 import type {
+    Domain,
     HistoryEntry,
     InstallationDetail,
     InstallationFormOptions,
@@ -46,6 +49,7 @@ import type {
 type Props = {
     installation: InstallationDetail;
     history: HistoryEntry[];
+    domains: Domain[];
     options: InstallationOptions;
     /** null si el usuario no puede modificarla. */
     form: InstallationFormOptions | null;
@@ -57,6 +61,7 @@ const LINK = 'underline underline-offset-2 hover:text-foreground';
 export default function InstallationsShow({
     installation,
     history,
+    domains,
     options,
     form,
     can,
@@ -258,6 +263,19 @@ export default function InstallationsShow({
                             count: installation.deployments.length,
                             content: (
                                 <DeploymentsTab installation={installation} />
+                            ),
+                        },
+                        {
+                            key: 'dominios',
+                            label: 'Dominios',
+                            icon: Globe,
+                            count: domains.length,
+                            content: (
+                                <DomainList
+                                    items={domains}
+                                    emptyTitle="Sin dominios registrados"
+                                    emptyText="Al registrar un dominio en Dominios y elegir esta instalación, aparecerá aquí con su vencimiento y su certificado."
+                                />
                             ),
                         },
                         {

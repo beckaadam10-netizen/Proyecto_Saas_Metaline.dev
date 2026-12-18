@@ -210,7 +210,9 @@ class InstallationTest extends TestCase
 
     public function test_the_old_project_installations_are_moved()
     {
-        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+        // Hasta la migración de instalaciones, aunque después haya otras.
+        $steps = DB::table('migrations')->where('migration', '>=', '2026_12_19_000003')->count();
+        $this->artisan('migrate:rollback', ['--step' => $steps])->assertSuccessful();
         $this->assertTrue(Schema::hasTable('project_deployments'));
 
         $project = $this->project($this->client);

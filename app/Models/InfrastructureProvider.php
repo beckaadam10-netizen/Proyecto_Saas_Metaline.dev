@@ -80,12 +80,22 @@ class InfrastructureProvider extends Model
     }
 
     /**
-     * Sin servidores asociados: se puede eliminar un error de carga. La
+     * Dominios registrados con este proveedor.
+     *
+     * @return HasMany<Domain, $this>
+     */
+    public function domains(): HasMany
+    {
+        return $this->hasMany(Domain::class, 'registrar_id');
+    }
+
+    /**
+     * Sin servidores ni dominios: se puede eliminar un error de carga. La
      * entrega de costos agrega aquí los suyos.
      */
     public function canBeDeleted(): bool
     {
-        return ! $this->servers()->exists();
+        return ! $this->servers()->exists() && ! $this->domains()->exists();
     }
 
     /**

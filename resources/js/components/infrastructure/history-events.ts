@@ -1,5 +1,7 @@
 import {
+    CalendarCheck,
     CircleCheck,
+    ListTree,
     OctagonAlert,
     Pencil,
     Plus,
@@ -34,4 +36,14 @@ export const INSTALLATION_EVENTS: HistoryEvents = {
     status_changed: { label: 'Cambio de estado', icon: RefreshCw },
     deployed: { label: 'Despliegue', icon: Rocket },
     deleted: { label: 'Eliminada', icon: Trash2 },
+};
+
+/** Historial de un dominio (DomainService). */
+export const DOMAIN_EVENTS: HistoryEvents = {
+    created: { label: 'Dominio registrado', icon: Plus },
+    updated: { label: 'Datos modificados', icon: Pencil },
+    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
+    renewed: { label: 'Renovado', icon: CalendarCheck },
+    dns: { label: 'DNS anotado', icon: ListTree },
+    deleted: { label: 'Eliminado', icon: Trash2 },
 };

@@ -102,6 +102,16 @@ class Installation extends Model
     }
 
     /**
+     * Dominios registrados que llevan a esta instalación.
+     *
+     * @return HasMany<Domain, $this>
+     */
+    public function domains(): HasMany
+    {
+        return $this->hasMany(Domain::class);
+    }
+
+    /**
      * @return HasMany<InstallationDeployment, $this>
      */
     public function deployments(): HasMany

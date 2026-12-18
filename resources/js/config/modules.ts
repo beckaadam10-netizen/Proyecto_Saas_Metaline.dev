@@ -20,6 +20,7 @@ import { dashboard } from '@/routes';
 import { index as billingIndex } from '@/routes/billing';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as infrastructureIndex } from '@/routes/infrastructure';
+import { index as domainsIndex } from '@/routes/infrastructure/domains';
 import { index as serversIndex } from '@/routes/infrastructure/servers';
 import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
@@ -119,6 +120,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Dominios, DNS y certificados.',
                 icon: Globe,
                 permission: 'infraestructura.ver',
+                href: domainsIndex(),
             },
             {
                 title: 'Bases de datos',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Infrastructure\DomainController;
 use App\Http\Controllers\Infrastructure\InstallationController;
 use App\Http\Controllers\Infrastructure\ProviderController;
 use App\Http\Controllers\Infrastructure\ServerController;
@@ -50,4 +51,17 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
         Route::delete('servidores/{server}', [ServerController::class, 'destroy'])->name('servers.destroy');
         Route::post('servidores/{server}/incidencias', [ServerController::class, 'storeIncident'])->name('servers.incidents.store');
         Route::post('servidores/{server}/incidencias/{incident}/resolver', [ServerController::class, 'resolveIncident'])->scopeBindings()->name('servers.incidents.resolve');
+
+        Route::get('dominios', [DomainController::class, 'index'])->name('domains.index');
+        Route::post('dominios', [DomainController::class, 'store'])->name('domains.store');
+        Route::get('dominios/{domain}', [DomainController::class, 'show'])->name('domains.show');
+        Route::put('dominios/{domain}', [DomainController::class, 'update'])->name('domains.update');
+        Route::post('dominios/{domain}/estado', [DomainController::class, 'status'])->name('domains.status');
+        Route::post('dominios/{domain}/renovar', [DomainController::class, 'renew'])->name('domains.renew');
+        Route::delete('dominios/{domain}', [DomainController::class, 'destroy'])->name('domains.destroy');
+        Route::scopeBindings()->prefix('dominios/{domain}/dns')->name('domains.dns.')->group(function () {
+            Route::post('/', [DomainController::class, 'storeDns'])->name('store');
+            Route::put('{dnsRecord}', [DomainController::class, 'updateDns'])->name('update');
+            Route::delete('{dnsRecord}', [DomainController::class, 'destroyDns'])->name('destroy');
+        });
     });

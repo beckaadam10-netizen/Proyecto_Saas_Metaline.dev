@@ -8,10 +8,12 @@ use App\Enums\InstallationKind;
 use App\Enums\InstallationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Infrastructure\InstallationRequest;
+use App\Models\Domain;
 use App\Models\Installation;
 use App\Models\Server;
 use App\Rules\WithoutSecrets;
 use App\Services\Infrastructure\InstallationService;
+use App\Support\DomainPresenter;
 use App\Support\InstallationPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,6 +95,8 @@ class InstallationController extends Controller
         return Inertia::render('infrastructure/installations/show', [
             'installation' => InstallationPresenter::detail($installation),
             'history' => InstallationPresenter::history($installation->auditLogs()->with('user:id,name')->latest('id')->get()),
+            'domains' => $installation->domains()->with(DomainPresenter::WITH)->orderBy('name')->get()
+                ->map(fn (Domain $domain) => DomainPresenter::domain($domain)),
             'options' => InstallationPresenter::options(),
             'form' => $canUpdate ? InstallationPresenter::form($installation) : null,
             'can' => [

@@ -176,7 +176,33 @@ class Client extends Model
     }
 
     /**
-     * Servicios contratados o movimientos de dinero. Cuentan también los
+     * @return HasMany<Installation, $this>
+     */
+    public function installations(): HasMany
+    {
+        return $this->hasMany(Installation::class);
+    }
+
+    /**
+     * Servidores exclusivos.
+     *
+     * @return HasMany<Server, $this>
+     */
+    public function servers(): HasMany
+    {
+        return $this->hasMany(Server::class);
+    }
+
+    /**
+     * @return HasMany<Domain, $this>
+     */
+    public function domains(): HasMany
+    {
+        return $this->hasMany(Domain::class);
+    }
+
+    /**
+     * Servicios contratados, infraestructura o movimientos de dinero. Cuentan también los
      * cancelados, porque su historial se conserva. De este método depende la
      * política de eliminación.
      */
@@ -186,7 +212,10 @@ class Client extends Model
             || $this->projects()->exists()
             || $this->quotations()->exists()
             || $this->obligations()->exists()
-            || $this->payments()->exists();
+            || $this->payments()->exists()
+            || $this->installations()->exists()
+            || $this->servers()->exists()
+            || $this->domains()->exists();
     }
 
     /**
