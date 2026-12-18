@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Infrastructure\InstallationController;
 use App\Http\Controllers\Infrastructure\ProviderController;
 use App\Http\Controllers\Infrastructure\ServerController;
 use App\Models\InfrastructureProvider;
+use App\Models\Installation;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,7 +24,15 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
     ->name('infrastructure.')
     ->group(function () {
         // El resumen llega con el panel de infraestructura (entrega 9).
-        Route::redirect('/', '/infraestructura/proveedores')->name('index');
+        Route::get('/', fn () => redirect()->route(request()->user()->can('viewAny', Installation::class) ? 'infrastructure.installations.index' : 'infrastructure.providers.index'))->name('index');
+
+        Route::get('instalaciones', [InstallationController::class, 'index'])->name('installations.index');
+        Route::post('instalaciones', [InstallationController::class, 'store'])->name('installations.store');
+        Route::get('instalaciones/{installation}', [InstallationController::class, 'show'])->name('installations.show');
+        Route::put('instalaciones/{installation}', [InstallationController::class, 'update'])->name('installations.update');
+        Route::post('instalaciones/{installation}/estado', [InstallationController::class, 'status'])->name('installations.status');
+        Route::post('instalaciones/{installation}/despliegues', [InstallationController::class, 'deploy'])->name('installations.deploy');
+        Route::delete('instalaciones/{installation}', [InstallationController::class, 'destroy'])->name('installations.destroy');
 
         Route::get('proveedores', [ProviderController::class, 'index'])->name('providers.index');
         Route::post('proveedores', [ProviderController::class, 'store'])->name('providers.store');

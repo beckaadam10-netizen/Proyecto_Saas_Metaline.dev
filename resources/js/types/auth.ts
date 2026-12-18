@@ -34,7 +34,6 @@ export type Permission =
     | 'proyectos.requerimientos'
     | 'proyectos.tareas'
     | 'proyectos.entregables'
-    | 'proyectos.despliegues'
     | 'tickets.gestionar'
     | 'mantenimiento.gestionar'
     | 'cotizaciones.gestionar'

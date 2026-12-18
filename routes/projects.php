@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Projects\DeliverableController;
-use App\Http\Controllers\Projects\DeploymentController;
 use App\Http\Controllers\Projects\MaintenanceController;
 use App\Http\Controllers\Projects\MilestoneController;
 use App\Http\Controllers\Projects\ProjectController;
@@ -91,9 +90,6 @@ Route::middleware('can:viewAny,'.CustomProject::class)
             Route::put('tareas/{task}', [WorkController::class, 'updateTask'])->name('tasks.update');
             Route::patch('tareas/{task}/terminar', [WorkController::class, 'finishTask'])->name('tasks.finish');
             Route::delete('tareas/{task}', [WorkController::class, 'destroyTask'])->name('tasks.destroy');
-
-            Route::post('instalaciones', [DeploymentController::class, 'store'])->name('deployments.store');
-            Route::put('instalaciones/{deployment}', [DeploymentController::class, 'update'])->name('deployments.update');
 
             Route::post('entregables', [DeliverableController::class, 'store'])->name('deliverables.store');
             Route::put('entregables/{deliverable}', [DeliverableController::class, 'update'])->name('deliverables.update');

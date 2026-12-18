@@ -1,24 +1,17 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-    Archive,
     CalendarClock,
     CircleCheck,
     CirclePlay,
     CircleSlash,
-    CircleX,
     Clock,
-    Files,
     Inbox,
     OctagonAlert,
     SearchCheck,
     UserRound,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type {
-    DeploymentStatus,
-    MaintenanceStatus,
-    TicketStatus,
-} from '@/types';
+import type { MaintenanceStatus, TicketStatus } from '@/types';
 
 const NEUTRAL = 'border-border bg-muted text-muted-foreground';
 const QUIET = 'border-border bg-transparent text-muted-foreground';
@@ -31,13 +24,9 @@ const BAD =
     'border-destructive/30 bg-destructive/10 text-destructive-foreground';
 
 const TONES: Record<
-    DeploymentStatus | MaintenanceStatus | TicketStatus,
+    MaintenanceStatus | TicketStatus,
     { icon: LucideIcon; className: string }
 > = {
-    activo: { icon: CircleCheck, className: GOOD },
-    fallido: { icon: CircleX, className: BAD },
-    retirado: { icon: Archive, className: QUIET },
-    reemplazado: { icon: Files, className: QUIET },
     vigente: { icon: CircleCheck, className: GOOD },
     por_iniciar: { icon: CalendarClock, className: NEUTRAL },
     vencido: { icon: OctagonAlert, className: BAD },
@@ -50,7 +39,7 @@ const TONES: Record<
     cerrado: { icon: Clock, className: QUIET },
 };
 
-/** Estado de una instalación, un contrato o un ticket. */
+/** Estado de un contrato o de un ticket. */
 export function OperationBadge({
     status,
     label,

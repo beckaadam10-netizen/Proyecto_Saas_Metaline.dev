@@ -52,7 +52,6 @@ enum Role: string
                 Permission::ProjectsRequirements,
                 Permission::ProjectsTasks,
                 Permission::ProjectsDeliverables,
-                Permission::ProjectsDeployments,
                 Permission::TicketsManage,
                 Permission::SubscriptionsView,
                 Permission::InfrastructureView,

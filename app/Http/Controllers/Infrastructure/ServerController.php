@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Infrastructure;
 
 use App\Enums\Currency;
 use App\Enums\IncidentSeverity;
+use App\Enums\InstallationStatus;
 use App\Enums\ProviderStatus;
 use App\Enums\ServerMode;
 use App\Enums\ServerStatus;
@@ -12,12 +13,14 @@ use App\Enums\StorageType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Infrastructure\ServerRequest;
 use App\Models\InfrastructureProvider;
+use App\Models\Installation;
 use App\Models\Server;
 use App\Models\ServerIncident;
 use App\Rules\WithoutSecrets;
 use App\Services\Infrastructure\ServerService;
 use App\Support\BillingPresenter;
 use App\Support\InfrastructurePresenter;
+use App\Support\InstallationPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -53,7 +56,10 @@ class ServerController extends Controller
         return Inertia::render('infrastructure/servers/index', [
             'servers' => (clone $query)
                 ->with(['provider:id,name', 'client:id,trade_name'])
-                ->withCount(['incidents as open_incidents_count' => fn ($query) => $query->whereNull('resolved_at')])
+                ->withCount([
+                    'incidents as open_incidents_count' => fn ($query) => $query->whereNull('resolved_at'),
+                    'installations as installations_count' => fn ($query) => $query->holdingResources(),
+                ])
                 ->when($filters['estado'] ?? null, fn ($query, string $status) => $query->where('status', $status))
                 ->when($filters['renuevan'] ?? null, fn ($query) => $query
                     ->whereNot('status', ServerStatus::Retired->value)
@@ -101,11 +107,17 @@ class ServerController extends Controller
         $server->load([
             'provider:id,name', 'client:id,trade_name', 'creator:id,name',
             'incidents' => fn ($query) => $query->with(['creator:id,name', 'resolver:id,name'])->orderByRaw('CASE WHEN resolved_at IS NULL THEN 0 ELSE 1 END')->latest('occurred_at'),
-        ])->loadCount(['incidents as open_incidents_count' => fn ($query) => $query->whereNull('resolved_at')]);
+        ])->loadCount([
+            'incidents as open_incidents_count' => fn ($query) => $query->whereNull('resolved_at'),
+            'installations as installations_count' => fn ($query) => $query->holdingResources(),
+        ]);
 
         return Inertia::render('infrastructure/servers/show', [
             'server' => InfrastructurePresenter::serverDetail($server, $withCost),
             'history' => InfrastructurePresenter::serverHistory($server->auditLogs()->with('user:id,name')->latest('id')->get(), $withCost),
+            'installations' => $server->installations()->with(InstallationPresenter::WITH)
+                ->orderByRaw('CASE WHEN status = ? THEN 1 ELSE 0 END', [InstallationStatus::Retired->value])->latest('id')->get()
+                ->map(fn (Installation $installation) => InstallationPresenter::installation($installation)),
             'form' => $user->can('update', $server) ? self::form($server) : null,
             'withCost' => $withCost,
             'can' => [

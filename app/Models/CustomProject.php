@@ -149,11 +149,11 @@ class CustomProject extends Model
     }
 
     /**
-     * @return HasMany<ProjectDeployment, $this>
+     * @return HasMany<Installation, $this>
      */
-    public function deployments(): HasMany
+    public function installations(): HasMany
     {
-        return $this->hasMany(ProjectDeployment::class, 'project_id');
+        return $this->hasMany(Installation::class, 'project_id');
     }
 
     /**
@@ -219,7 +219,7 @@ class CustomProject extends Model
             && ! $this->requirements()->exists()
             && ! $this->tasks()->exists()
             && ! $this->deliverables()->exists()
-            && ! $this->deployments()->exists()
+            && ! $this->installations()->exists()
             && ! $this->contracts()->exists()
             && ! $this->tickets()->exists()
             && ! $this->quotations()->exists();

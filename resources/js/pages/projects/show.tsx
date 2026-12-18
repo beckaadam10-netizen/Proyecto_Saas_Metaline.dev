@@ -21,7 +21,7 @@ import { ConfirmAction } from '@/components/confirm-action';
 import PasswordInput from '@/components/password-input';
 import { ChargesTab } from '@/components/projects/charges-tab';
 import { DeliverablesTab } from '@/components/projects/deliverables-tab';
-import { DeploymentsTab } from '@/components/projects/deployments-tab';
+import { InstallationList } from '@/components/infrastructure/installation-list';
 import { PROJECT_EVENTS } from '@/components/projects/history-events';
 import {
     dueNote,
@@ -62,7 +62,8 @@ import type {
     MaintenanceContract,
     MaintenanceFormOptions,
     Option,
-    ProjectDeployment,
+    Installation,
+    InstallationFormOptions,
     ProjectDetail,
     ProjectPlan,
     ProjectStatus,
@@ -80,8 +81,10 @@ type Props = {
     /** Solo para quien puede ver importes. */
     quotations: QuotationItem[] | null;
     work: ProjectWork;
-    deployments: ProjectDeployment[];
-    deploymentOptions: { environments: Option[]; statuses: Option[] };
+    /** null si el usuario no ve la infraestructura. */
+    installations: Installation[] | null;
+    /** null si el usuario no puede registrar instalaciones. */
+    installationForm: InstallationFormOptions | null;
     contracts: MaintenanceContract[];
     contractForm: MaintenanceFormOptions | null;
     tickets: SupportTicket[];
@@ -95,7 +98,6 @@ type Props = {
         requirements: boolean;
         tasks: boolean;
         deliverables: boolean;
-        deployments: boolean;
         viewCharges: boolean;
         charge: boolean;
         registerPayment: boolean;
@@ -113,8 +115,8 @@ export default function ProjectsShow({
     history,
     quotations,
     work,
-    deployments,
-    deploymentOptions,
+    installations,
+    installationForm,
     contracts,
     contractForm,
     tickets,
@@ -428,20 +430,28 @@ export default function ProjectsShow({
                                   },
                               ]
                             : []),
-                        {
-                            key: 'instalaciones',
-                            label: 'Instalaciones',
-                            icon: Server,
-                            count: deployments.length,
-                            content: (
-                                <DeploymentsTab
-                                    projectId={project.id}
-                                    items={deployments}
-                                    options={deploymentOptions}
-                                    canManage={can.deployments}
-                                />
-                            ),
-                        },
+                        ...(installations
+                            ? [
+                                  {
+                                      key: 'instalaciones',
+                                      label: 'Instalaciones',
+                                      icon: Server,
+                                      count: installations.length,
+                                      content: (
+                                          <InstallationList
+                                              items={installations}
+                                              form={installationForm}
+                                              fixed={{
+                                                  kind: 'a_medida',
+                                                  clientId: project.client.id,
+                                                  projectId: project.id,
+                                              }}
+                                              emptyText="Registra dónde quedó instalado el sistema: servidor, dominio y base de datos."
+                                          />
+                                      ),
+                                  },
+                              ]
+                            : []),
                         {
                             key: 'mantenimiento',
                             label: 'Mantenimiento',

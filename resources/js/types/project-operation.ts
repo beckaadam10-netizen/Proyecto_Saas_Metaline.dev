@@ -1,15 +1,9 @@
 /**
- * Instalaciones, mantenimiento y soporte (App\Support\OperationPresenter).
+ * Mantenimiento y soporte (App\Support\OperationPresenter).
  */
 import type { Option } from './common';
 import type { Priority } from './projects';
 import type { SubscriptionCharge } from './subscriptions';
-
-export type DeploymentStatus =
-    | 'activo'
-    | 'fallido'
-    | 'retirado'
-    | 'reemplazado';
 
 export type MaintenanceStatus =
     | 'vigente'
@@ -26,22 +20,6 @@ export type TicketStatus =
     | 'cerrado';
 
 type ProjectRef = { id: number; code: string; name: string };
-
-export type ProjectDeployment = {
-    id: number;
-    environment: string;
-    environmentLabel: string;
-    version: string | null;
-    domain: string | null;
-    server: string | null;
-    provider: string | null;
-    databaseName: string | null;
-    deployedOn: string;
-    status: DeploymentStatus;
-    statusLabel: string;
-    notes: string | null;
-    createdBy: string | null;
-};
 
 export type MaintenanceContract = {
     id: number;

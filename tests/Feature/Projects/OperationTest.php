@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Projects;
 
-use App\Enums\DeploymentStatus;
 use App\Enums\MaintenanceStatus;
 use App\Enums\Role;
 use App\Enums\ServiceType;
@@ -10,8 +9,8 @@ use App\Enums\TicketStatus;
 use App\Models\Client;
 use App\Models\CustomProject;
 use App\Models\FinancialObligation;
+use App\Models\Installation;
 use App\Models\MaintenanceContract;
-use App\Models\ProjectDeployment;
 use App\Models\SupportTicket;
 use App\Models\User;
 use App\Services\Projects\MaintenanceService;
@@ -52,10 +51,12 @@ class OperationTest extends TestCase
         $this->project = CustomProject::sole();
     }
 
-    private function deployment(array $overrides = [])
+    /** Instalación del proyecto, como se registra desde su ficha. */
+    private function installation(array $overrides = [])
     {
-        return $this->actingAs($this->support)->post(route('projects.deployments.store', $this->project), [
-            'environment' => 'produccion', 'domain' => 'ventas.cliente.com', 'version' => '1.0', 'deployed_on' => '2026-03-09', 'status' => 'activo', ...$overrides,
+        return $this->actingAs($this->support)->post(route('infrastructure.installations.store'), [
+            'kind' => 'a_medida', 'client_id' => $this->project->client_id, 'project_id' => $this->project->id, 'environment' => 'produccion',
+            'domain' => 'ventas'.Installation::count().'.cliente.com', 'status' => 'pendiente', 'desde_proyecto' => '1', ...$overrides,
         ]);
     }
 
@@ -90,8 +91,8 @@ class OperationTest extends TestCase
     {
         $this->contract()->assertSessionHasNoErrors();
         $this->ticket()->assertSessionHasNoErrors();
-        $this->deployment()->assertSessionHasNoErrors();
-        [$contract, $ticket, $deployment] = [MaintenanceContract::sole(), SupportTicket::sole(), ProjectDeployment::sole()];
+        $this->installation()->assertSessionHasNoErrors();
+        [$contract, $ticket, $installation] = [MaintenanceContract::sole(), SupportTicket::sole(), Installation::sole()];
 
         // Soporte sabe que hay contrato, pero no cuánto cuesta ni sus cobros.
         $this->actingAs($this->support);
@@ -109,8 +110,10 @@ class OperationTest extends TestCase
         $this->post(route('projects.tickets.store'), [])->assertForbidden();
         $this->put(route('projects.tickets.update', $ticket), [])->assertForbidden();
         $this->post(route('projects.tickets.status', $ticket), [])->assertForbidden();
-        $this->post(route('projects.deployments.store', $this->project), [])->assertForbidden();
-        $this->put(route('projects.deployments.update', [$this->project, $deployment]), [])->assertForbidden();
+        // Facturación no ve las instalaciones del proyecto ni las registra.
+        $this->get(route('projects.show', $this->project))->assertInertia(fn (Assert $page) => $page->where('installations', null)->where('installationForm', null));
+        $this->post(route('infrastructure.installations.store'), [])->assertForbidden();
+        $this->put(route('infrastructure.installations.update', $installation), [])->assertForbidden();
 
         auth()->logout();
         foreach (['tickets', 'maintenance'] as $name) {
@@ -120,25 +123,10 @@ class OperationTest extends TestCase
 
     // ── Instalaciones ────────────────────────────────────────────────
 
-    public function test_a_new_version_replaces_the_previous_one_in_the_same_place()
-    {
-        $this->deployment()->assertSessionHasNoErrors();
-        $this->deployment(['environment' => 'pruebas'])->assertSessionHasNoErrors();
-        $this->deployment(['version' => '1.1'])->assertSessionHasNoErrors();
-        $this->deployment(['version' => '1.2', 'status' => 'fallido'])->assertSessionHasNoErrors();
-
-        $this->assertSame([DeploymentStatus::Replaced, DeploymentStatus::Active, DeploymentStatus::Active, DeploymentStatus::Failed], ProjectDeployment::query()->orderBy('id')->get()->pluck('status')->all());
-        $old = ProjectDeployment::query()->first();
-        $this->put(route('projects.deployments.update', [$this->project, $old]), ['environment' => 'produccion', 'deployed_on' => '2026-03-08', 'status' => 'reemplazado'])->assertSessionHasNoErrors();
-        $this->deployment(['status' => 'reemplazado'])->assertSessionHasErrors('status');
-        $this->deployment(['domain' => 'https://ventas.cliente.com/login'])->assertSessionHasErrors('domain');
-        $this->deployment(['deployed_on' => '2026-03-11'])->assertSessionHasErrors('deployed_on');
-    }
-
     #[DataProvider('secrets')]
     public function test_texts_that_look_like_secrets_are_rejected(string $text, bool $rejected)
     {
-        $response = $this->deployment(['notes' => $text]);
+        $response = $this->installation(['notes' => $text]);
         $rejected ? $response->assertSessionHasErrors('notes') : $response->assertSessionHasNoErrors();
     }
 
@@ -308,7 +296,7 @@ class OperationTest extends TestCase
         $this->actingAs($this->admin)->post(route('projects.status', $this->project), ['status' => 'cancelado', 'reason' => 'x'])->assertSessionHasNoErrors();
 
         $this->ticket()->assertSessionHasErrors('record');
-        $this->deployment()->assertSessionHasErrors('record');
+        $this->installation()->assertSessionHasErrors('record');
         $this->contract()->assertSessionHasErrors('record');
         $this->travelTo('2026-04-05');
         $this->generateDue();
@@ -328,7 +316,7 @@ class OperationTest extends TestCase
         $urls = [route('projects.tickets.index'), route('projects.show', $this->project)];
         $fill = function () {
             $this->ticket(['responsible_id' => $this->support->id]);
-            $this->deployment();
+            $this->installation();
         };
         $fill();
         $count($urls[0]);

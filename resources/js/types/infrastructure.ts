@@ -63,6 +63,8 @@ export type Server = {
     status: ServerStatus;
     statusLabel: string;
     openIncidents: number;
+    /** Instalaciones no retiradas (solo en listados y fichas). */
+    installationsCount: number;
     /** null si el usuario no ve costos o no se registró. */
     monthlyCost: number | null;
     currency: string | null;
@@ -108,4 +110,78 @@ export type ServerFormOptions = ServerOptions & {
     providers: Option[];
     clients: Option[];
     currencies: Option[];
+};
+
+export type InstallationStatus =
+    | 'pendiente'
+    | 'preparacion'
+    | 'instalando'
+    | 'activa'
+    | 'mantenimiento'
+    | 'suspendida'
+    | 'error'
+    | 'retirada';
+
+export type InstallationKind = 'saas' | 'a_medida';
+
+export type Installation = {
+    id: number;
+    code: string;
+    kind: InstallationKind;
+    kindLabel: string;
+    client: { id: number; name: string };
+    target: { name: string; code: string | null; href: string };
+    server: { id: number; name: string; modeLabel: string } | null;
+    environment: string;
+    environmentLabel: string;
+    domain: string | null;
+    version: string | null;
+    status: InstallationStatus;
+    statusLabel: string;
+    lastDeployedOn: string | null;
+};
+
+export type InstallationDeployment = {
+    id: number;
+    kind: string;
+    kindLabel: string;
+    version: string | null;
+    deployedOn: string;
+    result: 'exitoso' | 'fallido';
+    resultLabel: string;
+    notes: string | null;
+    createdBy: string | null;
+};
+
+export type InstallationDetail = Installation & {
+    clientId: number;
+    productId: number | null;
+    projectId: number | null;
+    serverId: number | null;
+    subscription: { id: number; code: string; statusLabel: string } | null;
+    subscriptionId: number | null;
+    databaseName: string | null;
+    installedOn: string | null;
+    notes: string | null;
+    createdBy: string | null;
+    createdAt: string | null;
+    deployments: InstallationDeployment[];
+};
+
+export type InstallationOptions = {
+    kinds: Option<InstallationKind>[];
+    environments: Option[];
+    allStatuses: Option<InstallationStatus>[];
+    deploymentKinds: Option[];
+    deploymentResults: Option[];
+};
+
+/** Las listas llevan a quién pertenecen, para filtrar en pantalla. */
+export type InstallationFormOptions = InstallationOptions & {
+    statuses: Option<InstallationStatus>[];
+    clients: Option[];
+    products: Option[];
+    subscriptions: (Option & { clientId: number; productId: number })[];
+    projects: (Option & { clientId: number })[];
+    servers: (Option & { clientId: number | null })[];
 };

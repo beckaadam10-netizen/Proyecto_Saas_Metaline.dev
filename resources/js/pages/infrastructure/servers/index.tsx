@@ -295,6 +295,12 @@ export default function ServersIndex({
                                             </td>
                                             <td className="hidden px-4 py-3 text-muted-foreground xl:table-cell">
                                                 {resourcesText(item) ?? '—'}
+                                                <span className="block text-xs">
+                                                    {item.installationsCount ===
+                                                    1
+                                                        ? '1 instalación'
+                                                        : `${item.installationsCount} instalaciones`}
+                                                </span>
                                             </td>
                                             <td className="hidden px-4 py-3 whitespace-nowrap lg:table-cell">
                                                 {item.renewsOn ? (

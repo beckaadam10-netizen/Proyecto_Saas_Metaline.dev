@@ -4,6 +4,7 @@ import {
     Pencil,
     Plus,
     RefreshCw,
+    Rocket,
     Trash2,
 } from 'lucide-react';
 import type { HistoryEvents } from '@/components/records/history-tab';
@@ -24,4 +25,13 @@ export const SERVER_EVENTS: HistoryEvents = {
     incident_opened: { label: 'Incidencia registrada', icon: OctagonAlert },
     incident_resolved: { label: 'Incidencia resuelta', icon: CircleCheck },
     deleted: { label: 'Eliminado', icon: Trash2 },
+};
+
+/** Historial de una instalación (InstallationService). */
+export const INSTALLATION_EVENTS: HistoryEvents = {
+    created: { label: 'Instalación registrada', icon: Plus },
+    updated: { label: 'Datos modificados', icon: Pencil },
+    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
+    deployed: { label: 'Despliegue', icon: Rocket },
+    deleted: { label: 'Eliminada', icon: Trash2 },
 };

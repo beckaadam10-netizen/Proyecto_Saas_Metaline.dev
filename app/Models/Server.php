@@ -42,6 +42,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $created_by
  * @property Carbon|null $created_at
  * @property int|null $open_incidents_count Solo con withCount.
+ * @property int|null $installations_count Solo con withCount.
  */
 class Server extends Model
 {
@@ -103,6 +104,14 @@ class Server extends Model
     }
 
     /**
+     * @return HasMany<Installation, $this>
+     */
+    public function installations(): HasMany
+    {
+        return $this->hasMany(Installation::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo
@@ -118,13 +127,10 @@ class Server extends Model
         return $this->morphMany(AuditLog::class, 'auditable');
     }
 
-    /**
-     * Solo un registro sin incidencias se puede eliminar (un error de
-     * carga). Las instalaciones se suman en la entrega siguiente.
-     */
+    /** Solo un registro sin incidencias ni instalaciones: un error de carga. */
     public function canBeDeleted(): bool
     {
-        return ! $this->incidents()->exists();
+        return ! $this->incidents()->exists() && ! $this->installations()->exists();
     }
 
     /** La renovación es dentro de poco, o ya pasó y nadie la actualizó. */

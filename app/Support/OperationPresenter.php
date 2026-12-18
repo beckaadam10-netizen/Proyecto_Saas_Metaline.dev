@@ -10,39 +10,15 @@ use App\Models\AuditLog;
 use App\Models\CustomProject;
 use App\Models\MaintenanceContract;
 use App\Models\MaintenanceTerm;
-use App\Models\ProjectDeployment;
 use App\Models\SupportTicket;
 use Illuminate\Support\Collection;
 
 /**
- * Convierte instalaciones, contratos y tickets en los datos que recibe React.
+ * Convierte contratos y tickets en los datos que recibe React. Las
+ * instalaciones son de InstallationPresenter.
  */
 final class OperationPresenter
 {
-    /**
-     * Requiere creator.
-     *
-     * @return array<string, mixed>
-     */
-    public static function deployment(ProjectDeployment $deployment): array
-    {
-        return [
-            'id' => $deployment->id,
-            'environment' => $deployment->environment->value,
-            'environmentLabel' => $deployment->environment->label(),
-            'version' => $deployment->version,
-            'domain' => $deployment->domain,
-            'server' => $deployment->server,
-            'provider' => $deployment->provider,
-            'databaseName' => $deployment->database_name,
-            'deployedOn' => $deployment->deployed_on->toDateString(),
-            'status' => $deployment->status->value,
-            'statusLabel' => $deployment->status->label(),
-            'notes' => $deployment->notes,
-            'createdBy' => $deployment->creator?->name,
-        ];
-    }
-
     /**
      * Requiere project, client y terms.
      *

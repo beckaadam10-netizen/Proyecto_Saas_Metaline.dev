@@ -1,5 +1,6 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
+    Boxes,
     History,
     LayoutList,
     OctagonAlert,
@@ -11,6 +12,7 @@ import {
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
 import { SERVER_EVENTS } from '@/components/infrastructure/history-events';
+import { InstallationList } from '@/components/infrastructure/installation-list';
 import {
     ServerBadge,
     SeverityLabel,
@@ -38,6 +40,7 @@ import {
 } from '@/routes/infrastructure/servers/incidents';
 import type {
     HistoryEntry,
+    Installation,
     ServerDetail,
     ServerFormOptions,
     ServerIncident,
@@ -46,6 +49,7 @@ import type {
 type Props = {
     server: ServerDetail;
     history: HistoryEntry[];
+    installations: Installation[];
     /** null si el usuario no puede modificarlo. */
     form: ServerFormOptions | null;
     withCost: boolean;
@@ -65,6 +69,7 @@ function nowLocal(): string {
 export default function ServersShow({
     server,
     history,
+    installations,
     form,
     withCost,
     can,
@@ -239,6 +244,24 @@ export default function ServersShow({
                                                 `${server.createdBy}${server.createdAt ? `, ${formatDateTime(server.createdAt)}` : ''}`,
                                         ],
                                     ]}
+                                />
+                            ),
+                        },
+                        {
+                            key: 'instalaciones',
+                            label: 'Instalaciones',
+                            icon: Boxes,
+                            count: server.installationsCount,
+                            content: (
+                                <InstallationList
+                                    items={installations}
+                                    form={null}
+                                    showTarget
+                                    emptyText={
+                                        server.mode === 'exclusivo'
+                                            ? 'Este servidor es exclusivo: sus instalaciones solo pueden ser de su cliente.'
+                                            : 'Las instalaciones que se asignen a este servidor aparecerán aquí.'
+                                    }
                                 />
                             ),
                         },

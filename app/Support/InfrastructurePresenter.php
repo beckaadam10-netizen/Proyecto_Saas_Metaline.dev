@@ -100,6 +100,7 @@ final class InfrastructurePresenter
             'status' => $server->status->value,
             'statusLabel' => $server->status->label(),
             'openIncidents' => (int) ($server->open_incidents_count ?? 0),
+            'installationsCount' => (int) ($server->installations_count ?? 0),
             'monthlyCost' => $withCost && $server->monthly_cost !== null ? (float) $server->monthly_cost : null,
             'currency' => $withCost ? $server->currency?->value : null,
         ];
