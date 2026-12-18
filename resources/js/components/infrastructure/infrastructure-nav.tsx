@@ -1,5 +1,6 @@
 import { SectionNav } from '@/components/records/section-nav';
 import { usePermissions } from '@/hooks/use-permissions';
+import { index as overview } from '@/routes/infrastructure';
 import { index as costs } from '@/routes/infrastructure/costs';
 import { index as installations } from '@/routes/infrastructure/installations';
 import { index as providers } from '@/routes/infrastructure/providers';
@@ -16,7 +17,10 @@ export function InfrastructureNav() {
             label="Infraestructura Cloud"
             sections={[
                 ...(can('infraestructura.ver')
-                    ? [{ label: 'Instalaciones', href: installations() }]
+                    ? [
+                          { label: 'Resumen', href: overview(), exact: true },
+                          { label: 'Instalaciones', href: installations() },
+                      ]
                     : []),
                 { label: 'Proveedores', href: providers() },
                 ...(can('infraestructura.costos')

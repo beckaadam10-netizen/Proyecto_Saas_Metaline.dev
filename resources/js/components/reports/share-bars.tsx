@@ -1,24 +1,26 @@
 import { Link } from '@inertiajs/react';
 import { DashboardCard } from '@/components/dashboard/dashboard-card';
-import { formatCurrency } from '@/lib/format';
 import type { ShareRow } from '@/types';
 
 /**
  * Reparto de un total en barras horizontales de un solo tono: comparan
- * magnitudes, no identidades. Cada barra lleva su nombre e importe
+ * magnitudes, no identidades. Cada barra lleva su nombre y valor
  * visibles, así que no hace falta leyenda.
  */
 export function ShareBars({
     title,
     description,
     rows,
-    currency,
+    format,
+    showTotal = true,
     empty,
 }: {
     title: string;
     description: string;
     rows: ShareRow[];
-    currency: string;
+    format: (value: number) => string;
+    /** false si sumar las filas no significa nada. */
+    showTotal?: boolean;
     empty: string;
 }) {
     const max = Math.max(...rows.map((row) => Math.abs(row.value)), 0);
@@ -29,9 +31,10 @@ export function ShareBars({
             title={title}
             description={description}
             action={
+                showTotal &&
                 rows.length > 0 && (
                     <p className="text-right text-sm font-semibold tabular-nums">
-                        {formatCurrency(total, currency)}
+                        {format(total)}
                     </p>
                 )
             }
@@ -62,7 +65,7 @@ export function ShareBars({
                                         </span>
                                     )}
                                     <span className="shrink-0 font-medium tabular-nums">
-                                        {formatCurrency(row.value, currency)}
+                                        {format(row.value)}
                                     </span>
                                 </div>
                                 <div className="h-2 overflow-hidden rounded-full bg-muted">

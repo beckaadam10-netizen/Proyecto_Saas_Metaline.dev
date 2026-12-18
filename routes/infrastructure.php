@@ -7,10 +7,10 @@ use App\Http\Controllers\Infrastructure\DatabaseController;
 use App\Http\Controllers\Infrastructure\DomainController;
 use App\Http\Controllers\Infrastructure\InstallationController;
 use App\Http\Controllers\Infrastructure\MonitoringController;
+use App\Http\Controllers\Infrastructure\OverviewController;
 use App\Http\Controllers\Infrastructure\ProviderController;
 use App\Http\Controllers\Infrastructure\ServerController;
 use App\Models\InfrastructureProvider;
-use App\Models\Installation;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,8 +29,7 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
     ->prefix('infraestructura')
     ->name('infrastructure.')
     ->group(function () {
-        // El resumen llega con el panel de infraestructura (entrega 9).
-        Route::get('/', fn () => redirect()->route(request()->user()->can('viewAny', Installation::class) ? 'infrastructure.installations.index' : 'infrastructure.costs.index'))->name('index');
+        Route::get('/', OverviewController::class)->name('index');
 
         Route::get('instalaciones', [InstallationController::class, 'index'])->name('installations.index');
         Route::post('instalaciones', [InstallationController::class, 'store'])->name('installations.store');

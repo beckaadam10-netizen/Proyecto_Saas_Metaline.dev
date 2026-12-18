@@ -193,7 +193,7 @@ class InstallationTest extends TestCase
         $this->post(route('infrastructure.installations.store'), $this->payload(['domain' => 'z.metaline.dev']))->assertForbidden();
         $this->get(route('infrastructure.index'))->assertRedirect(route('infrastructure.costs.index'));
 
-        $this->actingAs($this->support)->get(route('infrastructure.index'))->assertRedirect(route('infrastructure.installations.index'));
+        $this->actingAs($this->support)->get(route('infrastructure.index'))->assertOk();
         $this->get(route('infrastructure.installations.index', ['estado' => 'pendiente']))->assertInertia(fn (Assert $page) => $page
             ->has('installations.data', 1)->where('statusCounts.pendiente', 1)->where('statusCounts.activa', 0));
 

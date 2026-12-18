@@ -162,21 +162,27 @@ export default function BillingSummary({
                         title="Por tipo de servicio"
                         description={period}
                         rows={summary.byService}
-                        currency={filters.moneda}
+                        format={(value) =>
+                            formatCurrency(value, filters.moneda)
+                        }
                         empty="Sin ingresos en este período."
                     />
                     <ShareBars
                         title="Por producto SaaS"
                         description="Lo cobrado de sus suscripciones"
                         rows={summary.byProduct}
-                        currency={filters.moneda}
+                        format={(value) =>
+                            formatCurrency(value, filters.moneda)
+                        }
                         empty="Sin cobros de suscripciones en este período."
                     />
                     <ShareBars
                         title="Por sistema a la medida"
                         description="Lo cobrado de cada proyecto, sin mantenimiento"
                         rows={summary.byProject}
-                        currency={filters.moneda}
+                        format={(value) =>
+                            formatCurrency(value, filters.moneda)
+                        }
                         empty="Sin cobros de proyectos en este período."
                     />
                 </div>

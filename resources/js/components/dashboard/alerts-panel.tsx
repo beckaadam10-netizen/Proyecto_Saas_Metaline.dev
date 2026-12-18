@@ -28,7 +28,7 @@ const SEVERITY_STYLES: Record<DashboardAlert['severity'], string> = {
 
 /**
  * Alertas activas del período. Cada alerta llega solo si el rol puede verla
- * y si su módulo está integrado (p. ej. infraestructura, cuando exista).
+ * y si su módulo está integrado.
  */
 export function AlertsPanel({ alerts }: { alerts: DashboardAlert[] }) {
     return (
