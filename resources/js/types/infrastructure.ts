@@ -260,3 +260,51 @@ export type DomainFormOptions = {
     registrars: Option[];
     dnsTypes: Option[];
 };
+
+export type DatabaseStatus =
+    | 'activa'
+    | 'mantenimiento'
+    | 'suspendida'
+    | 'retirada';
+
+export type Database = {
+    id: number;
+    name: string;
+    engine: string;
+    engineLabel: string;
+    version: string | null;
+    client: { id: number; name: string } | null;
+    installation: { id: number; code: string } | null;
+    server: { id: number; name: string } | null;
+    /** Última medición anotada; null si no hay ninguna. */
+    sizeMb: number | null;
+    sizeMeasuredOn: string | null;
+    status: DatabaseStatus;
+    statusLabel: string;
+};
+
+export type DatabaseSize = {
+    id: number;
+    measuredOn: string;
+    sizeMb: number;
+    createdBy: string | null;
+};
+
+export type DatabaseDetail = Database & {
+    clientId: number | null;
+    installationId: number | null;
+    serverId: number | null;
+    createdOn: string | null;
+    secretReference: string | null;
+    notes: string | null;
+    createdBy: string | null;
+    createdAt: string | null;
+    sizes: DatabaseSize[];
+};
+
+export type DatabaseFormOptions = {
+    engines: Option[];
+    clients: Option[];
+    installations: (Option & { clientId: number })[];
+    servers: Option[];
+};

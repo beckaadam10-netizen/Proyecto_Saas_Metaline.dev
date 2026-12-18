@@ -202,6 +202,14 @@ class Client extends Model
     }
 
     /**
+     * @return HasMany<DatabaseInstance, $this>
+     */
+    public function databases(): HasMany
+    {
+        return $this->hasMany(DatabaseInstance::class);
+    }
+
+    /**
      * Servicios contratados, infraestructura o movimientos de dinero. Cuentan también los
      * cancelados, porque su historial se conserva. De este método depende la
      * política de eliminación.
@@ -215,7 +223,8 @@ class Client extends Model
             || $this->payments()->exists()
             || $this->installations()->exists()
             || $this->servers()->exists()
-            || $this->domains()->exists();
+            || $this->domains()->exists()
+            || $this->databases()->exists();
     }
 
     /**

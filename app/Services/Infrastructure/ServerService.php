@@ -76,7 +76,7 @@ class ServerService
     {
         DB::transaction(function () use ($server) {
             if (! $server->canBeDeleted()) {
-                throw ValidationException::withMessages(['record' => 'El servidor tiene incidencias o instalaciones: retíralo en lugar de eliminarlo.']);
+                throw ValidationException::withMessages(['record' => 'El servidor tiene incidencias, instalaciones o bases de datos: retíralo en lugar de eliminarlo.']);
             }
 
             $this->audit->record($server, 'deleted', "Servidor {$server->code} eliminado: {$server->name}", $server->only(self::SUMMARY));

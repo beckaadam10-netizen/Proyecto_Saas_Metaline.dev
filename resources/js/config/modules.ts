@@ -20,6 +20,7 @@ import { dashboard } from '@/routes';
 import { index as billingIndex } from '@/routes/billing';
 import { index as clientsIndex } from '@/routes/clients';
 import { index as infrastructureIndex } from '@/routes/infrastructure';
+import { index as databasesIndex } from '@/routes/infrastructure/databases';
 import { index as domainsIndex } from '@/routes/infrastructure/domains';
 import { index as serversIndex } from '@/routes/infrastructure/servers';
 import { index as plansIndex } from '@/routes/plans';
@@ -124,9 +125,10 @@ export const moduleGroups: ModuleNavGroup[] = [
             },
             {
                 title: 'Bases de datos',
-                description: 'Motores, instancias y accesos.',
+                description: 'Motores, versiones y tamaños.',
                 icon: Database,
                 permission: 'infraestructura.ver',
+                href: databasesIndex(),
             },
             {
                 title: 'Respaldos',

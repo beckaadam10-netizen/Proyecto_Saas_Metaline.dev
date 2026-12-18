@@ -84,3 +84,13 @@ export function todayIsoDate(): string {
         timeZone: TIME_ZONE,
     }).format(new Date());
 }
+
+/** Tamaño guardado en MB: "850 MB", "1,5 GB". */
+export function formatMegabytes(megabytes: number): string {
+    const inGb = Math.abs(megabytes) >= 1024;
+    const value = new Intl.NumberFormat(LOCALE, {
+        maximumFractionDigits: 2,
+    }).format(inGb ? megabytes / 1024 : megabytes);
+
+    return `${value} ${inGb ? 'GB' : 'MB'}`;
+}

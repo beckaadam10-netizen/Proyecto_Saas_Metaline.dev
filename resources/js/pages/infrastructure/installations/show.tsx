@@ -1,15 +1,19 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import {
+    Database as DatabaseIcon,
     Globe,
     History,
     LayoutList,
     Pencil,
+    Plus,
     RefreshCw,
     Rocket,
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmAction } from '@/components/confirm-action';
+import { DatabaseDialog } from '@/components/infrastructure/database-dialog';
+import { DatabaseList } from '@/components/infrastructure/database-list';
 import { DomainList } from '@/components/infrastructure/domain-list';
 import { INSTALLATION_EVENTS } from '@/components/infrastructure/history-events';
 import { InstallationBadge } from '@/components/infrastructure/installation-badge';
@@ -39,6 +43,8 @@ import {
 import { show as showServer } from '@/routes/infrastructure/servers';
 import { show as showSubscription } from '@/routes/subscriptions';
 import type {
+    Database,
+    DatabaseFormOptions,
     Domain,
     HistoryEntry,
     InstallationDetail,
@@ -50,6 +56,9 @@ type Props = {
     installation: InstallationDetail;
     history: HistoryEntry[];
     domains: Domain[];
+    databases: Database[];
+    /** null si el usuario no puede registrar bases de datos. */
+    databaseForm: DatabaseFormOptions | null;
     options: InstallationOptions;
     /** null si el usuario no puede modificarla. */
     form: InstallationFormOptions | null;
@@ -62,6 +71,8 @@ export default function InstallationsShow({
     installation,
     history,
     domains,
+    databases,
+    databaseForm,
     options,
     form,
     can,
@@ -275,6 +286,32 @@ export default function InstallationsShow({
                                     items={domains}
                                     emptyTitle="Sin dominios registrados"
                                     emptyText="Al registrar un dominio en Dominios y elegir esta instalación, aparecerá aquí con su vencimiento y su certificado."
+                                />
+                            ),
+                        },
+                        {
+                            key: 'bases',
+                            label: 'Bases de datos',
+                            icon: DatabaseIcon,
+                            count: databases.length,
+                            content: (
+                                <DatabaseList
+                                    items={databases}
+                                    action={
+                                        databaseForm &&
+                                        installation.status !== 'retirada' && (
+                                            <DatabaseDialog
+                                                options={databaseForm}
+                                                installation={installation}
+                                                trigger={
+                                                    <Button size="sm">
+                                                        <Plus />
+                                                        Registrar base de datos
+                                                    </Button>
+                                                }
+                                            />
+                                        )
+                                    }
                                 />
                             ),
                         },

@@ -1,12 +1,14 @@
 import {
     CalendarCheck,
     CircleCheck,
+    HardDrive,
     ListTree,
     OctagonAlert,
     Pencil,
     Plus,
     RefreshCw,
     Rocket,
+    Settings2,
     Trash2,
 } from 'lucide-react';
 import type { HistoryEvents } from '@/components/records/history-tab';
@@ -46,4 +48,14 @@ export const DOMAIN_EVENTS: HistoryEvents = {
     renewed: { label: 'Renovado', icon: CalendarCheck },
     dns: { label: 'DNS anotado', icon: ListTree },
     deleted: { label: 'Eliminado', icon: Trash2 },
+};
+
+/** Historial de una base de datos (DatabaseService). */
+export const DATABASE_EVENTS: HistoryEvents = {
+    created: { label: 'Base de datos registrada', icon: Plus },
+    updated: { label: 'Datos modificados', icon: Pencil },
+    status_changed: { label: 'Cambio de estado', icon: RefreshCw },
+    size: { label: 'Tamaño', icon: HardDrive },
+    configured: { label: 'Cambio de configuración', icon: Settings2 },
+    deleted: { label: 'Eliminada', icon: Trash2 },
 };

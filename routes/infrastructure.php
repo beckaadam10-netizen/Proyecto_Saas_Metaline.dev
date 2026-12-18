@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Infrastructure\DatabaseController;
 use App\Http\Controllers\Infrastructure\DomainController;
 use App\Http\Controllers\Infrastructure\InstallationController;
 use App\Http\Controllers\Infrastructure\ProviderController;
@@ -64,4 +65,14 @@ Route::middleware('can:viewAny,'.InfrastructureProvider::class)
             Route::put('{dnsRecord}', [DomainController::class, 'updateDns'])->name('update');
             Route::delete('{dnsRecord}', [DomainController::class, 'destroyDns'])->name('destroy');
         });
+
+        Route::get('bases-de-datos', [DatabaseController::class, 'index'])->name('databases.index');
+        Route::post('bases-de-datos', [DatabaseController::class, 'store'])->name('databases.store');
+        Route::get('bases-de-datos/{database}', [DatabaseController::class, 'show'])->name('databases.show');
+        Route::put('bases-de-datos/{database}', [DatabaseController::class, 'update'])->name('databases.update');
+        Route::post('bases-de-datos/{database}/estado', [DatabaseController::class, 'status'])->name('databases.status');
+        Route::post('bases-de-datos/{database}/configuracion', [DatabaseController::class, 'configuration'])->name('databases.configuration');
+        Route::post('bases-de-datos/{database}/mediciones', [DatabaseController::class, 'storeSize'])->name('databases.sizes.store');
+        Route::delete('bases-de-datos/{database}/mediciones/{size}', [DatabaseController::class, 'destroySize'])->scopeBindings()->name('databases.sizes.destroy');
+        Route::delete('bases-de-datos/{database}', [DatabaseController::class, 'destroy'])->name('databases.destroy');
     });

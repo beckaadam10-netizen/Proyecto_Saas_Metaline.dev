@@ -127,10 +127,18 @@ class Server extends Model
         return $this->morphMany(AuditLog::class, 'auditable');
     }
 
-    /** Solo un registro sin incidencias ni instalaciones: un error de carga. */
+    /**
+     * @return HasMany<DatabaseInstance, $this>
+     */
+    public function databases(): HasMany
+    {
+        return $this->hasMany(DatabaseInstance::class);
+    }
+
+    /** Solo un registro sin incidencias, instalaciones ni bases: un error de carga. */
     public function canBeDeleted(): bool
     {
-        return ! $this->incidents()->exists() && ! $this->installations()->exists();
+        return ! $this->incidents()->exists() && ! $this->installations()->exists() && ! $this->databases()->exists();
     }
 
     /** La renovación es dentro de poco, o ya pasó y nadie la actualizó. */

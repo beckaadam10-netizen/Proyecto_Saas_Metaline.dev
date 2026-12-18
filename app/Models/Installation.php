@@ -112,6 +112,14 @@ class Installation extends Model
     }
 
     /**
+     * @return HasMany<DatabaseInstance, $this>
+     */
+    public function databases(): HasMany
+    {
+        return $this->hasMany(DatabaseInstance::class);
+    }
+
+    /**
      * @return HasMany<InstallationDeployment, $this>
      */
     public function deployments(): HasMany
