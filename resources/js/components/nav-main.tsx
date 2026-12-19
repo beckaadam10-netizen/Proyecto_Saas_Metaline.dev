@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { usePermissions } from '@/hooks/use-permissions';
+import { toUrl } from '@/lib/utils';
 import type { ModuleNavGroup } from '@/types';
 
 /**
@@ -19,10 +20,21 @@ import type { ModuleNavGroup } from '@/types';
 export function NavMain({ groups }: { groups: ModuleNavGroup[] }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const { visibleGroups } = usePermissions();
+    const visible = visibleGroups(groups);
+    // Una ruta puede colgar de otra (/infraestructura/dominios): solo se
+    // marca la más específica.
+    const active = visible
+        .flatMap((group) => group.items)
+        .flatMap((item) =>
+            item.href && isCurrentOrParentUrl(item.href)
+                ? [toUrl(item.href)]
+                : [],
+        )
+        .reduce((best, url) => (url.length > best.length ? url : best), '');
 
     return (
         <>
-            {visibleGroups(groups).map((group) => (
+            {visible.map((group) => (
                 <SidebarGroup key={group.label} className="px-2 py-1">
                     <SidebarGroupLabel className="text-[10.5px] font-semibold tracking-[0.14em] text-sidebar-foreground/55 uppercase">
                         {group.label}
@@ -33,9 +45,7 @@ export function NavMain({ groups }: { groups: ModuleNavGroup[] }) {
                                 {item.href ? (
                                     <SidebarMenuButton
                                         asChild
-                                        isActive={isCurrentOrParentUrl(
-                                            item.href,
-                                        )}
+                                        isActive={toUrl(item.href) === active}
                                         tooltip={{ children: item.title }}
                                     >
                                         <Link href={item.href} prefetch>
