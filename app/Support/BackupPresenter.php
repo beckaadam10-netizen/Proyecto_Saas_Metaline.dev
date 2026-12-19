@@ -173,7 +173,7 @@ final class BackupPresenter
         return $logs->map(fn (AuditLog $log) => AuditLogPresenter::entry($log, self::LABELS, $display))->values()->all();
     }
 
-    private const LABELS = [
+    public const LABELS = [
         'name' => 'Nombre',
         'type' => 'Tipo',
         'database_instance_id' => 'Base de datos',

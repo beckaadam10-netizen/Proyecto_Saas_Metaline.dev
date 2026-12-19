@@ -114,7 +114,7 @@ final class DatabasePresenter
         return $logs->map(fn (AuditLog $log) => AuditLogPresenter::entry($log, self::LABELS, $display))->values()->all();
     }
 
-    private const LABELS = [
+    public const LABELS = [
         'name' => 'Nombre',
         'engine' => 'Motor',
         'version' => 'Versión',

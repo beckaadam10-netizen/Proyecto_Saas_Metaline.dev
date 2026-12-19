@@ -155,7 +155,7 @@ final class ClientPresenter
         };
     }
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'type' => 'Tipo',
         'trade_name' => 'Nombre comercial',
         'legal_name' => 'Razón social',

@@ -234,7 +234,7 @@ final class SubscriptionPresenter
             ->all();
     }
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'status' => 'Estado',
         'tenant_name' => 'Empresa',
         'billing_period' => 'Facturación',

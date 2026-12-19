@@ -191,7 +191,7 @@ final class PlanPresenter
             ->all();
     }
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'name' => 'Nombre',
         'description' => 'Descripción',
         'currency' => 'Moneda',

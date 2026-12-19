@@ -157,7 +157,7 @@ final class OperationPresenter
         return ['id' => $project->id, 'code' => $project->code, 'name' => $project->name];
     }
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'name' => 'Nombre',
         'scope' => 'Alcance',
         'conditions' => 'Condiciones',

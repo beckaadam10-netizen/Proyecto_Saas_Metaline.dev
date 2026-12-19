@@ -1,5 +1,6 @@
 import { SectionNav } from '@/components/records/section-nav';
 import { usePermissions } from '@/hooks/use-permissions';
+import { activity } from '@/routes/security';
 import { index as sessions } from '@/routes/security/sessions';
 import { index as users } from '@/routes/security/users';
 
@@ -16,6 +17,9 @@ export function SecurityNav() {
                     : []),
                 ...(can('seguridad.sesiones.ver')
                     ? [{ label: 'Sesiones activas', href: sessions() }]
+                    : []),
+                ...(can('auditoria.ver')
+                    ? [{ label: 'Actividades', href: activity() }]
                     : []),
             ]}
         />

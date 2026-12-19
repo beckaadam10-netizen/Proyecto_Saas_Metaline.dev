@@ -188,7 +188,7 @@ final class ProductPresenter
             ->all();
     }
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'name' => 'Nombre',
         'slug' => 'Slug',
         'short_description' => 'Descripción corta',

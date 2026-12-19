@@ -37,3 +37,25 @@ export type AdminSession = {
     lastActiveAgo: string;
     canRevoke: boolean;
 };
+
+export type ActivityEntry = {
+    key: string;
+    user: string;
+    userId: number | null;
+    action: string;
+    module: string;
+    /** Un acceso que no se concretó. Lo demás se registra al completarse. */
+    rejected: boolean;
+    description: string | null;
+    subject: {
+        type: string;
+        id: number;
+        name: string | null;
+        href: string | null;
+        deleted: boolean;
+    } | null;
+    changes: { field: string; old: string | null; new: string | null }[];
+    ip: string | null;
+    device: string | null;
+    at: string;
+};

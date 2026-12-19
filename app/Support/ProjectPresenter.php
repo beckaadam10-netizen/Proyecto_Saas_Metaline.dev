@@ -152,7 +152,7 @@ final class ProjectPresenter
         })->values()->all();
     }
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'name' => 'Nombre',
         'system_type' => 'Tipo de sistema',
         'description' => 'Descripción',

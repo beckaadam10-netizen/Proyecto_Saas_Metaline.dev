@@ -267,7 +267,7 @@ final class BillingPresenter
             ->all();
     }
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'status' => 'Estado',
         'amount' => 'Importe',
         'method' => 'Método',

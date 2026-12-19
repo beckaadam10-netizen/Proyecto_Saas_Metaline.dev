@@ -182,7 +182,7 @@ final class InstallationPresenter
         return $logs->map(fn (AuditLog $log) => AuditLogPresenter::entry($log, self::LABELS, $display))->values()->all();
     }
 
-    private const LABELS = [
+    public const LABELS = [
         'client_id' => 'Cliente',
         'kind' => 'Tipo',
         'product_id' => 'Producto',

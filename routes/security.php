@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\Security\ActivityController;
 use App\Http\Controllers\Security\SessionController;
 use App\Http\Controllers\Security\UserController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,9 @@ Route::middleware('can:'.Permission::SecurityView->value)
 
         Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
         Route::get('usuarios/{user}', [UserController::class, 'show'])->name('users.show');
+
+        // Solo lectura: el registro no tiene rutas para cambiarlo.
+        Route::get('actividades', ActivityController::class)->name('activity');
 
         Route::get('sesiones', [SessionController::class, 'index'])->name('sessions.index');
 

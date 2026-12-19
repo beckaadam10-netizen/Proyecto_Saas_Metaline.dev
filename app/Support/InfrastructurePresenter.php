@@ -176,7 +176,7 @@ final class InfrastructurePresenter
         })->values()->all();
     }
 
-    private const SERVER_LABELS = [
+    public const SERVER_LABELS = [
         'name' => 'Nombre',
         'provider_id' => 'Proveedor',
         'type' => 'Tipo',
@@ -200,7 +200,7 @@ final class InfrastructurePresenter
         'severity' => 'Severidad',
     ];
 
-    private const FIELD_LABELS = [
+    public const FIELD_LABELS = [
         'name' => 'Nombre',
         'type' => 'Tipo',
         'website' => 'Página web',

@@ -149,7 +149,7 @@ final class DomainPresenter
         return $logs->map(fn (AuditLog $log) => AuditLogPresenter::entry($log, self::LABELS, $display))->values()->all();
     }
 
-    private const LABELS = [
+    public const LABELS = [
         'name' => 'Dominio',
         'kind' => 'Tipo',
         'parent_id' => 'Dominio principal',
