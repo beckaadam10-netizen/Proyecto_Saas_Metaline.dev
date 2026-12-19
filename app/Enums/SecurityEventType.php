@@ -71,28 +71,36 @@ enum SecurityEventType: string
     }
 
     /**
-     * Gravedad para resaltar en la interfaz: info | warning | danger.
+     * Gravedad habitual del tipo. La de cada evento puede ser mayor según lo
+     * que pasaba alrededor (App\Services\Security\SecurityEventAssessor).
      */
-    public function severity(): string
+    public function level(): SecurityLevel
     {
         return match ($this) {
             self::LoginFailed,
-            self::EmailChanged,
+            self::TurnstileFailed,
+            self::RecoveryCodesRegenerated,
+            self::PasswordResetRequested,
+            self::PasswordChanged,
+            self::SessionTerminated,
+            self::OtherSessionsTerminated,
             self::AccountCreated,
-            self::AccountDeactivated,
             self::AccountReactivated,
-            self::AccessLinkIssued,
-            self::AccessDenied,
+            self::AccessLinkIssued => SecurityLevel::Low,
+
             self::TwoFactorFailed,
-            self::TurnstileFailed => 'warning',
+            self::PasswordReset,
+            self::EmailChanged,
+            self::AccountDeactivated,
+            self::AccessDenied => SecurityLevel::Medium,
 
             self::Lockout,
             self::TwoFactorDisabled,
             self::TwoFactorReset,
             self::RecoveryCodeUsed,
-            self::RoleChanged => 'danger',
+            self::RoleChanged => SecurityLevel::High,
 
-            default => 'info',
+            default => SecurityLevel::Info,
         };
     }
 }

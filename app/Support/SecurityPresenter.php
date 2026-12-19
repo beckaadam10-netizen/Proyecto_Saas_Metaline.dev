@@ -48,11 +48,34 @@ final class SecurityPresenter
         return [
             'id' => $event->id,
             'label' => $event->event->label(),
-            'severity' => $event->event->severity(),
+            'severity' => $event->tone(),
             'ip' => $event->ip_address,
             'device' => $event->user_agent ? UserAgentSummary::from($event->user_agent)['label'] : null,
             'at' => $event->created_at->toIso8601String(),
             'ago' => $event->created_at->diffForHumans(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function eventDetail(SecurityEvent $event): array
+    {
+        return [
+            ...self::event($event),
+            'level' => $event->level->value,
+            'levelLabel' => $event->level->label(),
+            'reason' => $event->reason,
+            'userId' => $event->user?->id,
+            'user' => $event->user?->name,
+            'email' => $event->email,
+            'details' => collect($event->metadata ?? [])
+                ->map(fn (mixed $value, string $field) => ['label' => ucfirst(str_replace('_', ' ', $field)), 'value' => is_scalar($value) ? (string) $value : null])
+                ->values()->all(),
+            'review' => $event->review,
+            'reviewNote' => $event->review_note,
+            'reviewedAt' => $event->reviewed_at?->toIso8601String(),
+            'reviewedBy' => $event->reviewer?->name,
         ];
     }
 

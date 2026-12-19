@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\SecurityEventType;
 use App\Models\SecurityEvent;
 use App\Models\User;
+use App\Services\Security\SecurityEventAssessor;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
@@ -31,14 +32,16 @@ class SecurityLogger
         $request = app()->runningInConsole() && ! app()->runningUnitTests() ? null : request();
 
         try {
-            return SecurityEvent::create([
+            $event = [
                 'user_id' => $user instanceof User ? $user->getKey() : null,
                 'event' => $type,
                 'email' => $this->normalizeEmail($email ?? ($user instanceof User ? $user->email : null)),
                 'ip_address' => $request?->ip(),
                 'user_agent' => $request ? Str::limit((string) $request->userAgent(), 500, '') : null,
                 'metadata' => $metadata === [] ? null : $metadata,
-            ]);
+            ];
+
+            return SecurityEvent::create([...$event, ...app(SecurityEventAssessor::class)->assess($event)]);
         } catch (Throwable $exception) {
             Log::error('No se pudo registrar el evento de seguridad.', [
                 'event' => $type->value,

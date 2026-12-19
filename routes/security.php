@@ -2,6 +2,7 @@
 
 use App\Enums\Permission;
 use App\Http\Controllers\Security\ActivityController;
+use App\Http\Controllers\Security\EventController;
 use App\Http\Controllers\Security\SessionController;
 use App\Http\Controllers\Security\UserController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,9 @@ Route::middleware('can:'.Permission::SecurityView->value)
         Route::get('actividades', ActivityController::class)->name('activity');
 
         Route::get('sesiones', [SessionController::class, 'index'])->name('sessions.index');
+
+        Route::get('eventos', [EventController::class, 'index'])->name('events.index');
+        Route::post('eventos/{securityEvent}/revision', [EventController::class, 'review'])->name('events.review');
 
         // Límite por la contraseña que se comprueba en cada una.
         Route::middleware('throttle:20,1')->group(function () {

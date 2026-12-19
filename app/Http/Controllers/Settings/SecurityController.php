@@ -57,7 +57,7 @@ class SecurityController extends Controller
             ->map(fn (SecurityEvent $event) => [
                 'id' => $event->id,
                 'label' => $event->event->label(),
-                'severity' => $event->event->severity(),
+                'severity' => $event->tone(),
                 'ip' => $event->ip_address,
                 'device' => $event->user_agent ? UserAgentSummary::from($event->user_agent)['label'] : null,
                 'at' => $event->created_at->toIso8601String(),

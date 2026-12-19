@@ -23,6 +23,7 @@ use App\Models\Plan;
 use App\Models\ProductCategory;
 use App\Models\ProjectQuotation;
 use App\Models\SaasProduct;
+use App\Models\SecurityEvent;
 use App\Models\Server;
 use App\Models\Subscription;
 use App\Models\SupportTicket;
@@ -40,6 +41,7 @@ final class AuditVocabulary
     public const MODULES = [
         self::ACCESS => 'Accesos',
         'usuarios' => 'Usuarios',
+        'seguridad' => 'Seguridad',
         'clientes' => 'Clientes y empresas',
         'productos' => 'Productos SaaS',
         'sistemas' => 'Sistemas a la medida',
@@ -51,6 +53,7 @@ final class AuditVocabulary
 
     /** Modelo => [módulo, nombre, ruta de su ficha]. */
     private const SUBJECTS = [
+        SecurityEvent::class => ['seguridad', 'Evento', null],
         User::class => ['usuarios', 'Cuenta', 'security.users.show'],
         Client::class => ['clientes', 'Cliente', 'clients.show'],
         SaasProduct::class => ['productos', 'Producto', 'products.show'],
@@ -90,6 +93,8 @@ final class AuditVocabulary
         'session_closed' => 'Sesión cerrada',
         'sessions_closed' => 'Sesiones cerradas',
         'acknowledged' => 'Alerta atendida',
+        'reviewed' => 'Evento de seguridad revisado',
+        'marked_for_review' => 'Evento de seguridad por revisar',
         'activated' => 'Primer período registrado',
         'address_added' => 'Dirección agregada',
         'address_primary' => 'Dirección principal cambiada',

@@ -59,3 +59,31 @@ export type ActivityEntry = {
     device: string | null;
     at: string;
 };
+
+export type SecurityLevel =
+    | 'informativo'
+    | 'bajo'
+    | 'medio'
+    | 'alto'
+    | 'critico';
+
+export type SecurityEventDetail = {
+    id: number;
+    label: string;
+    level: SecurityLevel;
+    levelLabel: string;
+    /** Qué elevó la gravedad por encima de la habitual. */
+    reason: string | null;
+    userId: number | null;
+    user: string | null;
+    email: string | null;
+    ip: string | null;
+    device: string | null;
+    at: string;
+    details: { label: string; value: string | null }[];
+    /** null: no hace falta revisarlo. */
+    review: 'pendiente' | 'revisado' | null;
+    reviewNote: string | null;
+    reviewedAt: string | null;
+    reviewedBy: string | null;
+};

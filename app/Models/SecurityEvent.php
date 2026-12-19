@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SecurityEventType;
+use App\Enums\SecurityLevel;
 use App\Models\Concerns\AppendOnly;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -20,14 +21,24 @@ use Illuminate\Support\Carbon;
  * @property string|null $ip_address
  * @property string|null $user_agent
  * @property array<string, mixed>|null $metadata
+ * @property SecurityLevel $level
+ * @property string|null $reason
+ * @property string|null $review
+ * @property string|null $review_note
+ * @property Carbon|null $reviewed_at
+ * @property int|null $reviewed_by
  * @property Carbon $created_at
  */
 class SecurityEvent extends Model
 {
     use AppendOnly, MassPrunable;
 
-    /** Ningún dato cambia después de registrarse. */
-    protected const EDITABLE = [];
+    /** Lo ocurrido no cambia; solo se anota si alguien lo revisó. */
+    protected const EDITABLE = ['review', 'review_note', 'reviewed_at', 'reviewed_by'];
+
+    public const REVIEW_PENDING = 'pendiente';
+
+    public const REVIEW_DONE = 'revisado';
 
     /** Meses que se conservan los registros. */
     public const RETENTION_MONTHS = 12;
@@ -41,6 +52,8 @@ class SecurityEvent extends Model
         return [
             'event' => SecurityEventType::class,
             'metadata' => 'array',
+            'level' => SecurityLevel::class,
+            'reviewed_at' => 'datetime',
             'created_at' => 'datetime',
         ];
     }
@@ -51,6 +64,32 @@ class SecurityEvent extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $event) {
+            $event->level ??= $event->event->level();
+            $event->review ??= $event->level->needsReview() ? self::REVIEW_PENDING : null;
+        });
+    }
+
+    /** Para colorear en las listas resumidas: info | warning | danger. */
+    public function tone(): string
+    {
+        return match ($this->level) {
+            SecurityLevel::Info => 'info',
+            SecurityLevel::Low, SecurityLevel::Medium => 'warning',
+            default => 'danger',
+        };
     }
 
     /**

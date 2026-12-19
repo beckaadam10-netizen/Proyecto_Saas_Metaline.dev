@@ -4,7 +4,6 @@ namespace App\Services\Dashboard\Providers;
 
 use App\Enums\DashboardSlot;
 use App\Enums\Permission;
-use App\Enums\SecurityEventType;
 use App\Models\SecurityEvent;
 use App\Models\User;
 use App\Services\Dashboard\Contracts\DashboardMetricsProvider;
@@ -18,17 +17,6 @@ use App\Support\UserAgentSummary;
 class SecurityMetricsProvider implements DashboardMetricsProvider
 {
     private const ACTIVITY_LIMIT = 8;
-
-    /**
-     * Eventos que generan una alerta en el dashboard.
-     */
-    private const ALERT_EVENTS = [
-        SecurityEventType::Lockout,
-        SecurityEventType::TwoFactorFailed,
-        SecurityEventType::RecoveryCodeUsed,
-        SecurityEventType::TwoFactorDisabled,
-        SecurityEventType::RoleChanged,
-    ];
 
     public function slots(): array
     {
@@ -65,7 +53,7 @@ class SecurityMetricsProvider implements DashboardMetricsProvider
             ->map(fn (SecurityEvent $event) => [
                 'id' => $event->id,
                 'label' => $event->event->label(),
-                'severity' => $event->event->severity(),
+                'severity' => $event->tone(),
                 'actor' => $event->user?->name ?? $event->email ?? 'Desconocido',
                 'ip' => $event->ip_address,
                 'device' => $event->user_agent ? UserAgentSummary::from($event->user_agent)['label'] : null,
@@ -77,36 +65,26 @@ class SecurityMetricsProvider implements DashboardMetricsProvider
     }
 
     /**
-     * Una sola consulta agrupada por tipo de evento.
+     * Eventos altos o críticos del período que nadie revisó.
      *
      * @return array<string, mixed>
      */
     private function securityAlert(DashboardPeriod $period): array
     {
-        $counts = SecurityEvent::query()
-            ->selectRaw('event, COUNT(*) as total')
-            ->whereIn('event', array_map(fn (SecurityEventType $type) => $type->value, self::ALERT_EVENTS))
+        $events = SecurityEvent::query()
+            ->where('review', SecurityEvent::REVIEW_PENDING)
             ->whereBetween('created_at', [$period->start, $period->end])
-            ->groupBy('event')
-            ->pluck('total', 'event');
-
-        $total = (int) $counts->sum();
-
-        $details = $counts
-            ->map(fn ($count, $event) => SecurityEventType::from($event)->label().": {$count}")
-            ->values()
-            ->implode(' · ');
-
-        $hasDanger = $counts->keys()->contains(
-            fn ($event) => SecurityEventType::from($event)->severity() === 'danger',
-        );
+            ->selectRaw('event, level, COUNT(*) as total')
+            ->groupBy('event', 'level')
+            ->get();
+        $total = (int) $events->sum('total');
 
         return [
             'count' => $total,
-            'severity' => $hasDanger ? 'danger' : 'warning',
-            'title' => trans_choice('{1} :count evento de seguridad importante|[2,*] :count eventos de seguridad importantes', $total, ['count' => $total]),
-            'description' => $details,
-            'href' => null,
+            'severity' => $events->contains(fn (SecurityEvent $event) => $event->level->needsReview()) ? 'danger' : 'warning',
+            'title' => trans_choice('{1} :count evento de seguridad por revisar|[2,*] :count eventos de seguridad por revisar', $total, ['count' => $total]),
+            'description' => $events->map(fn (SecurityEvent $event) => "{$event->event->label()}: {$event->getAttribute('total')}")->unique()->take(3)->implode(' · '),
+            'href' => route('security.events.index', ['revision' => SecurityEvent::REVIEW_PENDING], false),
         ];
     }
 }
