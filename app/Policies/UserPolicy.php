@@ -7,21 +7,19 @@ use App\Enums\Role;
 use App\Models\User;
 
 /**
- * Autorización sobre las cuentas administrativas.
- *
- * Se usará en el módulo de gestión de usuarios; las reglas se definen
- * desde ahora para que nunca dependan de lo que muestre el frontend.
+ * Autorización sobre las cuentas administrativas. Que el panel no se quede
+ * sin superadministradores lo asegura UserAccountService.
  */
 class UserPolicy
 {
     public function viewAny(User $actor): bool
     {
-        return $actor->hasPermission(Permission::UsersManage);
+        return $actor->hasPermission(Permission::SecurityUsersView) || $actor->hasPermission(Permission::UsersManage);
     }
 
     public function view(User $actor, User $target): bool
     {
-        return $actor->is($target) || $actor->hasPermission(Permission::UsersManage);
+        return $actor->is($target) || $this->viewAny($actor);
     }
 
     public function create(User $actor): bool
@@ -39,10 +37,23 @@ class UserPolicy
         return ! $target->isSuperAdmin() || $actor->isSuperAdmin();
     }
 
+    /**
+     * Desactivar, reactivar o restablecer el acceso: nunca a uno mismo.
+     */
+    public function control(User $actor, User $target): bool
+    {
+        return ! $actor->is($target) && $this->update($actor, $target);
+    }
+
+    public function revokeSessions(User $actor, User $target): bool
+    {
+        return $actor->hasPermission(Permission::SecuritySessionsRevoke) && (! $target->isSuperAdmin() || $actor->isSuperAdmin());
+    }
+
     public function delete(User $actor, User $target): bool
     {
         // Nadie elimina su propia cuenta desde la gestión de usuarios.
-        return ! $actor->is($target) && $this->update($actor, $target);
+        return $this->control($actor, $target);
     }
 
     /**

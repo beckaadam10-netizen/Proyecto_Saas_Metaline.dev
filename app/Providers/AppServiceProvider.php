@@ -43,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
             'product', 'category', 'module', 'feature', 'version', 'domain',
             'limit', 'plan', 'price', 'subscription', 'obligation', 'payment', 'method', 'attachment', 'document', 'project', 'quotation', 'milestone',
             'requirement', 'stage', 'task', 'deliverable', 'contract', 'ticket',
-            'provider', 'server', 'incident', 'installation', 'dnsRecord', 'database', 'size', 'backup', 'schedule', 'restore', 'alert', 'cost',
+            'provider', 'server', 'incident', 'installation', 'dnsRecord', 'database', 'size', 'backup', 'schedule', 'restore', 'alert', 'cost', 'user',
         ] as $parameter) {
             Route::pattern($parameter, '[0-9]+');
         }

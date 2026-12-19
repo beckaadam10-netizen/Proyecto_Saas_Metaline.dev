@@ -32,16 +32,16 @@ const severityStyles = {
  */
 export default function SecurityActivity({
     items,
+    title = 'Actividad reciente de tu cuenta',
+    description = 'Si ves algo que no reconoces, cambia tu contraseña y cierra las demás sesiones.',
 }: {
     items: SecurityActivityItem[];
+    title?: string;
+    description?: string;
 }) {
     return (
         <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Actividad reciente de tu cuenta"
-                description="Si ves algo que no reconoces, cambia tu contraseña y cierra las demás sesiones."
-            />
+            <Heading variant="small" title={title} description={description} />
 
             {items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">

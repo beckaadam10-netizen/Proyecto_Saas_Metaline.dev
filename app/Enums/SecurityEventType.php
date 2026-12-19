@@ -30,6 +30,11 @@ enum SecurityEventType: string
     case SessionTerminated = 'session_terminated';
     case OtherSessionsTerminated = 'other_sessions_terminated';
 
+    case AccountCreated = 'account_created';
+    case AccountDeactivated = 'account_deactivated';
+    case AccountReactivated = 'account_reactivated';
+    case AccessLinkIssued = 'access_link_issued';
+    case TwoFactorReset = 'two_factor_reset';
     case RoleChanged = 'role_changed';
     case AccessDenied = 'access_denied';
 
@@ -55,6 +60,11 @@ enum SecurityEventType: string
             self::EmailChanged => 'Correo de acceso cambiado',
             self::SessionTerminated => 'Sesión cerrada en otro dispositivo',
             self::OtherSessionsTerminated => 'Se cerraron las demás sesiones',
+            self::AccountCreated => 'Cuenta administrativa creada',
+            self::AccountDeactivated => 'Cuenta desactivada',
+            self::AccountReactivated => 'Cuenta activada de nuevo',
+            self::AccessLinkIssued => 'Enlace para crear una contraseña nueva',
+            self::TwoFactorReset => 'Verificación en dos pasos restablecida por un superadministrador',
             self::RoleChanged => 'Rol administrativo modificado',
             self::AccessDenied => 'Intento de abrir una sección restringida',
         };
@@ -68,12 +78,17 @@ enum SecurityEventType: string
         return match ($this) {
             self::LoginFailed,
             self::EmailChanged,
+            self::AccountCreated,
+            self::AccountDeactivated,
+            self::AccountReactivated,
+            self::AccessLinkIssued,
             self::AccessDenied,
             self::TwoFactorFailed,
             self::TurnstileFailed => 'warning',
 
             self::Lockout,
             self::TwoFactorDisabled,
+            self::TwoFactorReset,
             self::RecoveryCodeUsed,
             self::RoleChanged => 'danger',
 

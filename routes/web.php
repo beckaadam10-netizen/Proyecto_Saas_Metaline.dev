@@ -24,6 +24,7 @@ Route::middleware(['auth', 'verified', 'can:panel.ver', 'two-factor.required'])-
     require __DIR__.'/billing.php';
     require __DIR__.'/reports.php';
     require __DIR__.'/infrastructure.php';
+    require __DIR__.'/security.php';
 });
 
 require __DIR__.'/settings.php';

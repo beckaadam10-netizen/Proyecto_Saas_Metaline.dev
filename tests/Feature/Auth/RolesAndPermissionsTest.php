@@ -101,7 +101,9 @@ class RolesAndPermissionsTest extends TestCase
 
         // Solo quien tiene "usuarios.gestionar" administra cuentas.
         $this->assertTrue($superAdmin->can('viewAny', User::class));
-        $this->assertFalse($admin->can('viewAny', User::class));
+        $this->assertTrue($admin->can('viewAny', User::class));
+        $this->assertFalse($admin->can('create', User::class));
+        $this->assertFalse($support->can('viewAny', User::class));
         $this->assertFalse($support->can('update', $admin));
 
         // Un superadministrador puede gestionar a otro, pero no a sí mismo.

@@ -1,0 +1,38 @@
+<?php
+
+use App\Enums\Permission;
+use App\Http\Controllers\Security\UserController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Seguridad
+|--------------------------------------------------------------------------
+|
+| Se carga dentro del grupo del panel (auth, verified, can:panel.ver,
+| two-factor.required). Cada acción se autoriza además con su policy, y las
+| que cambian accesos piden la contraseña de quien las hace.
+|
+*/
+
+Route::middleware('can:'.Permission::SecurityView->value)
+    ->prefix('seguridad')
+    ->name('security.')
+    ->group(function () {
+        // El resumen llega con el dashboard de seguridad (entrega 8).
+        Route::get('/', fn () => to_route('security.users.index'))->name('index');
+
+        Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
+        Route::get('usuarios/{user}', [UserController::class, 'show'])->name('users.show');
+
+        // Límite por la contraseña que se comprueba en cada una.
+        Route::middleware('throttle:20,1')->group(function () {
+            Route::post('usuarios', [UserController::class, 'store'])->name('users.store');
+            Route::put('usuarios/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::post('usuarios/{user}/desactivar', [UserController::class, 'deactivate'])->name('users.deactivate');
+            Route::post('usuarios/{user}/activar', [UserController::class, 'reactivate'])->name('users.reactivate');
+            Route::post('usuarios/{user}/enlace', [UserController::class, 'accessLink'])->name('users.access-link');
+            Route::post('usuarios/{user}/restablecer-2fa', [UserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
+            Route::post('usuarios/{user}/cerrar-sesiones', [UserController::class, 'closeSessions'])->name('users.close-sessions');
+        });
+    });

@@ -29,6 +29,7 @@ import { index as plansIndex } from '@/routes/plans';
 import { index as productsIndex } from '@/routes/products';
 import { index as projectsIndex } from '@/routes/projects';
 import { index as reportsIndex } from '@/routes/reports';
+import { index as securityIndex } from '@/routes/security';
 import { index as subscriptionsIndex } from '@/routes/subscriptions';
 import type { ModuleNavGroup } from '@/types';
 
@@ -156,6 +157,7 @@ export const moduleGroups: ModuleNavGroup[] = [
                 description: 'Accesos, roles y políticas.',
                 icon: ShieldCheck,
                 permission: 'seguridad.ver',
+                href: securityIndex(),
             },
             {
                 title: 'Reportes',
