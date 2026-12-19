@@ -96,14 +96,14 @@ class DashboardTest extends TestCase
 
     public function test_security_alerts_and_global_activity_are_only_for_security_viewers()
     {
-        $admin = User::factory()->role(Role::Admin)->create();
+        $support = User::factory()->role(Role::Support)->create();
         $other = User::factory()->create();
 
         SecurityEvent::create(['user_id' => $other->id, 'event' => SecurityEventType::Lockout, 'email' => $other->email]);
-        SecurityEvent::create(['user_id' => $admin->id, 'event' => SecurityEventType::Login]);
+        SecurityEvent::create(['user_id' => $support->id, 'event' => SecurityEventType::Login]);
 
-        // Administrador: sin seguridad.ver → sin alerta y solo su actividad.
-        $this->actingAs($admin)->get(route('dashboard'))
+        // Soporte: sin seguridad.ver → sin alerta y solo su actividad.
+        $this->actingAs($support)->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('dashboard.alerts', [])
                 ->has('dashboard.tables.recent_activity.rows', 1)
@@ -125,7 +125,7 @@ class DashboardTest extends TestCase
     public function test_events_outside_the_period_are_excluded()
     {
         $old = SecurityEvent::create(['event' => SecurityEventType::Lockout]);
-        $old->forceFill(['created_at' => now()->subDays(20)])->save();
+        SecurityEvent::query()->whereKey($old->id)->update(['created_at' => now()->subDays(20)]);
 
         $this->actingAs(User::factory()->superAdmin()->create())
             ->get(route('dashboard', ['periodo' => '7d']))

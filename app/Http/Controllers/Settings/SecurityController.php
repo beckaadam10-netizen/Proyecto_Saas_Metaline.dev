@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\SecurityEventType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use App\Models\SecurityEvent;
 use App\Models\User;
+use App\Services\Security\UserSessions;
+use App\Services\SecurityLogger;
 use App\Support\UserAgentSummary;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;
@@ -67,13 +70,20 @@ class SecurityController extends Controller
     /**
      * Update the user's password.
      */
-    public function update(PasswordUpdateRequest $request): RedirectResponse
+    public function update(PasswordUpdateRequest $request, UserSessions $sessions, SecurityLogger $logger): RedirectResponse
     {
         $request->user()->update([
             'password' => $request->password,
         ]);
 
         event(new PasswordUpdatedViaController($request->user()));
+
+        // Las demás sesiones pudieron abrirse con la clave anterior.
+        $closed = $sessions->close($request->user(), $request->session()->getId());
+
+        if ($closed > 0) {
+            $logger->record(SecurityEventType::OtherSessionsTerminated, $request->user(), metadata: ['sesiones_cerradas' => $closed, 'motivo' => 'cambio de contraseña']);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Password updated.')]);
 

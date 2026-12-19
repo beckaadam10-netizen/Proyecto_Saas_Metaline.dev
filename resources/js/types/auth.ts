@@ -56,7 +56,17 @@ export type Permission =
     | 'reportes.ver'
     | 'auditoria.ver'
     | 'seguridad.ver'
-    | 'usuarios.gestionar';
+    | 'usuarios.gestionar'
+    | 'seguridad.usuarios.ver'
+    | 'seguridad.sesiones.ver'
+    | 'seguridad.sesiones.revocar'
+    | 'seguridad.eventos.revisar'
+    | 'seguridad.incidentes.ver'
+    | 'seguridad.incidentes.gestionar'
+    | 'seguridad.api.ver'
+    | 'seguridad.api.gestionar'
+    | 'seguridad.politicas.ver'
+    | 'seguridad.configurar';
 
 /** Configuración pública de Cloudflare Turnstile (nunca incluye la clave secreta). */
 export type TurnstileConfig = {

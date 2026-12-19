@@ -56,6 +56,16 @@ enum Permission: string
 
     case SecurityView = 'seguridad.ver';
     case UsersManage = 'usuarios.gestionar';
+    case SecurityUsersView = 'seguridad.usuarios.ver';
+    case SecuritySessionsView = 'seguridad.sesiones.ver';
+    case SecuritySessionsRevoke = 'seguridad.sesiones.revocar';
+    case SecurityEventsReview = 'seguridad.eventos.revisar';
+    case SecurityIncidentsView = 'seguridad.incidentes.ver';
+    case SecurityIncidentsManage = 'seguridad.incidentes.gestionar';
+    case SecurityApiView = 'seguridad.api.ver';
+    case SecurityApiManage = 'seguridad.api.gestionar';
+    case SecurityPoliciesView = 'seguridad.politicas.ver';
+    case SecurityConfigure = 'seguridad.configurar';
 
     public function label(): string
     {
@@ -97,6 +107,16 @@ enum Permission: string
             self::AuditView => 'Ver auditoría',
             self::SecurityView => 'Ver eventos de seguridad',
             self::UsersManage => 'Gestionar usuarios y roles',
+            self::SecurityUsersView => 'Ver cuentas administrativas',
+            self::SecuritySessionsView => 'Ver sesiones activas',
+            self::SecuritySessionsRevoke => 'Cerrar sesiones de otras cuentas',
+            self::SecurityEventsReview => 'Revisar eventos de seguridad',
+            self::SecurityIncidentsView => 'Ver incidentes de seguridad',
+            self::SecurityIncidentsManage => 'Gestionar incidentes de seguridad',
+            self::SecurityApiView => 'Ver credenciales de API',
+            self::SecurityApiManage => 'Gestionar credenciales de API',
+            self::SecurityPoliciesView => 'Ver políticas de seguridad',
+            self::SecurityConfigure => 'Cambiar la configuración de seguridad',
         };
     }
 }

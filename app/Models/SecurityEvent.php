@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SecurityEventType;
+use App\Models\Concerns\AppendOnly;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,10 @@ use Illuminate\Support\Carbon;
  */
 class SecurityEvent extends Model
 {
-    use MassPrunable;
+    use AppendOnly, MassPrunable;
+
+    /** Ningún dato cambia después de registrarse. */
+    protected const EDITABLE = [];
 
     /** Meses que se conservan los registros. */
     public const RETENTION_MONTHS = 12;

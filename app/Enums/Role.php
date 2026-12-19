@@ -34,12 +34,15 @@ enum Role: string
             // Acceso total.
             self::SuperAdmin => Permission::cases(),
 
-            // Todo, excepto gestionar usuarios/roles y los eventos de seguridad.
+            // Todo, excepto controlar accesos. Un permiso nuevo que dé control
+            // sobre cuentas, credenciales o configuración debe sumarse aquí.
             self::Admin => array_values(array_filter(
                 Permission::cases(),
                 fn (Permission $permission) => ! in_array($permission, [
                     Permission::UsersManage,
-                    Permission::SecurityView,
+                    Permission::SecuritySessionsRevoke,
+                    Permission::SecurityApiManage,
+                    Permission::SecurityConfigure,
                 ], true),
             )),
 

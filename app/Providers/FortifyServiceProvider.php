@@ -6,10 +6,12 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\DisableRememberMe;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\GenericPasswordResetLinkResponse;
+use App\Models\User;
 use App\Services\TurnstileVerifier;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -56,6 +58,22 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        // Igual que Fortify, pero una cuenta desactivada no entra. Responde como
+        // una contraseña incorrecta, para no revelar el estado de la cuenta.
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $provider = Auth::guard('web')->getProvider();
+            $credentials = $request->only(Fortify::username(), 'password');
+            $user = $provider->retrieveByCredentials($credentials);
+
+            if (! $user instanceof User || ! $provider->validateCredentials($user, $credentials) || $user->isDeactivated()) {
+                return null;
+            }
+
+            $provider->rehashPasswordIfRequired($user, $credentials);
+
+            return $user;
+        });
     }
 
     /**
@@ -132,11 +150,15 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip());
+            $account = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
+            $throttleKey = $account.'|'.$request->ip();
 
             return [
                 // Por cuenta: frena ataques dirigidos a un correo concreto.
                 Limit::perMinute(5)->by($throttleKey)
+                    ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, Fortify::username(), 'auth.throttle')),
+                // Por cuenta desde cualquier IP: frena ataques repartidos entre muchas.
+                Limit::perMinutes(15, 30)->by('login-cuenta|'.$account)
                     ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, Fortify::username(), 'auth.throttle')),
                 // Por IP: frena el relleno de credenciales con muchos correos distintos.
                 Limit::perMinute(20)->by('login-ip|'.$request->ip())

@@ -6,6 +6,7 @@ use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -28,6 +29,10 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        return [
+            ...$this->profileRules($this->user()->id),
+            // El correo sirve para recuperar el acceso: cambiarlo exige la contraseña.
+            'current_password' => [Rule::requiredIf($this->input('email') !== $this->user()->email), 'nullable', 'current_password'],
+        ];
     }
 }

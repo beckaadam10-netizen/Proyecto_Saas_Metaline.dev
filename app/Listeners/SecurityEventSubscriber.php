@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Enums\SecurityEventType;
 use App\Events\TurnstileFailed;
+use App\Models\User;
 use App\Services\SecurityLogger;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
@@ -39,11 +40,12 @@ class SecurityEventSubscriber
     {
         $events->listen(Login::class, fn (Login $event) => $this->logger->record(SecurityEventType::Login, $event->user));
 
-        $events->listen(Failed::class, fn (Failed $event) => $this->logger->record(
-            SecurityEventType::LoginFailed,
-            $event->user,
-            is_string($event->credentials['email'] ?? null) ? $event->credentials['email'] : null,
-        ));
+        $events->listen(Failed::class, function (Failed $event) {
+            $email = is_string($event->credentials['email'] ?? null) ? $event->credentials['email'] : null;
+
+            // Fortify no dice de quién era la cuenta: se busca por el correo.
+            $this->logger->record(SecurityEventType::LoginFailed, $event->user ?? User::query()->where('email', $email)->first(), $email);
+        });
 
         $events->listen(Lockout::class, fn (Lockout $event) => $this->logger->record(
             SecurityEventType::Lockout,

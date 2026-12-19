@@ -42,14 +42,14 @@ class RolesAndPermissionsTest extends TestCase
         }
     }
 
-    public function test_admin_cannot_manage_users_or_view_security_events()
+    public function test_admin_consults_security_without_managing_users()
     {
         $user = User::factory()->role(Role::Admin)->create();
 
         $this->assertTrue($user->can(Permission::ClientsManage->value));
         $this->assertTrue($user->can(Permission::InfrastructureManage->value));
         $this->assertFalse($user->can(Permission::UsersManage->value));
-        $this->assertFalse($user->can(Permission::SecurityView->value));
+        $this->assertTrue($user->can(Permission::SecurityView->value));
     }
 
     public function test_support_and_billing_have_scoped_permissions()

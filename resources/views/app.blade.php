@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         {{-- Aplica el tema antes de pintar la página. Modo claro por defecto; "system" sigue al sistema operativo. --}}
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function() {
                 const appearance = @json($appearance ?? 'light');
 

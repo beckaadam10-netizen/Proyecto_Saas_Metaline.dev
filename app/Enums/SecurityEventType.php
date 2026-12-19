@@ -25,11 +25,13 @@ enum SecurityEventType: string
     case PasswordReset = 'password_reset';
     case PasswordChanged = 'password_changed';
     case EmailVerified = 'email_verified';
+    case EmailChanged = 'email_changed';
 
     case SessionTerminated = 'session_terminated';
     case OtherSessionsTerminated = 'other_sessions_terminated';
 
     case RoleChanged = 'role_changed';
+    case AccessDenied = 'access_denied';
 
     public function label(): string
     {
@@ -50,9 +52,11 @@ enum SecurityEventType: string
             self::PasswordReset => 'Contraseña restablecida',
             self::PasswordChanged => 'Contraseña cambiada',
             self::EmailVerified => 'Correo electrónico verificado',
+            self::EmailChanged => 'Correo de acceso cambiado',
             self::SessionTerminated => 'Sesión cerrada en otro dispositivo',
             self::OtherSessionsTerminated => 'Se cerraron las demás sesiones',
             self::RoleChanged => 'Rol administrativo modificado',
+            self::AccessDenied => 'Intento de abrir una sección restringida',
         };
     }
 
@@ -63,6 +67,8 @@ enum SecurityEventType: string
     {
         return match ($this) {
             self::LoginFailed,
+            self::EmailChanged,
+            self::AccessDenied,
             self::TwoFactorFailed,
             self::TurnstileFailed => 'warning',
 

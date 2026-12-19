@@ -21,6 +21,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $name
  * @property string $email
  * @property Role|null $role
+ * @property Carbon|null $deactivated_at
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -49,6 +50,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
+            'deactivated_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
@@ -56,6 +58,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function hasPermission(Permission $permission): bool
     {
         return $this->role?->hasPermission($permission) ?? false;
+    }
+
+    /** Sin acceso: no puede iniciar sesión ni seguir en una abierta. */
+    public function isDeactivated(): bool
+    {
+        return $this->deactivated_at !== null;
     }
 
     public function isSuperAdmin(): bool
