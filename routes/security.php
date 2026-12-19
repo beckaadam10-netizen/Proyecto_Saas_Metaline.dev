@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\Security\SessionController;
 use App\Http\Controllers\Security\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,8 @@ Route::middleware('can:'.Permission::SecurityView->value)
         Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
         Route::get('usuarios/{user}', [UserController::class, 'show'])->name('users.show');
 
+        Route::get('sesiones', [SessionController::class, 'index'])->name('sessions.index');
+
         // Límite por la contraseña que se comprueba en cada una.
         Route::middleware('throttle:20,1')->group(function () {
             Route::post('usuarios', [UserController::class, 'store'])->name('users.store');
@@ -34,5 +37,6 @@ Route::middleware('can:'.Permission::SecurityView->value)
             Route::post('usuarios/{user}/enlace', [UserController::class, 'accessLink'])->name('users.access-link');
             Route::post('usuarios/{user}/restablecer-2fa', [UserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
             Route::post('usuarios/{user}/cerrar-sesiones', [UserController::class, 'closeSessions'])->name('users.close-sessions');
+            Route::delete('sesiones/{user}/{key}', [SessionController::class, 'destroy'])->where('key', '[a-f0-9]{64}')->name('sessions.destroy');
         });
     });

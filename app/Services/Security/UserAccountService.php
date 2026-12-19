@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\EmailAddressChanged;
 use App\Services\AuditLogger;
 use App\Services\SecurityLogger;
+use App\Support\UserAgentSummary;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -187,6 +188,18 @@ class UserAccountService
         $this->log(SecurityEventType::OtherSessionsTerminated, $user, $actor, ['sesiones_cerradas' => $closed]);
 
         return $closed;
+    }
+
+    /**
+     * @param  object{id: string, ip_address: string|null, user_agent: string|null}  $session
+     */
+    public function closeSession(User $user, object $session, User $actor): void
+    {
+        $device = UserAgentSummary::from($session->user_agent)['label'];
+
+        $this->sessions->delete($session->id);
+        $this->audit->record($user, 'session_closed', "{$device}, IP ".($session->ip_address ?? 'sin dato'));
+        $this->log(SecurityEventType::SessionTerminated, $user, $actor, ['dispositivo' => $device, 'ip_sesion' => $session->ip_address]);
     }
 
     private function lock(User $user): User

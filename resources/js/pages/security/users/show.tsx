@@ -1,4 +1,4 @@
-import { Head, setLayoutProps, usePage } from '@inertiajs/react';
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
 import {
     Ban,
     Check,
@@ -39,6 +39,7 @@ import {
     resetTwoFactor,
     show,
 } from '@/routes/security/users';
+import { index as sessionsIndex } from '@/routes/security/sessions';
 import type { AdminAccount, HistoryEntry, Option } from '@/types';
 
 type Props = {
@@ -64,6 +65,7 @@ const EVENTS: HistoryEvents = {
         icon: Smartphone,
     },
     sessions_closed: { label: 'Sesiones cerradas', icon: LogOut },
+    session_closed: { label: 'Sesión cerrada', icon: LogOut },
 };
 
 export default function UsersShow({
@@ -189,6 +191,25 @@ export default function UsersShow({
                 </header>
 
                 {link && <AccessLink link={link} name={user.name} />}
+
+                {openSessions > 0 && (
+                    <Notice icon={LogOut}>
+                        <span className="flex flex-wrap items-center justify-between gap-3">
+                            {openSessions === 1
+                                ? 'Tiene 1 sesión abierta.'
+                                : `Tiene ${openSessions} sesiones abiertas.`}
+                            <Button variant="outline" size="sm" asChild>
+                                <Link
+                                    href={sessionsIndex({
+                                        query: { usuario: user.id },
+                                    })}
+                                >
+                                    Ver dispositivos
+                                </Link>
+                            </Button>
+                        </span>
+                    </Notice>
+                )}
 
                 {user.status === 'pendiente' && !link && (
                     <Notice icon={ShieldCheck}>

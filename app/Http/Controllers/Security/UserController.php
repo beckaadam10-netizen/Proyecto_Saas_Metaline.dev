@@ -12,11 +12,11 @@ use App\Models\SecurityEvent;
 use App\Models\User;
 use App\Rules\WithoutSecrets;
 use App\Services\Security\UserAccountService;
+use App\Services\Security\UserSessions;
 use App\Support\SecurityPresenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -27,7 +27,7 @@ use Inertia\Response;
  */
 class UserController extends Controller
 {
-    public function __construct(private UserAccountService $accounts) {}
+    public function __construct(private UserAccountService $accounts, private UserSessions $sessions) {}
 
     public function index(Request $request): Response
     {
@@ -84,8 +84,7 @@ class UserController extends Controller
         return Inertia::render('security/users/show', [
             'user' => SecurityPresenter::user($user),
             'isSelf' => $user->is($actor),
-            'openSessions' => DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)
-                ->where('last_activity', '>=', now()->subMinutes((int) config('session.lifetime'))->timestamp)->count(),
+            'openSessions' => $this->sessions->open()->where('user_id', $user->id)->count(),
             'events' => $actor->hasPermission(Permission::SecurityView)
                 ? SecurityEvent::query()->where('user_id', $user->id)->latest('created_at')->latest('id')->limit(30)->get()->map(fn (SecurityEvent $event) => SecurityPresenter::event($event))
                 : [],
