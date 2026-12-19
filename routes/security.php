@@ -3,6 +3,7 @@
 use App\Enums\Permission;
 use App\Http\Controllers\Security\ActivityController;
 use App\Http\Controllers\Security\EventController;
+use App\Http\Controllers\Security\IncidentController;
 use App\Http\Controllers\Security\SessionController;
 use App\Http\Controllers\Security\UserController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,14 @@ Route::middleware('can:'.Permission::SecurityView->value)
 
         Route::get('eventos', [EventController::class, 'index'])->name('events.index');
         Route::post('eventos/{securityEvent}/revision', [EventController::class, 'review'])->name('events.review');
+
+        // Sin ruta para eliminar: un incidente se cierra y conserva su historial.
+        Route::get('incidentes', [IncidentController::class, 'index'])->name('incidents.index');
+        Route::post('incidentes', [IncidentController::class, 'store'])->name('incidents.store');
+        Route::get('incidentes/{securityIncident}', [IncidentController::class, 'show'])->name('incidents.show');
+        Route::put('incidentes/{securityIncident}', [IncidentController::class, 'update'])->name('incidents.update');
+        Route::post('incidentes/{securityIncident}/estado', [IncidentController::class, 'status'])->name('incidents.status');
+        Route::post('incidentes/{securityIncident}/seguimiento', [IncidentController::class, 'follow'])->name('incidents.follow');
 
         // Límite por la contraseña que se comprueba en cada una.
         Route::middleware('throttle:20,1')->group(function () {

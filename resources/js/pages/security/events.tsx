@@ -1,5 +1,12 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { CircleCheck, Flag, Search, ShieldCheck, X } from 'lucide-react';
+import {
+    CircleCheck,
+    Flag,
+    Search,
+    ShieldAlert,
+    ShieldCheck,
+    X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Pagination } from '@/components/pagination';
 import { DefinitionList } from '@/components/records/facts';
@@ -23,6 +30,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { formatDateTime } from '@/lib/format';
 import { index, review } from '@/routes/security/events';
+import {
+    index as incidentsIndex,
+    show as showIncident,
+} from '@/routes/security/incidents';
 import { show as showUser } from '@/routes/security/users';
 import type {
     Option,
@@ -51,6 +62,7 @@ type Props = {
     types: Option[];
     users: Option[];
     canReview: boolean;
+    canCreateIncident: boolean;
     errors: Partial<Record<keyof Filters, string>>;
 };
 
@@ -78,6 +90,7 @@ export default function SecurityEvents({
     types,
     users,
     canReview,
+    canCreateIncident,
     errors,
 }: Props) {
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -291,6 +304,7 @@ export default function SecurityEvents({
                         <Detail
                             item={selected}
                             canReview={canReview}
+                            canCreateIncident={canCreateIncident}
                             onDone={() => setSelectedId(null)}
                         />
                     )}
@@ -321,10 +335,12 @@ function ReviewMark({ review }: { review: SecurityEventDetail['review'] }) {
 function Detail({
     item,
     canReview,
+    canCreateIncident,
     onDone,
 }: {
     item: SecurityEventDetail;
     canReview: boolean;
+    canCreateIncident: boolean;
     onDone: () => void;
 }) {
     return (
@@ -362,6 +378,34 @@ function Detail({
                     ),
                 ]}
             />
+
+            {item.incident ? (
+                <p className="text-sm">
+                    Se sigue en el incidente{' '}
+                    <Link
+                        href={showIncident(item.incident.id)}
+                        className="underline underline-offset-2"
+                    >
+                        {item.incident.code}
+                    </Link>
+                    .
+                </p>
+            ) : (
+                canCreateIncident && (
+                    <div>
+                        <Button variant="outline" size="sm" asChild>
+                            <Link
+                                href={incidentsIndex({
+                                    query: { evento: item.id },
+                                })}
+                            >
+                                <ShieldAlert />
+                                Crear incidente
+                            </Link>
+                        </Button>
+                    </div>
+                )
+            )}
 
             {item.review === 'revisado' && (
                 <p className="text-sm text-muted-foreground">

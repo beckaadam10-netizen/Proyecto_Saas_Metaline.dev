@@ -7,6 +7,7 @@ use App\Enums\SecurityEventType;
 use App\Enums\SecurityLevel;
 use App\Http\Controllers\Controller;
 use App\Models\SecurityEvent;
+use App\Models\SecurityIncident;
 use App\Models\User;
 use App\Rules\WithoutSecrets;
 use App\Services\AuditLogger;
@@ -55,7 +56,7 @@ class EventController extends Controller
 
         return Inertia::render('security/events', [
             'events' => (clone $query)
-                ->with(['user:id,name', 'reviewer:id,name'])
+                ->with(['user:id,name', 'reviewer:id,name', 'incident:id,code'])
                 ->when($filters['gravedad'] ?? null, fn (Builder $query, string $level) => $query->where('level', $level))
                 ->latest('created_at')->latest('id')
                 ->paginate(30)->withQueryString()
@@ -66,6 +67,7 @@ class EventController extends Controller
             'levels' => SecurityLevel::options(),
             'types' => array_map(fn (SecurityEventType $type) => ['value' => $type->value, 'label' => $type->label()], SecurityEventType::cases()),
             'users' => User::query()->orderBy('name')->get(['id', 'name'])->map(fn (User $user) => ['value' => (string) $user->id, 'label' => $user->name]),
+            'canCreateIncident' => $request->user()->can('create', SecurityIncident::class),
             'canReview' => $request->user()->can(Permission::SecurityEventsReview->value),
         ]);
     }

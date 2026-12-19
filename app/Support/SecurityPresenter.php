@@ -76,6 +76,7 @@ final class SecurityPresenter
             'reviewNote' => $event->review_note,
             'reviewedAt' => $event->reviewed_at?->toIso8601String(),
             'reviewedBy' => $event->reviewer?->name,
+            'incident' => $event->security_incident_id && $event->incident ? ['id' => $event->incident->id, 'code' => $event->incident->code] : null,
         ];
     }
 

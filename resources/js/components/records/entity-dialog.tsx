@@ -29,6 +29,7 @@ export function EntityDialog({
     submitLabel,
     form,
     showPrimaryToggle = false,
+    defaultOpen = false,
     children,
 }: {
     trigger: ReactNode;
@@ -38,9 +39,11 @@ export function EntityDialog({
     form: FormDefinition;
     /** Casilla "marcar como principal". */
     showPrimaryToggle?: boolean;
+    /** Abierto al llegar a la página. */
+    defaultOpen?: boolean;
     children: (errors: Record<string, string>) => ReactNode;
 }) {
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(defaultOpen);
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

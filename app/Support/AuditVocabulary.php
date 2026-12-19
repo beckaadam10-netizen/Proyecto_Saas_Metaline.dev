@@ -24,6 +24,7 @@ use App\Models\ProductCategory;
 use App\Models\ProjectQuotation;
 use App\Models\SaasProduct;
 use App\Models\SecurityEvent;
+use App\Models\SecurityIncident;
 use App\Models\Server;
 use App\Models\Subscription;
 use App\Models\SupportTicket;
@@ -54,6 +55,7 @@ final class AuditVocabulary
     /** Modelo => [módulo, nombre, ruta de su ficha]. */
     private const SUBJECTS = [
         SecurityEvent::class => ['seguridad', 'Evento', null],
+        SecurityIncident::class => ['seguridad', 'Incidente', 'security.incidents.show'],
         User::class => ['usuarios', 'Cuenta', 'security.users.show'],
         Client::class => ['clientes', 'Cliente', 'clients.show'],
         SaasProduct::class => ['productos', 'Producto', 'products.show'],
@@ -93,6 +95,8 @@ final class AuditVocabulary
         'session_closed' => 'Sesión cerrada',
         'sessions_closed' => 'Sesiones cerradas',
         'acknowledged' => 'Alerta atendida',
+        'assigned' => 'Responsable asignado',
+        'corrective_action' => 'Acción correctiva',
         'reviewed' => 'Evento de seguridad revisado',
         'marked_for_review' => 'Evento de seguridad por revisar',
         'activated' => 'Primer período registrado',
@@ -218,6 +222,7 @@ final class AuditVocabulary
             ...ClientPresenter::FIELD_LABELS,
             // Los que significan cosas distintas según el módulo.
             'name' => 'Nombre', 'email' => 'Correo', 'role' => 'Rol', 'type' => 'Tipo', 'status' => 'Estado', 'notes' => 'Observaciones',
+            'level' => 'Gravedad', 'detected_at' => 'Detectado el', 'assigned_to' => 'Responsable', 'title' => 'Título', 'description' => 'Descripción',
             'checks_enabled' => 'Revisión automática', 'failures_to_alert' => 'Fallos para avisar', 'expiry_notice_days' => 'Días de aviso', 'slow_ms' => 'Respuesta lenta (ms)',
         ];
 

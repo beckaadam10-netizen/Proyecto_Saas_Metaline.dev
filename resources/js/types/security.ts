@@ -1,6 +1,8 @@
 /**
  * Módulo de seguridad (App\Support\SecurityPresenter).
  */
+import type { Option } from './common';
+
 export type AccountStatus = 'activa' | 'pendiente' | 'desactivada';
 
 export type AdminAccount = {
@@ -86,4 +88,61 @@ export type SecurityEventDetail = {
     reviewNote: string | null;
     reviewedAt: string | null;
     reviewedBy: string | null;
+    /** Incidente en el que se sigue. */
+    incident: { id: number; code: string } | null;
+};
+
+export type IncidentStatus =
+    | 'abierto'
+    | 'investigacion'
+    | 'tratamiento'
+    | 'resuelto'
+    | 'cerrado';
+
+export type Incident = {
+    id: number;
+    code: string;
+    title: string;
+    type: string;
+    typeLabel: string;
+    level: SecurityLevel;
+    levelLabel: string;
+    status: IncidentStatus;
+    statusLabel: string;
+    detectedAt: string;
+    assignee: string | null;
+};
+
+export type IncidentUpdate = {
+    id: number;
+    kind: 'observacion' | 'accion' | 'estado' | 'responsable' | 'datos';
+    summary: string | null;
+    body: string | null;
+    user: string;
+    at: string;
+};
+
+export type IncidentDetail = Incident & {
+    description: string;
+    assignedTo: number | null;
+    resolvedAt: string | null;
+    closedAt: string | null;
+    createdBy: string | null;
+    createdAt: string | null;
+    updates: IncidentUpdate[];
+    events: SecurityEventDetail[];
+};
+
+export type IncidentFormOptions = {
+    types: Option[];
+    levels: Option[];
+    assignees: Option[];
+};
+
+export type IncidentFromEvent = {
+    eventId: number;
+    title: string;
+    description: string;
+    level: string;
+    detectedAt: string;
 };

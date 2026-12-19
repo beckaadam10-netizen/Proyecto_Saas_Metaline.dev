@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $review_note
  * @property Carbon|null $reviewed_at
  * @property int|null $reviewed_by
+ * @property int|null $security_incident_id
  * @property Carbon $created_at
  */
 class SecurityEvent extends Model
@@ -34,7 +35,7 @@ class SecurityEvent extends Model
     use AppendOnly, MassPrunable;
 
     /** Lo ocurrido no cambia; solo se anota si alguien lo revisó. */
-    protected const EDITABLE = ['review', 'review_note', 'reviewed_at', 'reviewed_by'];
+    protected const EDITABLE = ['review', 'review_note', 'reviewed_at', 'reviewed_by', 'security_incident_id'];
 
     public const REVIEW_PENDING = 'pendiente';
 
@@ -72,6 +73,14 @@ class SecurityEvent extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /**
+     * @return BelongsTo<SecurityIncident, $this>
+     */
+    public function incident(): BelongsTo
+    {
+        return $this->belongsTo(SecurityIncident::class, 'security_incident_id');
     }
 
     protected static function booted(): void
