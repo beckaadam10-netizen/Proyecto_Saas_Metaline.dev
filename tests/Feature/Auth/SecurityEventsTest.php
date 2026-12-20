@@ -127,7 +127,7 @@ class SecurityEventsTest extends TestCase
     public function test_events_older_than_the_retention_period_are_pruned()
     {
         $old = SecurityEvent::create(['event' => SecurityEventType::Login]);
-        SecurityEvent::query()->whereKey($old->id)->update(['created_at' => now()->subMonths(SecurityEvent::RETENTION_MONTHS + 1)]);
+        SecurityEvent::query()->whereKey($old->id)->update(['created_at' => now()->subMonths(13)]);
         $recent = SecurityEvent::create(['event' => SecurityEventType::Login]);
 
         $this->artisan('model:prune', ['--model' => [SecurityEvent::class]])->assertSuccessful();

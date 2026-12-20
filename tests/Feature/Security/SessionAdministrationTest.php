@@ -28,7 +28,7 @@ class SessionAdministrationTest extends TestCase
         parent::setUp();
 
         $this->travelTo('2026-03-10 10:00:00');
-        $this->boss = User::factory()->superAdmin()->create();
+        $this->boss = User::factory()->superAdmin()->create(['name' => 'Jefe', 'email' => 'jefe@metaline.test']);
         $this->ana = User::factory()->role(Role::Support)->create(['name' => 'Ana']);
         $this->actingAs($this->boss);
     }

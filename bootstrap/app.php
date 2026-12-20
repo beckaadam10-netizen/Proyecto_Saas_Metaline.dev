@@ -2,6 +2,7 @@
 
 use App\Enums\SecurityEventType;
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\ApplySecuritySettings;
 use App\Http\Middleware\AuthenticateInstallation;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\HandleAppearance;
@@ -28,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Antes de abrir la sesión, para que rija su duración configurada.
+        $middleware->append(ApplySecuritySettings::class);
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [

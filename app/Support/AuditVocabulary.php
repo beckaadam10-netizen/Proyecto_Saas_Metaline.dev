@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Controllers\Security\PolicyController;
 use App\Models\ApiCredential;
 use App\Models\Backup;
 use App\Models\BackupSchedule;
@@ -26,6 +27,7 @@ use App\Models\ProjectQuotation;
 use App\Models\SaasProduct;
 use App\Models\SecurityEvent;
 use App\Models\SecurityIncident;
+use App\Models\SecuritySettings;
 use App\Models\Server;
 use App\Models\Subscription;
 use App\Models\SupportTicket;
@@ -58,6 +60,7 @@ final class AuditVocabulary
         SecurityEvent::class => ['seguridad', 'Evento', null],
         SecurityIncident::class => ['seguridad', 'Incidente', 'security.incidents.show'],
         ApiCredential::class => ['seguridad', 'Credencial de API', 'security.api.show'],
+        SecuritySettings::class => ['seguridad', 'Configuración', null],
         User::class => ['usuarios', 'Cuenta', 'security.users.show'],
         Client::class => ['clientes', 'Cliente', 'clients.show'],
         SaasProduct::class => ['productos', 'Producto', 'products.show'],
@@ -227,6 +230,7 @@ final class AuditVocabulary
             // Los que significan cosas distintas según el módulo.
             'name' => 'Nombre', 'email' => 'Correo', 'role' => 'Rol', 'type' => 'Tipo', 'status' => 'Estado', 'notes' => 'Observaciones',
             'key_id' => 'Clave', 'expires_at' => 'Vence', 'installation_id' => 'Instalación',
+            ...array_map(ucfirst(...), PolicyController::LABELS),
             'level' => 'Gravedad', 'detected_at' => 'Detectado el', 'assigned_to' => 'Responsable', 'title' => 'Título', 'description' => 'Descripción',
             'checks_enabled' => 'Revisión automática', 'failures_to_alert' => 'Fallos para avisar', 'expiry_notice_days' => 'Días de aviso', 'slow_ms' => 'Respuesta lenta (ms)',
         ];

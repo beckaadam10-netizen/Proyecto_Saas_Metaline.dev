@@ -38,6 +38,7 @@ enum SecurityEventType: string
     case RoleChanged = 'role_changed';
     case AccessDenied = 'access_denied';
 
+    case SettingsChanged = 'settings_changed';
     case ApiAuthFailed = 'api_auth_failed';
     case ApiReplay = 'api_replay';
     case ApiCredentialCreated = 'api_credential_created';
@@ -73,6 +74,7 @@ enum SecurityEventType: string
             self::TwoFactorReset => 'Verificación en dos pasos restablecida por un superadministrador',
             self::RoleChanged => 'Rol administrativo modificado',
             self::AccessDenied => 'Intento de abrir una sección restringida',
+            self::SettingsChanged => 'Configuración de seguridad modificada',
             self::ApiAuthFailed => 'Solicitud de API rechazada',
             self::ApiReplay => 'Solicitud de API repetida',
             self::ApiCredentialCreated => 'Credencial de API creada',
@@ -114,6 +116,7 @@ enum SecurityEventType: string
             self::TwoFactorReset,
             self::RecoveryCodeUsed,
             self::ApiReplay,
+            self::SettingsChanged,
             self::RoleChanged => SecurityLevel::High,
 
             default => SecurityLevel::Info,

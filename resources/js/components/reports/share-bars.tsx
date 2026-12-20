@@ -72,7 +72,7 @@ export function ShareBars({
                                     <div
                                         className="h-full rounded-full bg-chart-1"
                                         style={{
-                                            width: `${Math.max(share, 1.5)}%`,
+                                            width: `${row.value === 0 ? 0 : Math.max(share, 1.5)}%`,
                                         }}
                                     />
                                 </div>

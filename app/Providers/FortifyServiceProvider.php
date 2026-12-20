@@ -6,6 +6,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\DisableRememberMe;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\GenericPasswordResetLinkResponse;
+use App\Models\SecuritySettings;
 use App\Models\User;
 use App\Services\TurnstileVerifier;
 use Illuminate\Auth\Events\Lockout;
@@ -155,10 +156,10 @@ class FortifyServiceProvider extends ServiceProvider
 
             return [
                 // Por cuenta: frena ataques dirigidos a un correo concreto.
-                Limit::perMinute(5)->by($throttleKey)
+                Limit::perMinute(SecuritySettings::current()->login_per_minute)->by($throttleKey)
                     ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, Fortify::username(), 'auth.throttle')),
                 // Por cuenta desde cualquier IP: frena ataques repartidos entre muchas.
-                Limit::perMinutes(15, 30)->by('login-cuenta|'.$account)
+                Limit::perMinutes(15, SecuritySettings::current()->login_per_account)->by('login-cuenta|'.$account)
                     ->response(fn (Request $request, array $headers) => $this->lockoutResponse($request, $headers, Fortify::username(), 'auth.throttle')),
                 // Por IP: frena el relleno de credenciales con muchos correos distintos.
                 Limit::perMinute(20)->by('login-ip|'.$request->ip())

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\Permission;
 use App\Listeners\SecurityEventSubscriber;
+use App\Models\SecuritySettings;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -40,8 +41,8 @@ class AppServiceProvider extends ServiceProvider
 
         // API de instalaciones: por clave y origen (nadie agota el cupo de otro), y por IP.
         RateLimiter::for('installations', fn (Request $request) => [
-            Limit::perMinute(60)->by('api-clave|'.Str::limit((string) $request->header('X-Metaline-Key'), 40, '').'|'.$request->ip()),
-            Limit::perMinute(120)->by('api-ip|'.$request->ip()),
+            Limit::perMinute(SecuritySettings::current()->api_per_minute)->by('api-clave|'.Str::limit((string) $request->header('X-Metaline-Key'), 40, '').'|'.$request->ip()),
+            Limit::perMinute(SecuritySettings::current()->api_per_minute * 2)->by('api-ip|'.$request->ip()),
         ]);
 
         // Bitácora de seguridad: escucha los eventos de Laravel y Fortify.
@@ -98,7 +99,7 @@ class AppServiceProvider extends ServiceProvider
         // La consulta de filtraciones (uncompromised) usa un servicio externo,
         // por eso solo se activa en producción.
         Password::defaults(function (): Password {
-            $rule = Password::min(12)
+            $rule = Password::min(SecuritySettings::current()->password_min)
                 ->mixedCase()
                 ->letters()
                 ->numbers()

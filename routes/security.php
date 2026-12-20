@@ -5,6 +5,8 @@ use App\Http\Controllers\Security\ActivityController;
 use App\Http\Controllers\Security\ApiCredentialController;
 use App\Http\Controllers\Security\EventController;
 use App\Http\Controllers\Security\IncidentController;
+use App\Http\Controllers\Security\OverviewController;
+use App\Http\Controllers\Security\PolicyController;
 use App\Http\Controllers\Security\SessionController;
 use App\Http\Controllers\Security\UserController;
 use Illuminate\Support\Facades\Route;
@@ -24,8 +26,7 @@ Route::middleware('can:'.Permission::SecurityView->value)
     ->prefix('seguridad')
     ->name('security.')
     ->group(function () {
-        // El resumen llega con el dashboard de seguridad (entrega 8).
-        Route::get('/', fn () => to_route('security.users.index'))->name('index');
+        Route::get('/', OverviewController::class)->name('index');
 
         Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
         Route::get('usuarios/{user}', [UserController::class, 'show'])->name('users.show');
@@ -49,6 +50,9 @@ Route::middleware('can:'.Permission::SecurityView->value)
         Route::get('api', [ApiCredentialController::class, 'index'])->name('api.index');
         Route::get('api/{credential}', [ApiCredentialController::class, 'show'])->name('api.show');
 
+        Route::get('politicas', [PolicyController::class, 'index'])->name('policies');
+        Route::get('configuracion', [PolicyController::class, 'edit'])->name('settings');
+
         // Límite por la contraseña que se comprueba en cada una.
         Route::middleware('throttle:20,1')->group(function () {
             Route::post('usuarios', [UserController::class, 'store'])->name('users.store');
@@ -61,6 +65,7 @@ Route::middleware('can:'.Permission::SecurityView->value)
             Route::post('api', [ApiCredentialController::class, 'store'])->name('api.store');
             Route::post('api/{credential}/rotar', [ApiCredentialController::class, 'rotate'])->name('api.rotate');
             Route::post('api/{credential}/revocar', [ApiCredentialController::class, 'revoke'])->name('api.revoke');
+            Route::put('configuracion', [PolicyController::class, 'update'])->name('settings.update');
             Route::delete('sesiones/{user}/{key}', [SessionController::class, 'destroy'])->where('key', '[a-f0-9]{64}')->name('sessions.destroy');
         });
     });

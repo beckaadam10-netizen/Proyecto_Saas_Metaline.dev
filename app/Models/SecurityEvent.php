@@ -41,9 +41,6 @@ class SecurityEvent extends Model
 
     public const REVIEW_DONE = 'revisado';
 
-    /** Meses que se conservan los registros. */
-    public const RETENTION_MONTHS = 12;
-
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
@@ -108,6 +105,6 @@ class SecurityEvent extends Model
      */
     public function prunable(): Builder
     {
-        return static::where('created_at', '<', now()->subMonths(self::RETENTION_MONTHS));
+        return static::where('created_at', '<', now()->subMonths(SecuritySettings::current()->events_months));
     }
 }

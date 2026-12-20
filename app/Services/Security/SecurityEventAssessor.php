@@ -5,6 +5,7 @@ namespace App\Services\Security;
 use App\Enums\SecurityEventType;
 use App\Enums\SecurityLevel;
 use App\Models\SecurityEvent;
+use App\Models\SecuritySettings;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -15,13 +16,6 @@ class SecurityEventAssessor
 {
     /** Ventana en la que se cuentan los intentos fallidos. */
     private const WINDOW_MINUTES = 60;
-
-    private const FAILURES_HIGH = 5;
-
-    private const FAILURES_CRITICAL = 10;
-
-    /** Cuentas distintas probadas desde una misma IP. */
-    private const ACCOUNTS_PER_IP = 5;
 
     private const FAILURES = [SecurityEventType::LoginFailed, SecurityEventType::TwoFactorFailed];
 
@@ -48,11 +42,12 @@ class SecurityEventAssessor
             return null;
         }
 
+        $settings = SecuritySettings::current();
         $failures = $this->recent(self::FAILURES)->where('user_id', $event['user_id'])->count();
 
-        if ($failures >= self::FAILURES_HIGH) {
+        if ($failures >= $settings->failures_high) {
             return [
-                'level' => $failures >= self::FAILURES_CRITICAL ? SecurityLevel::Critical : SecurityLevel::High,
+                'level' => $failures >= $settings->failures_critical ? SecurityLevel::Critical : SecurityLevel::High,
                 'reason' => "Entró después de {$failures} intentos fallidos en la última hora.",
             ];
         }
@@ -77,7 +72,7 @@ class SecurityEventAssessor
             $accounts = $this->recent([SecurityEventType::LoginFailed])->where('ip_address', $event['ip_address'])->whereNotNull('email')
                 ->distinct()->pluck('email')->push($event['email'])->filter()->unique()->count();
 
-            if ($accounts >= self::ACCOUNTS_PER_IP) {
+            if ($accounts >= SecuritySettings::current()->accounts_per_ip) {
                 return ['level' => SecurityLevel::High, 'reason' => "Desde esa IP se probaron {$accounts} cuentas distintas en la última hora."];
             }
         }
@@ -86,7 +81,7 @@ class SecurityEventAssessor
             // Este todavía no está guardado.
             $failures = $this->recent([SecurityEventType::LoginFailed])->where('email', $event['email'])->count() + 1;
 
-            if ($failures >= self::FAILURES_CRITICAL) {
+            if ($failures >= SecuritySettings::current()->failures_critical) {
                 return ['level' => SecurityLevel::High, 'reason' => "Van {$failures} intentos fallidos contra esa cuenta en la última hora."];
             }
         }

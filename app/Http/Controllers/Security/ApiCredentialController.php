@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ApiCredential;
 use App\Models\Installation;
 use App\Models\SecurityEvent;
+use App\Models\SecuritySettings;
 use App\Rules\WithoutSecrets;
 use App\Services\Security\ApiCredentialService;
 use App\Support\AuditLogPresenter;
@@ -117,7 +118,7 @@ class ApiCredentialController extends Controller
                 ->map(fn (SecurityEvent $event) => SecurityPresenter::eventDetail($event)),
             'endpoint' => route('api.installation.status'),
             'canControl' => $request->user()->can('control', $credential),
-            'defaultExpiry' => today()->addDays(180)->toDateString(),
+            'defaultExpiry' => today()->addDays(SecuritySettings::current()->api_days)->toDateString(),
         ]);
     }
 
@@ -182,7 +183,7 @@ class ApiCredentialController extends Controller
             'installations' => Installation::query()->holdingResources()->with(['client:id,trade_name', 'product:id,name', 'project:id,name'])->orderBy('code')->get()
                 ->map(fn (Installation $installation) => ['value' => (string) $installation->id, 'label' => "{$installation->code} · {$installation->targetName()} · {$installation->client->trade_name}"]),
             'abilities' => ApiAbility::options(),
-            'defaultExpiry' => today()->addDays(180)->toDateString(),
+            'defaultExpiry' => today()->addDays(SecuritySettings::current()->api_days)->toDateString(),
             'maxExpiry' => today()->addDays(ApiCredential::MAX_DAYS)->toDateString(),
         ];
     }

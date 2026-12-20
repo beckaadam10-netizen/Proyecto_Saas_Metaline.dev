@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schedule;
 |
 */
 
-// Depura la bitácora de seguridad (SecurityEvent::RETENTION_MONTHS meses) y las
+// Depura la bitácora de seguridad (según Seguridad → Configuración) y las
 // revisiones de dominios (DomainCheck::RETENTION_DAYS días).
 Schedule::command('model:prune', ['--model' => [SecurityEvent::class, DomainCheck::class]])
     ->daily()
