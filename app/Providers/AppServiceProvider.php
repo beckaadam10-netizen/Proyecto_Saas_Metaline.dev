@@ -6,13 +6,17 @@ use App\Enums\Permission;
 use App\Listeners\SecurityEventSubscriber;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Console\ServeCommand;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +38,12 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->allowUploadsInLocalServer();
 
+        // API de instalaciones: por clave y origen (nadie agota el cupo de otro), y por IP.
+        RateLimiter::for('installations', fn (Request $request) => [
+            Limit::perMinute(60)->by('api-clave|'.Str::limit((string) $request->header('X-Metaline-Key'), 40, '').'|'.$request->ip()),
+            Limit::perMinute(120)->by('api-ip|'.$request->ip()),
+        ]);
+
         // Bitácora de seguridad: escucha los eventos de Laravel y Fortify.
         Event::subscribe(SecurityEventSubscriber::class);
 
@@ -43,7 +53,7 @@ class AppServiceProvider extends ServiceProvider
             'product', 'category', 'module', 'feature', 'version', 'domain',
             'limit', 'plan', 'price', 'subscription', 'obligation', 'payment', 'method', 'attachment', 'document', 'project', 'quotation', 'milestone',
             'requirement', 'stage', 'task', 'deliverable', 'contract', 'ticket',
-            'provider', 'server', 'incident', 'installation', 'dnsRecord', 'database', 'size', 'backup', 'schedule', 'restore', 'alert', 'cost', 'user', 'securityEvent', 'securityIncident',
+            'provider', 'server', 'incident', 'installation', 'dnsRecord', 'database', 'size', 'backup', 'schedule', 'restore', 'alert', 'cost', 'user', 'securityEvent', 'securityIncident', 'credential',
         ] as $parameter) {
             Route::pattern($parameter, '[0-9]+');
         }

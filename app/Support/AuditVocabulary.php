@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\ApiCredential;
 use App\Models\Backup;
 use App\Models\BackupSchedule;
 use App\Models\BillingDocument;
@@ -56,6 +57,7 @@ final class AuditVocabulary
     private const SUBJECTS = [
         SecurityEvent::class => ['seguridad', 'Evento', null],
         SecurityIncident::class => ['seguridad', 'Incidente', 'security.incidents.show'],
+        ApiCredential::class => ['seguridad', 'Credencial de API', 'security.api.show'],
         User::class => ['usuarios', 'Cuenta', 'security.users.show'],
         Client::class => ['clientes', 'Cliente', 'clients.show'],
         SaasProduct::class => ['productos', 'Producto', 'products.show'],
@@ -97,6 +99,8 @@ final class AuditVocabulary
         'acknowledged' => 'Alerta atendida',
         'assigned' => 'Responsable asignado',
         'corrective_action' => 'Acción correctiva',
+        'rotated' => 'Credencial rotada',
+        'revoked' => 'Credencial revocada',
         'reviewed' => 'Evento de seguridad revisado',
         'marked_for_review' => 'Evento de seguridad por revisar',
         'activated' => 'Primer período registrado',
@@ -222,6 +226,7 @@ final class AuditVocabulary
             ...ClientPresenter::FIELD_LABELS,
             // Los que significan cosas distintas según el módulo.
             'name' => 'Nombre', 'email' => 'Correo', 'role' => 'Rol', 'type' => 'Tipo', 'status' => 'Estado', 'notes' => 'Observaciones',
+            'key_id' => 'Clave', 'expires_at' => 'Vence', 'installation_id' => 'Instalación',
             'level' => 'Gravedad', 'detected_at' => 'Detectado el', 'assigned_to' => 'Responsable', 'title' => 'Título', 'description' => 'Descripción',
             'checks_enabled' => 'Revisión automática', 'failures_to_alert' => 'Fallos para avisar', 'expiry_notice_days' => 'Días de aviso', 'slow_ms' => 'Respuesta lenta (ms)',
         ];

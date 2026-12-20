@@ -139,6 +139,43 @@ export type IncidentFormOptions = {
     assignees: Option[];
 };
 
+export type CredentialStatus = 'activa' | 'por_vencer' | 'vencida' | 'revocada';
+
+/** El secreto nunca viaja aquí: solo se muestra al crearla. */
+export type Credential = {
+    id: number;
+    name: string;
+    keyId: string;
+    installation: string;
+    client: string | null;
+    status: CredentialStatus;
+    statusLabel: string;
+    lastUsedAt: string | null;
+    reportedVersion: string | null;
+    expiresAt: string;
+    createdAt: string | null;
+};
+
+export type CredentialDetail = Credential & {
+    installationId: number;
+    abilities: string[];
+    allowedIps: string[];
+    lastUsedIp: string | null;
+    requestsCount: number;
+    replacement: { id: number; keyId: string } | null;
+    revokedAt: string | null;
+    revokedBy: string | null;
+    revokeReason: string | null;
+    createdBy: string | null;
+};
+
+export type CredentialFormOptions = {
+    installations: Option[];
+    abilities: Option[];
+    defaultExpiry: string;
+    maxExpiry: string;
+};
+
 export type IncidentFromEvent = {
     eventId: number;
     title: string;

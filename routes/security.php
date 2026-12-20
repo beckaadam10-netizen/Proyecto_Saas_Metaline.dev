@@ -2,6 +2,7 @@
 
 use App\Enums\Permission;
 use App\Http\Controllers\Security\ActivityController;
+use App\Http\Controllers\Security\ApiCredentialController;
 use App\Http\Controllers\Security\EventController;
 use App\Http\Controllers\Security\IncidentController;
 use App\Http\Controllers\Security\SessionController;
@@ -45,6 +46,9 @@ Route::middleware('can:'.Permission::SecurityView->value)
         Route::post('incidentes/{securityIncident}/estado', [IncidentController::class, 'status'])->name('incidents.status');
         Route::post('incidentes/{securityIncident}/seguimiento', [IncidentController::class, 'follow'])->name('incidents.follow');
 
+        Route::get('api', [ApiCredentialController::class, 'index'])->name('api.index');
+        Route::get('api/{credential}', [ApiCredentialController::class, 'show'])->name('api.show');
+
         // Límite por la contraseña que se comprueba en cada una.
         Route::middleware('throttle:20,1')->group(function () {
             Route::post('usuarios', [UserController::class, 'store'])->name('users.store');
@@ -54,6 +58,9 @@ Route::middleware('can:'.Permission::SecurityView->value)
             Route::post('usuarios/{user}/enlace', [UserController::class, 'accessLink'])->name('users.access-link');
             Route::post('usuarios/{user}/restablecer-2fa', [UserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
             Route::post('usuarios/{user}/cerrar-sesiones', [UserController::class, 'closeSessions'])->name('users.close-sessions');
+            Route::post('api', [ApiCredentialController::class, 'store'])->name('api.store');
+            Route::post('api/{credential}/rotar', [ApiCredentialController::class, 'rotate'])->name('api.rotate');
+            Route::post('api/{credential}/revocar', [ApiCredentialController::class, 'revoke'])->name('api.revoke');
             Route::delete('sesiones/{user}/{key}', [SessionController::class, 'destroy'])->where('key', '[a-f0-9]{64}')->name('sessions.destroy');
         });
     });

@@ -1,9 +1,7 @@
 import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
 import {
     Ban,
-    Check,
     CircleCheck,
-    Copy,
     History,
     KeyRound,
     Link as LinkIcon,
@@ -23,12 +21,11 @@ import { Notice } from '@/components/records/notice';
 import SecurityActivity from '@/components/security-activity';
 import type { SecurityActivityItem } from '@/components/security-activity';
 import { AccountBadge } from '@/components/security/account-badge';
+import { CopyField } from '@/components/security/copy-field';
 import { PasswordConfirmField } from '@/components/security/password-confirm-field';
 import { UserDialog } from '@/components/security/user-dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useClipboard } from '@/hooks/use-clipboard';
 import { formatDate, formatDateTime } from '@/lib/format';
 import {
     accessLink,
@@ -277,8 +274,6 @@ export default function UsersShow({
 
 /** Enlace de un solo uso: no se vuelve a mostrar al salir de la página. */
 function AccessLink({ link, name }: { link: string; name: string }) {
-    const [copied, copy] = useClipboard();
-
     return (
         <Notice icon={LinkIcon}>
             <p className="font-medium">Enlace de acceso para {name}</p>
@@ -286,22 +281,8 @@ function AccessLink({ link, name }: { link: string; name: string }) {
                 Entrégaselo por un medio privado. Sirve una vez, vence en 60
                 minutos y no se volverá a mostrar.
             </p>
-            <div className="mt-3 flex gap-2">
-                <Input
-                    readOnly
-                    value={link}
-                    aria-label="Enlace de acceso"
-                    onFocus={(event) => event.target.select()}
-                    className="font-mono text-xs"
-                />
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void copy(link)}
-                >
-                    {copied === link ? <Check /> : <Copy />}
-                    {copied === link ? 'Copiado' : 'Copiar'}
-                </Button>
+            <div className="mt-3">
+                <CopyField label="Enlace de acceso" value={link} />
             </div>
         </Notice>
     );

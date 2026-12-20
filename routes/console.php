@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ApiRequestNonce;
 use App\Models\DomainCheck;
 use App\Models\SecurityEvent;
 use Illuminate\Support\Facades\Schedule;
@@ -18,6 +19,11 @@ use Illuminate\Support\Facades\Schedule;
 // revisiones de dominios (DomainCheck::RETENTION_DAYS días).
 Schedule::command('model:prune', ['--model' => [SecurityEvent::class, DomainCheck::class]])
     ->daily()
+    ->onOneServer();
+
+// Solicitudes de la API ya atendidas: se recuerdan una hora.
+Schedule::command('model:prune', ['--model' => [ApiRequestNonce::class]])
+    ->hourlyAt(25)
     ->onOneServer();
 
 // Cuotas de mantenimiento próximas.

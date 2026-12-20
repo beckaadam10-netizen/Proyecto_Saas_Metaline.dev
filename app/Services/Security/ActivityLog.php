@@ -29,7 +29,7 @@ class ActivityLog
     /** Accesos que no se concretaron. */
     public const REJECTED = [
         SecurityEventType::LoginFailed, SecurityEventType::Lockout, SecurityEventType::TurnstileFailed,
-        SecurityEventType::TwoFactorFailed, SecurityEventType::AccessDenied,
+        SecurityEventType::TwoFactorFailed, SecurityEventType::AccessDenied, SecurityEventType::ApiAuthFailed, SecurityEventType::ApiReplay,
     ];
 
     /**

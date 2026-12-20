@@ -38,6 +38,12 @@ enum SecurityEventType: string
     case RoleChanged = 'role_changed';
     case AccessDenied = 'access_denied';
 
+    case ApiAuthFailed = 'api_auth_failed';
+    case ApiReplay = 'api_replay';
+    case ApiCredentialCreated = 'api_credential_created';
+    case ApiCredentialRotated = 'api_credential_rotated';
+    case ApiCredentialRevoked = 'api_credential_revoked';
+
     public function label(): string
     {
         return match ($this) {
@@ -67,6 +73,11 @@ enum SecurityEventType: string
             self::TwoFactorReset => 'Verificación en dos pasos restablecida por un superadministrador',
             self::RoleChanged => 'Rol administrativo modificado',
             self::AccessDenied => 'Intento de abrir una sección restringida',
+            self::ApiAuthFailed => 'Solicitud de API rechazada',
+            self::ApiReplay => 'Solicitud de API repetida',
+            self::ApiCredentialCreated => 'Credencial de API creada',
+            self::ApiCredentialRotated => 'Credencial de API rotada',
+            self::ApiCredentialRevoked => 'Credencial de API revocada',
         };
     }
 
@@ -86,18 +97,23 @@ enum SecurityEventType: string
             self::OtherSessionsTerminated,
             self::AccountCreated,
             self::AccountReactivated,
+            self::ApiCredentialCreated,
+            self::ApiCredentialRotated,
             self::AccessLinkIssued => SecurityLevel::Low,
 
             self::TwoFactorFailed,
             self::PasswordReset,
             self::EmailChanged,
             self::AccountDeactivated,
+            self::ApiAuthFailed,
+            self::ApiCredentialRevoked,
             self::AccessDenied => SecurityLevel::Medium,
 
             self::Lockout,
             self::TwoFactorDisabled,
             self::TwoFactorReset,
             self::RecoveryCodeUsed,
+            self::ApiReplay,
             self::RoleChanged => SecurityLevel::High,
 
             default => SecurityLevel::Info,

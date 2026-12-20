@@ -167,11 +167,19 @@ class Installation extends Model
         return $this->hasMany(InfrastructureCost::class);
     }
 
+    /**
+     * @return HasMany<ApiCredential, $this>
+     */
+    public function apiCredentials(): HasMany
+    {
+        return $this->hasMany(ApiCredential::class);
+    }
+
     /** Solo un registro sin despliegues, avances, respaldos ni costos: un error de carga. */
     public function canBeDeleted(): bool
     {
         return $this->status === InstallationStatus::Pending && ! $this->deployments()->exists()
-            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists() && ! $this->costs()->exists();
+            && ! $this->backups()->exists() && ! $this->backupSchedules()->exists() && ! $this->costs()->exists() && ! $this->apiCredentials()->exists();
     }
 
     /** Nombre de lo instalado: el producto o el proyecto. */
